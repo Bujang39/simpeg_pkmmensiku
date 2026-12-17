@@ -24,6 +24,7 @@
     await Promise.all([
       window.loadAdminUsers(),
       window.loadAdminDevices(),
+      window.loadAdminPresensiLogs(),
       window.loadAdminApps(),
       window.loadAdminErrorLogs(),
       window.loadAdminKendala(),
@@ -548,6 +549,107 @@
     var val = checked ? "YA" : "TIDAK";
     var res = await window.ApiClient.put("/api/admin/pengaturan", { WAJIB_APPROVAL_PERANGKAT: val });
     showAdminToast(res.success ? "success" : "danger", checked ? "Mode Wajib Persetujuan Perangkat HP DIAKTIFKAN (Anti-Titip HP)." : "Mode Wajib Persetujuan Perangkat HP DINONAKTIFKAN.");
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB KHUSUS: LOG PRESENSI SEMUA STAF (ADMIN BISA FILTER & HAPUS DARI D1)
+  // --------------------------------------------------------------------------
+
+  window.loadAdminPresensiLogs = async function () {
+    var tbody = document.getElementById("adm-presensi-tbody");
+    var bulanEl = document.getElementById("adm-prs-bulan");
+    var tglEl = document.getElementById("adm-prs-tanggal");
+    var jenisEl = document.getElementById("adm-prs-jenis");
+    var qEl = document.getElementById("adm-prs-q");
+    var metaEl = document.getElementById("adm-prs-meta");
+    if (!tbody) return;
+
+    if (bulanEl && !bulanEl.value) {
+      var now = new Date();
+      bulanEl.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    }
+
+    var params = [];
+    if (tglEl && tglEl.value) params.push("tanggal=" + encodeURIComponent(tglEl.value));
+    else if (bulanEl && bulanEl.value) params.push("bulan=" + encodeURIComponent(bulanEl.value));
+    if (jenisEl && jenisEl.value) params.push("jenis=" + encodeURIComponent(jenisEl.value));
+    if (qEl && qEl.value.trim()) params.push("q=" + encodeURIComponent(qEl.value.trim()));
+
+    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Memuat log presensi dari Cloudflare D1...</td></tr>';
+    var checkAll = document.getElementById("adm-prs-checkall");
+    if (checkAll) checkAll.checked = false;
+    updateAdminPresensiBulkBtn();
+
+    try {
+      var res = await window.ApiClient.get("/api/admin/presensi" + (params.length ? "?" + params.join("&") : ""));
+      if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat log presensi");
+      var items = res.items || [];
+      if (metaEl) metaEl.textContent = "Menampilkan " + items.length + " baris log presensi (maks. 400 terbaru)";
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada log presensi pada filter yang dipilih.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map(function (r) {
+        var jCls =
+          r.jenis === "Absen Masuk" ? "bg-success" :
+          r.jenis === "Absen Pulang" ? "bg-primary" :
+          r.jenis === "Tugas Luar" || r.jenis === "Dinas Luar" ? "bg-info text-dark" :
+          r.jenis === "Sakit" ? "bg-danger" : "bg-warning text-dark";
+        var fotoBtn = r.fotoUrl
+          ? '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 me-1" onclick="openSelfieModal(\'' +
+            escapeHtml(r.fotoUrl).replace(/'/g, "\\'") + '\', \'' +
+            escapeHtml(r.nama).replace(/'/g, "\\'") + '\', \'' +
+            escapeHtml(r.jenis + " • " + r.tanggal + " " + r.jam).replace(/'/g, "\\'") + '\')" title="Lihat Selfie"><i class="bi bi-image"></i></button>'
+          : "";
+        return (
+          "<tr>" +
+            '<td class="text-center"><input type="checkbox" class="adm-prs-chk" value="' + escapeHtml(r.idPresensi) + '" onchange="updateAdminPresensiBulkBtn()"></td>' +
+            '<td class="text-nowrap"><div class="fw-bold">' + escapeHtml(r.tanggal) + '</div><div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(r.jam) + ' WIB &bull; <code>' + escapeHtml(r.idPresensi) + "</code></div></td>" +
+            '<td><div class="fw-semibold">' + escapeHtml(r.nama) + '</div><div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(r.idPegawai) + "</div></td>" +
+            '<td class="text-center"><span class="badge ' + jCls + '">' + escapeHtml(r.jenis) + "</span></td>" +
+            '<td class="small">' + escapeHtml(r.statusLokasi) + (r.jarakMeter ? ' <span class="text-primary fw-semibold">(' + r.jarakMeter + " m)</span>" : "") + "</td>" +
+            '<td class="small">' + escapeHtml(r.keterangan || "-") + "</td>" +
+            '<td class="text-center text-nowrap">' +
+              fotoBtn +
+              '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeletePresensi(\'' + escapeHtml(r.idPresensi) + '\', \'' + escapeHtml(r.nama + " - " + r.jenis + " (" + r.tanggal + ")").replace(/'/g, "\\'") + '\')" title="Hapus log ini"><i class="bi bi-trash3"></i></button>' +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-danger text-center py-3">' + escapeHtml(err.message) + "</td></tr>";
+    }
+  };
+
+  window.toggleAllAdminPresensiCheck = function (checked) {
+    document.querySelectorAll(".adm-prs-chk").forEach(function (el) { el.checked = checked; });
+    updateAdminPresensiBulkBtn();
+  };
+
+  window.updateAdminPresensiBulkBtn = function () {
+    var checked = document.querySelectorAll(".adm-prs-chk:checked");
+    var btn = document.getElementById("btn-adm-prs-bulkdel");
+    var cnt = document.getElementById("adm-prs-sel-count");
+    if (cnt) cnt.textContent = String(checked.length);
+    if (btn) btn.classList.toggle("d-none", checked.length === 0);
+  };
+
+  window.adminDeletePresensi = async function (idPresensi, label) {
+    if (!confirm("Hapus permanen log presensi ini dari Cloudflare D1?\n\n" + label)) return;
+    var res = await window.ApiClient.del("/api/admin/presensi/" + encodeURIComponent(idPresensi));
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) window.loadAdminPresensiLogs();
+  };
+
+  window.adminBulkDeletePresensi = async function () {
+    var ids = Array.from(document.querySelectorAll(".adm-prs-chk:checked")).map(function (el) { return el.value; });
+    if (!ids.length) return;
+    if (!confirm("Hapus permanen " + ids.length + " baris log presensi terpilih dari Cloudflare D1?")) return;
+    var res = await window.ApiClient.post("/api/admin/presensi/bulk-delete", { ids: ids });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) window.loadAdminPresensiLogs();
   };
 
   // --------------------------------------------------------------------------

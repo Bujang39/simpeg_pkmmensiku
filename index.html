@@ -693,6 +693,7 @@
           <ul class="nav nav-pills admin-nav-pills gap-2 mb-3" role="tablist">
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#adm-tab-users" type="button"><i class="bi bi-people-fill me-1"></i>Admin &amp; Pegawai</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-devices" type="button" onclick="loadAdminDevices()"><i class="bi bi-phone-fill me-1"></i>Perangkat HP <span id="adm-dev-pending-badge" class="badge bg-danger ms-1 d-none">0</span></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-presensi" type="button" onclick="loadAdminPresensiLogs()"><i class="bi bi-list-check me-1"></i>Log Presensi</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-lokasi" type="button"><i class="bi bi-geo-alt-fill me-1"></i>Pengaturan Absen &amp; Libur</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-apps" type="button"><i class="bi bi-app-indicator me-1"></i>Aplikasi SIMPEG</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-errors" type="button"><i class="bi bi-bug-fill me-1"></i>Log Error Absen</button></li>
@@ -805,6 +806,80 @@
                     </thead>
                     <tbody id="adm-devices-tbody">
                       <tr><td colspan="6" class="text-center text-muted py-4">Memuat data perangkat terdaftar...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB KHUSUS: LOG PRESENSI SEMUA STAF (ADMIN BISA FILTER & HAPUS 1 / MASSAL DARI CLOUDFLARE D1) -->
+            <div class="tab-pane fade" id="adm-tab-presensi">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-database-fill-gear text-primary me-1"></i>Log Presensi Semua Staf (Pengganti Spreadsheet &bull; Bisa Hapus Langsung)</h6>
+                    <small class="text-muted">Semua data presensi tersimpan di Cloudflare D1. Admin bisa menghapus baris uji coba / salah input (otomatis tercatat di Audit Log).</small>
+                  </div>
+                  <div class="d-flex gap-2 flex-wrap align-items-center">
+                    <button type="button" id="btn-adm-prs-bulkdel" class="btn btn-danger btn-sm fw-semibold d-none" onclick="adminBulkDeletePresensi()">
+                      <i class="bi bi-trash3-fill me-1"></i>Hapus Terpilih (<span id="adm-prs-sel-count">0</span>)
+                    </button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadAdminPresensiLogs()">
+                      <i class="bi bi-arrow-clockwise me-1"></i>Segarkan
+                    </button>
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-end mb-3">
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Bulan</label>
+                    <input type="month" id="adm-prs-bulan" class="form-control form-control-sm" onchange="document.getElementById('adm-prs-tanggal').value=''; loadAdminPresensiLogs();">
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Tanggal Spesifik</label>
+                    <input type="date" id="adm-prs-tanggal" class="form-control form-control-sm" onchange="loadAdminPresensiLogs()">
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Jenis Absen</label>
+                    <select id="adm-prs-jenis" class="form-select form-select-sm" onchange="loadAdminPresensiLogs()">
+                      <option value="">Semua Jenis</option>
+                      <option value="Absen Masuk">Absen Masuk</option>
+                      <option value="Absen Pulang">Absen Pulang</option>
+                      <option value="Tugas Luar">Tugas Luar</option>
+                      <option value="Dinas Luar">Dinas Luar</option>
+                      <option value="Izin">Izin</option>
+                      <option value="Sakit">Sakit</option>
+                      <option value="Cuti">Cuti</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Cari Nama / ID / Keterangan</label>
+                    <input type="text" id="adm-prs-q" class="form-control form-control-sm" placeholder="Ketik nama pegawai..." onkeydown="if(event.key==='Enter'){loadAdminPresensiLogs();}">
+                  </div>
+                  <div class="col-12 col-md-2">
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold w-100" onclick="loadAdminPresensiLogs()">
+                      <i class="bi bi-search me-1"></i>Tampilkan
+                    </button>
+                  </div>
+                </div>
+
+                <div class="small text-muted mb-2" id="adm-prs-meta">Menampilkan 0 catatan presensi</div>
+
+                <div class="table-responsive" style="max-height:540px;">
+                  <table class="table table-bordered table-hover align-middle small pegawai-table mb-0">
+                    <thead class="table-light sticky-top">
+                      <tr>
+                        <th class="text-center" style="width:36px;"><input type="checkbox" id="adm-prs-checkall" onchange="toggleAllAdminPresensiCheck(this.checked)"></th>
+                        <th>Tanggal &amp; Jam</th>
+                        <th>Pegawai</th>
+                        <th class="text-center">Jenis</th>
+                        <th>Status Lokasi &amp; Jarak</th>
+                        <th>Keterangan</th>
+                        <th class="text-center" style="width:110px;">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adm-presensi-tbody">
+                      <tr><td colspan="7" class="text-center text-muted py-4">Memuat log presensi staf...</td></tr>
                     </tbody>
                   </table>
                 </div>
