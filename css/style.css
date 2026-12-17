@@ -1215,6 +1215,43 @@
   color: #ffffff;
 }
 
+/* =====================================================================
+   MODE FOKUS PRESENSI ONLINE (KHUSUS HP: HANYA MENU PRESENSI YANG TAMPAK)
+   ===================================================================== */
+.prs-mobile-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+
+.presensi-subnav .btn {
+  border-radius: 9px;
+}
+
+@media (max-width: 991.98px) {
+  body.presensi-focus-mode .topbar,
+  body.presensi-focus-mode #youtube-mini-box,
+  body.presensi-focus-mode .sidebar,
+  body.presensi-focus-mode .sidebar-backdrop {
+    display: none !important;
+  }
+
+  body.presensi-focus-mode .main-wrapper {
+    margin-left: 0 !important;
+  }
+
+  body.presensi-focus-mode .content-area {
+    padding: 12px !important;
+  }
+}
+
 @media print {
   .no-print,
   .byoh-badge-ui,

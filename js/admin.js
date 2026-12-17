@@ -191,12 +191,6 @@
         '<td class="text-center">' + it.urutan + "</td>";
     });
 
-    renderSimple("adm-embed-tbody", data.embed, "embed", function (it) {
-      return '<td class="fw-semibold"><i class="bi ' + sanitizeIconClass(it.ikon) + ' me-1"></i>' + escapeHtml(it.nama_aplikasi) + '</td>' +
-        '<td class="small text-truncate" style="max-width:260px;">' + escapeHtml(it.url_webapp) + "</td>" +
-        '<td class="text-center"><span class="badge bg-success">' + escapeHtml(it.status_aktif) + "</span></td>";
-    });
-
     renderSimple("adm-lokasi-tbody", data.lokasi, "lokasi", function (it) {
       return '<td class="fw-semibold">' + escapeHtml(it.nama_lokasi) + ' <span class="text-muted small">(' + escapeHtml(it.lokasi_id) + ")</span></td>" +
         '<td class="small">' + it.latitude + ", " + it.longitude + "</td>" +
@@ -218,7 +212,6 @@
       await window.loadAdminApps();
       if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
       if (type === "pelayanan" && typeof loadAplikasiPelayanan === "function") loadAplikasiPelayanan(true);
-      if (type === "embed" && typeof loadEmbedAplikasi === "function") loadEmbedAplikasi(false);
       if ((type === "info" || type === "jadwal-tl" || type === "jadwal-poli") && typeof loadPapanDanJadwal === "function") loadPapanDanJadwal(true);
       if (type === "galeri" && typeof loadGaleriMedia === "function") loadGaleriMedia(true);
     }
@@ -232,7 +225,6 @@
       await window.loadAdminApps();
       if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
       if (type === "pelayanan" && typeof loadAplikasiPelayanan === "function") loadAplikasiPelayanan(true);
-      if (type === "embed" && typeof loadEmbedAplikasi === "function") loadEmbedAplikasi(false);
     }
   };
 

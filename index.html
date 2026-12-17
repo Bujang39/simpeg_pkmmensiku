@@ -101,8 +101,7 @@
           <span>Panel Admin</span>
         </button>
 
-        <div class="sidebar-label">Aplikasi Terhubung</div>
-        <div id="sidebar-embed-list"></div>
+        <div class="sidebar-label">Layanan Eksternal</div>
 
         <button type="button"
                 id="btn-aplikasi-pelayanan"
@@ -215,6 +214,40 @@
              PAGE 0: PRESENSI ONLINE (GPS + SELFIE + RIWAYAT + KENDALA)
              =============================================================== -->
         <section id="page-presensi" class="page-view">
+          <!-- HEADER & NAVIGASI KHUSUS PRESENSI (FOKUS MODE HP + TOMBOL KEMBALI KE SIMPEG) -->
+          <div class="presensi-mobile-bar surface-card p-3 mb-3 no-print">
+            <div class="d-flex justify-content-between align-items-center gap-2 flex-wrap mb-2">
+              <div class="d-flex align-items-center gap-2 min-w-0">
+                <div class="prs-mobile-icon"><i class="bi bi-fingerprint"></i></div>
+                <div class="min-w-0">
+                  <div class="fw-bold small text-truncate">Presensi Online &bull; Puskesmas Mensiku</div>
+                  <div id="prs-mobile-user" class="text-muted text-truncate" style="font-size:0.74rem;">Memuat data pegawai...</div>
+                </div>
+              </div>
+              <button type="button" class="btn btn-outline-primary btn-sm fw-semibold flex-shrink-0" onclick="switchPage('menu')">
+                <i class="bi bi-arrow-left-circle-fill me-1"></i>Kembali ke SIMPEG
+              </button>
+            </div>
+            <div class="presensi-subnav d-flex gap-2 flex-wrap">
+              <button type="button" class="btn btn-sm btn-primary-custom fw-semibold prs-tab-btn active" data-prs-tab="absen" onclick="switchPresensiTab('absen', this)">
+                <i class="bi bi-fingerprint me-1"></i>Absen
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold prs-tab-btn" data-prs-tab="riwayat" onclick="switchPresensiTab('riwayat', this)">
+                <i class="bi bi-clock-history me-1"></i>Riwayat
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold prs-tab-btn" data-prs-tab="kendala" onclick="switchPresensiTab('kendala', this)">
+                <i class="bi bi-exclamation-octagon me-1"></i>Kendala
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-secondary fw-semibold" onclick="switchPage('analisis')">
+                <i class="bi bi-clipboard2-data me-1"></i>Analisis
+              </button>
+              <button type="button" class="btn btn-sm btn-outline-danger fw-semibold ms-auto d-lg-none" onclick="logoutUser()" title="Keluar Aplikasi">
+                <i class="bi bi-box-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="prs-pane-absen" class="prs-tab-pane">
           <div class="row g-3">
             <div class="col-lg-7">
               <div class="surface-card p-4 h-100">
@@ -296,72 +329,83 @@
                 <h6 class="fw-bold mb-2"><i class="bi bi-calendar-check-fill text-success me-1"></i>Status Presensi Hari Ini</h6>
                 <div id="prs-today-status">Memuat status hari ini...</div>
               </div>
+            </div>
+          </div>
+          </div>
 
-              <div class="surface-card p-4">
-                <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-octagon-fill text-warning me-1"></i>Lapor Kendala Absen</h6>
-                <small class="text-muted d-block mb-2">Gunakan jika terjadi mati lampu, gangguan sinyal, atau kendala teknis.</small>
-                <div id="kendala-alert" class="alert d-none py-2 small"></div>
-                <form id="kendala-form">
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1">Tanggal Kejadian</label>
-                    <input type="date" id="kendala-tanggal" class="form-control form-control-sm" required>
+          <!-- TAB KENDALA PRESENSI -->
+          <div id="prs-pane-kendala" class="prs-tab-pane mt-3">
+            <div class="row g-3">
+              <div class="col-lg-5">
+                <div class="surface-card p-4 h-100">
+                  <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-octagon-fill text-warning me-1"></i>Lapor Kendala Absen</h6>
+                  <small class="text-muted d-block mb-2">Gunakan jika terjadi mati lampu, gangguan sinyal, atau kendala teknis.</small>
+                  <div id="kendala-alert" class="alert d-none py-2 small"></div>
+                  <form id="kendala-form">
+                    <div class="mb-2">
+                      <label class="form-label small fw-semibold mb-1">Tanggal Kejadian</label>
+                      <input type="date" id="kendala-tanggal" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small fw-semibold mb-1">Jenis Kendala</label>
+                      <select id="kendala-jenis" class="form-select form-select-sm" required>
+                        <option value="Gangguan Sinyal / Internet">Gangguan Sinyal / Internet</option>
+                        <option value="Mati Lampu">Mati Lampu</option>
+                        <option value="GPS Tidak Akurat">GPS Tidak Akurat</option>
+                        <option value="Perangkat / HP Bermasalah">Perangkat / HP Bermasalah</option>
+                        <option value="Lupa Absen">Lupa Absen</option>
+                        <option value="Lainnya">Lainnya</option>
+                      </select>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small fw-semibold mb-1">Keterangan Tambahan</label>
+                      <input type="text" id="kendala-ket" class="form-control form-control-sm" placeholder="Jelaskan singkat kendalanya...">
+                    </div>
+                    <button type="submit" class="btn btn-warning btn-sm fw-semibold w-100 text-dark">
+                      <i class="bi bi-send me-1"></i>Kirim Laporan Kendala
+                    </button>
+                  </form>
+                </div>
+              </div>
+              <div class="col-lg-7">
+                <div class="surface-card p-4 h-100">
+                  <h6 class="fw-bold mb-3"><i class="bi bi-journal-text text-warning me-1"></i>Riwayat Laporan Kendala Absen</h6>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr><th>Tanggal</th><th>Pegawai</th><th>Jenis Kendala</th><th>Keterangan</th><th>Status</th></tr>
+                      </thead>
+                      <tbody id="kendala-list-tbody"></tbody>
+                    </table>
                   </div>
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1">Jenis Kendala</label>
-                    <select id="kendala-jenis" class="form-select form-select-sm" required>
-                      <option value="Gangguan Sinyal / Internet">Gangguan Sinyal / Internet</option>
-                      <option value="Mati Lampu">Mati Lampu</option>
-                      <option value="GPS Tidak Akurat">GPS Tidak Akurat</option>
-                      <option value="Perangkat / HP Bermasalah">Perangkat / HP Bermasalah</option>
-                      <option value="Lupa Absen">Lupa Absen</option>
-                      <option value="Lainnya">Lainnya</option>
-                    </select>
-                  </div>
-                  <div class="mb-2">
-                    <label class="form-label small fw-semibold mb-1">Keterangan Tambahan</label>
-                    <input type="text" id="kendala-ket" class="form-control form-control-sm" placeholder="Jelaskan singkat kendalanya...">
-                  </div>
-                  <button type="submit" class="btn btn-warning btn-sm fw-semibold w-100 text-dark">
-                    <i class="bi bi-send me-1"></i>Kirim Laporan Kendala
-                  </button>
-                </form>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- RIWAYAT PRESENSI & STATUS KENDALA -->
-          <div class="surface-card p-4 mt-3">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-1"></i>Riwayat Presensi</h6>
-              <div class="d-flex gap-2 flex-wrap">
-                <input type="month" id="prs-riwayat-bulan" class="form-control form-control-sm" style="width:160px;" onchange="loadRiwayatPresensi()">
-                <select id="prs-riwayat-scope" class="form-select form-select-sm" style="width:170px;" onchange="loadRiwayatPresensi()">
-                  <option value="me">Riwayat Saya</option>
-                  <option value="today">Rekap Tim Hari Ini</option>
-                  <option value="all">Semua Pegawai (Admin)</option>
-                </select>
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadRiwayatPresensi()"><i class="bi bi-arrow-clockwise"></i></button>
+          <!-- TAB RIWAYAT PRESENSI -->
+          <div id="prs-pane-riwayat" class="prs-tab-pane mt-3">
+            <div class="surface-card p-4">
+              <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-1"></i>Riwayat Presensi</h6>
+                <div class="d-flex gap-2 flex-wrap">
+                  <input type="month" id="prs-riwayat-bulan" class="form-control form-control-sm" style="width:160px;" onchange="loadRiwayatPresensi()">
+                  <select id="prs-riwayat-scope" class="form-select form-select-sm" style="width:170px;" onchange="loadRiwayatPresensi()">
+                    <option value="me">Riwayat Saya</option>
+                    <option value="today">Rekap Tim Hari Ini</option>
+                    <option value="all">Semua Pegawai (Admin)</option>
+                  </select>
+                  <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadRiwayatPresensi()"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
               </div>
-            </div>
-            <div class="table-responsive">
-              <table class="table table-bordered align-middle small pegawai-table mb-0">
-                <thead class="table-light">
-                  <tr><th>Tanggal</th><th>Pegawai</th><th>Jenis</th><th>Jam (WIB)</th><th>Status Lokasi</th><th>Keterangan</th><th>Foto</th></tr>
-                </thead>
-                <tbody id="prs-riwayat-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="surface-card p-4 mt-3">
-            <h6 class="fw-bold mb-3"><i class="bi bi-journal-text text-warning me-1"></i>Riwayat Laporan Kendala Absen</h6>
-            <div class="table-responsive">
-              <table class="table table-bordered align-middle small pegawai-table mb-0">
-                <thead class="table-light">
-                  <tr><th>Tanggal</th><th>Pegawai</th><th>Jenis Kendala</th><th>Keterangan</th><th>Status</th></tr>
-                </thead>
-                <tbody id="kendala-list-tbody"></tbody>
-              </table>
+              <div class="table-responsive">
+                <table class="table table-bordered align-middle small pegawai-table mb-0">
+                  <thead class="table-light">
+                    <tr><th>Tanggal</th><th>Pegawai</th><th>Jenis</th><th>Jam (WIB)</th><th>Status Lokasi</th><th>Keterangan</th><th>Foto</th></tr>
+                  </thead>
+                  <tbody id="prs-riwayat-tbody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
@@ -770,25 +814,8 @@
                   </div>
                 </div>
 
-                <!-- Embed Aplikasi -->
-                <div class="col-lg-6">
-                  <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-window-stack text-info me-1"></i>Input Embed Aplikasi (Iframe dalam SIMPEG)</h6>
-                    <form onsubmit="submitAdminAppItem(event, 'embed')" class="row g-2 mb-3">
-                      <div class="col-md-5"><input name="nama_aplikasi" class="form-control form-control-sm" placeholder="Nama Aplikasi Embed" required></div>
-                      <div class="col-md-7"><input name="url_webapp" type="url" class="form-control form-control-sm" placeholder="https://..." required></div>
-                      <div class="col-md-5"><input name="ikon" class="form-control form-control-sm" value="bi-window-stack"></div>
-                      <div class="col-md-3"><input name="offset_top" type="number" class="form-control form-control-sm" value="0" placeholder="Offset"></div>
-                      <div class="col-md-4"><button type="submit" class="btn btn-info btn-sm text-dark w-100 fw-semibold">+ Tambah Embed</button></div>
-                    </form>
-                    <div class="table-responsive" style="max-height:220px;">
-                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Aplikasi</th><th>URL</th><th>Status</th><th>Hapus</th></tr></thead><tbody id="adm-embed-tbody"></tbody></table>
-                    </div>
-                  </div>
-                </div>
-
                 <!-- Master Lokasi GPS -->
-                <div class="col-lg-6">
+                <div class="col-lg-12">
                   <div class="surface-card p-3 h-100">
                     <h6 class="fw-bold mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Kelola Titik Lokasi GPS Presensi</h6>
                     <form onsubmit="submitAdminAppItem(event, 'lokasi')" class="row g-2 mb-3">
@@ -921,28 +948,6 @@
           </div>
         </section>
 
-        <!-- ===============================================================
-             PAGE 7: IFRAME DINAMIS (EMBED APLIKASI)
-             =============================================================== -->
-        <section id="page-embed" class="page-view d-none">
-          <div class="surface-card p-3 p-md-4">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <div>
-                <h5 id="embed-panel-title" class="fw-bold mb-0">Aplikasi Terintegrasi</h5>
-                <small class="text-muted">Dikelola langsung melalui Panel Admin (Embed Aplikasi)</small>
-              </div>
-              <div class="d-flex gap-2 flex-wrap">
-                <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="loadEmbedAplikasi(true)"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="reloadDynamicEmbed()"><i class="bi bi-arrow-repeat me-1"></i>Muat Ulang</button>
-                <a id="embed-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm fw-semibold"><i class="bi bi-box-arrow-up-right me-1"></i>Tab Baru</a>
-              </div>
-            </div>
-            <div id="embed-switcher-bar" class="embed-pill-bar mb-3"></div>
-            <div class="embed-viewport">
-              <iframe id="dynamic-embed-iframe" src="" title="Aplikasi Terintegrasi SIMPEG" class="embed-iframe-dynamic" allow="camera; geolocation; fullscreen" allowfullscreen></iframe>
-            </div>
-          </div>
-        </section>
       </main>
     </div>
   </div>

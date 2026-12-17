@@ -14,8 +14,6 @@ var sheetDashboardLoaded = false;
 var pelayananLoaded = false;
 var allPegawaiData = [];
 var galeriMediaList = [];
-var embedAppsList = [];
-var activeEmbedIdx = 0;
 var currentVideoIdx = 0;
 var activeYoutubeId = "";
 var selectedLokasiFilter = "";
@@ -668,8 +666,7 @@ var pageMeta = {
   profil: { title: "Profil Saya", subtitle: "Perbarui biodata, unit tugas, TMT kepegawaian & ganti password" },
   monitoring: { title: "Monitoring Data", subtitle: "Sebaran unit penempatan, siklus KGB/pangkat ASN, ID Card & data pegawai" },
   "rekap-sheet": { title: "Dashboard Rekap", subtitle: "Rekapitulasi real-time status pegawai, jabatan, profesi & unit tugas" },
-  admin: { title: "Panel Admin Khusus", subtitle: "Kelola Admin/Pegawai, Aplikasi SIMPEG, Log Error Absen & Verifikasi Kendala" },
-  embed: { title: "Aplikasi Terintegrasi", subtitle: "Tampilan aplikasi terhubung di dalam SIMPEG" }
+  admin: { title: "Panel Admin Khusus", subtitle: "Kelola Admin/Pegawai, Aplikasi SIMPEG, Log Error Absen & Verifikasi Kendala" }
 };
 
 window.handleUnauthorizedSession = function (msg) {
@@ -762,7 +759,6 @@ function enterAppWithUser(pegawai) {
   loadPapanDanJadwal();
   loadGaleriMedia();
   loadMenuAplikasi();
-  loadEmbedAplikasi(false);
   loadAplikasiPelayanan(false);
 
   // Jika akun Admin Khusus (non-pegawai), langsung buka Panel Admin; selain itu buka Presensi Online!
@@ -811,12 +807,9 @@ function logoutUser() {
   sheetDashboardLoaded = false;
   pelayananLoaded = false;
   allPegawaiData = [];
-  embedAppsList = [];
-  activeEmbedIdx = 0;
   activeYoutubeId = "";
   selectedLokasiFilter = "";
-  var iframeEl = document.getElementById("dynamic-embed-iframe");
-  if (iframeEl) iframeEl.setAttribute("src", "");
+  document.body.classList.remove("presensi-focus-mode");
   var tvIframeEl = document.getElementById("tv-mini-iframe");
   if (tvIframeEl) tvIframeEl.setAttribute("src", "");
   clearSession();
@@ -847,7 +840,8 @@ function switchPage(pageKey, btnEl) {
   if (pageKey !== "presensi" && typeof window.stopSelfieCamera === "function") {
     window.stopSelfieCamera();
   }
-  document.querySelectorAll(".side-link[data-page], .side-embed-btn").forEach(function (el) { el.classList.remove("active"); });
+  document.body.classList.toggle("presensi-focus-mode", pageKey === "presensi");
+  document.querySelectorAll(".side-link[data-page]").forEach(function (el) { el.classList.remove("active"); });
   if (btnEl) {
     btnEl.classList.add("active");
   } else {
@@ -862,7 +856,10 @@ function switchPage(pageKey, btnEl) {
   document.getElementById("page-title").textContent = meta.title;
   document.getElementById("page-subtitle").textContent = meta.subtitle;
 
-  if (pageKey === "presensi" && typeof window.loadPresensiPage === "function") window.loadPresensiPage(false);
+  if (pageKey === "presensi") {
+    if (typeof window.switchPresensiTab === "function") window.switchPresensiTab("absen");
+    if (typeof window.loadPresensiPage === "function") window.loadPresensiPage(false);
+  }
   else if (pageKey === "analisis" && typeof window.loadAnalisisAbsen === "function") window.loadAnalisisAbsen();
   else if (pageKey === "admin" && typeof window.loadAdminPanel === "function") window.loadAdminPanel();
   else if (pageKey === "monitoring" && !monitoringLoaded) loadMonitoring(false);
@@ -908,54 +905,6 @@ async function loadAplikasiPelayanan(forceRefresh) {
     submenu.innerHTML = '<div class="small text-danger py-1">' + escapeHtml(err.message) + "</div>";
   }
 }
-
-async function loadEmbedAplikasi(keepCurrentOpen) {
-  try {
-    var res = await window.ApiClient.get("/api/embed");
-    var sidebarContainer = document.getElementById("sidebar-embed-list");
-    if (!sidebarContainer) return;
-    embedAppsList = (res && res.success && Array.isArray(res.items)) ? res.items : [];
-    sidebarContainer.innerHTML = embedAppsList.map(function (item, idx) {
-      return '<button type="button" class="side-link side-embed-btn" data-embed-idx="' + idx + '" onclick="openEmbedApp(' + idx + ')">' +
-        '<i class="bi ' + sanitizeIconClass(item.ikon) + ' menu-main-icon"></i><span class="text-truncate">' + escapeHtml(item.nama) + "</span></button>";
-    }).join("");
-    renderEmbedSwitcherPills();
-    if (keepCurrentOpen && !document.getElementById("page-embed").classList.contains("d-none") && embedAppsList.length) {
-      openEmbedApp(Math.min(activeEmbedIdx, embedAppsList.length - 1), true);
-    }
-  } catch (e) {}
-}
-
-function renderEmbedSwitcherPills() {
-  var barEl = document.getElementById("embed-switcher-bar");
-  if (!barEl) return;
-  barEl.innerHTML = embedAppsList.map(function (item, idx) {
-    return '<button type="button" class="btn btn-sm ' + (idx === activeEmbedIdx ? "btn-primary-custom fw-semibold" : "btn-outline-secondary") + '" onclick="openEmbedApp(' + idx + ')">' +
-      '<i class="bi ' + sanitizeIconClass(item.ikon) + ' me-1"></i>' + escapeHtml(item.nama) + "</button>";
-  }).join("");
-}
-
-function openEmbedApp(idx, forceReload) {
-  if (!embedAppsList.length) return;
-  activeEmbedIdx = Math.max(0, Math.min(idx, embedAppsList.length - 1));
-  var item = embedAppsList[activeEmbedIdx];
-  document.querySelectorAll(".side-link[data-page], .side-embed-btn").forEach(function (el) { el.classList.remove("active"); });
-  var activeSideBtn = document.querySelector('.side-embed-btn[data-embed-idx="' + activeEmbedIdx + '"]');
-  if (activeSideBtn) activeSideBtn.classList.add("active");
-  document.querySelectorAll(".page-view").forEach(function (sec) { sec.classList.add("d-none"); });
-  document.getElementById("page-embed").classList.remove("d-none");
-  document.getElementById("page-title").textContent = item.nama;
-  document.getElementById("page-subtitle").textContent = "Tampilan terintegrasi di dalam SIMPEG";
-  document.getElementById("embed-panel-title").innerHTML = '<i class="bi ' + sanitizeIconClass(item.ikon) + ' text-primary me-1"></i>' + escapeHtml(item.nama);
-  document.getElementById("embed-external-link").href = sanitizeUrl(item.url);
-  var iframeEl = document.getElementById("dynamic-embed-iframe");
-  iframeEl.style.marginTop = (Number(item.offsetTop) || 0) + "px";
-  if (forceReload || iframeEl.getAttribute("src") !== item.url) iframeEl.setAttribute("src", item.url);
-  renderEmbedSwitcherPills();
-  toggleSidebar(false);
-}
-
-function reloadDynamicEmbed() { openEmbedApp(activeEmbedIdx, true); }
 
 function initGreetingAndBadges(p) {
   var jam = new Date().getHours();
@@ -1049,6 +998,8 @@ function changeVideoIndex(delta) {
 function fillProfilForm(p) {
   document.getElementById("side-nama").textContent = p.nama || "-";
   document.getElementById("side-jabatan").textContent = (p.idPegawai || "") + " \u2022 " + (p.jabatan || p.roleAkses || "-");
+  var prsMobileUser = document.getElementById("prs-mobile-user");
+  if (prsMobileUser) prsMobileUser.textContent = (p.nama || "-") + " \u2022 " + (p.idPegawai || "");
   document.getElementById("top-status-badge").textContent = (p.statusKepegawaian || "Pegawai") + " (" + (p.roleAkses || "Anggota") + ")";
   document.getElementById("profil-header-nama").textContent = p.nama || "-";
   document.getElementById("profil-header-jabatan").textContent = (p.idPegawai || "") + " \u2022 " + (p.jabatan || "-");

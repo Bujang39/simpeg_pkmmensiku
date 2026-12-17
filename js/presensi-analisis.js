@@ -34,6 +34,28 @@
     }).catch(function () {});
   }
 
+  window.switchPresensiTab = function (tabKey, btnEl) {
+    var panes = ["absen", "riwayat", "kendala"];
+    panes.forEach(function (k) {
+      var pane = document.getElementById("prs-pane-" + k);
+      if (pane) pane.classList.toggle("d-none", k !== tabKey);
+    });
+    document.querySelectorAll(".prs-tab-btn").forEach(function (b) {
+      var isAct = btnEl ? b === btnEl : b.getAttribute("data-prs-tab") === tabKey;
+      b.classList.toggle("btn-primary-custom", isAct);
+      b.classList.toggle("btn-outline-secondary", !isAct);
+      b.classList.toggle("active", isAct);
+    });
+    if (tabKey !== "absen" && typeof window.stopSelfieCamera === "function") {
+      window.stopSelfieCamera();
+    }
+    if (tabKey === "riwayat" && typeof window.loadRiwayatPresensi === "function") {
+      window.loadRiwayatPresensi();
+    } else if (tabKey === "kendala" && typeof window.loadKendalaSaya === "function") {
+      window.loadKendalaSaya();
+    }
+  };
+
   window.loadPresensiPage = async function (forceRefresh) {
     if (presensiConfig && !forceRefresh) {
       updateLokasiPreview();
