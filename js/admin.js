@@ -1,0 +1,371 @@
+/**
+ * Modul Panel Admin Khusus UPTD Puskesmas Mensiku
+ * - Tambah Admin Baru dari Aplikasi (Angkat Pegawai / Buat Akun Admin Khusus)
+ * - Tambah & Kelola Pegawai (SIMPEG + Presensi)
+ * - Kelola Aplikasi Lain seperti di SIMPEG (Menu Aplikasi, Aplikasi Pelayanan, Embed, Info, Jadwal, Galeri, Lokasi, Kop Surat)
+ * - Monitor & Tindak Lanjut Log Error Absen
+ * - Verifikasi & Approve Kendala Absen (Otomatis Susulan)
+ * - Audit Log Admin
+ */
+(function () {
+  var adminUsersCache = [];
+  var adminAppsCache = null;
+
+  function showAdminToast(type, msg) {
+    var el = document.getElementById("admin-global-alert");
+    if (!el) return;
+    el.className = "alert alert-" + type + " py-2 small";
+    el.textContent = msg;
+    el.classList.remove("d-none");
+    setTimeout(function () { el.classList.add("d-none"); }, 6000);
+  }
+
+  window.loadAdminPanel = async function () {
+    await Promise.all([
+      window.loadAdminUsers(),
+      window.loadAdminApps(),
+      window.loadAdminErrorLogs(),
+      window.loadAdminKendala(),
+      window.loadAdminAuditLogs()
+    ]);
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB 1: KELOLA ADMIN & PEGAWAI
+  // --------------------------------------------------------------------------
+
+  window.loadAdminUsers = async function () {
+    var tbody = document.getElementById("admin-users-tbody");
+    var promoteSel = document.getElementById("adm-promote-pegawai");
+    if (!tbody) return;
+
+    try {
+      var res = await window.ApiClient.get("/api/admin/users");
+      adminUsersCache = (res && res.items) || [];
+
+      if (promoteSel) {
+        promoteSel.innerHTML =
+          '<option value="">-- Pilih Pegawai --</option>' +
+          adminUsersCache
+            .filter(function (u) { return !u.isSystemAccount; })
+            .map(function (u) {
+              return '<option value="' + escapeHtml(u.idPegawai) + '">' + escapeHtml(u.idPegawai + " - " + u.nama + " (" + u.roleAkses + ")") + "</option>";
+            })
+            .join("");
+      }
+
+      tbody.innerHTML = adminUsersCache.map(function (u) {
+        var roleBadge =
+          u.roleAkses === "Super Admin" ? "bg-danger" :
+          u.roleAkses === "Admin" ? "bg-primary" : "bg-secondary";
+        var sysTag = u.isSystemAccount ? '<span class="badge bg-dark ms-1">Akun Khusus</span>' : "";
+        return (
+          "<tr>" +
+            '<td class="fw-semibold text-nowrap">' + escapeHtml(u.idPegawai) + (u.username ? '<div class="text-muted" style="font-size:0.7rem;">@' + escapeHtml(u.username) + "</div>" : "") + "</td>" +
+            '<td class="fw-semibold">' + escapeHtml(u.nama) + sysTag + '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(u.jabatan || "-") + "</div></td>" +
+            '<td><span class="badge ' + roleBadge + '">' + escapeHtml(u.roleAkses) + "</span></td>" +
+            '<td class="small">' + escapeHtml(u.jamMasuk) + " - " + escapeHtml(u.jamPulang) + " (" + u.toleransiAbsen + "m)</td>" +
+            '<td><span class="badge ' + (u.aktif ? "bg-success" : "bg-secondary") + '">' + (u.aktif ? "Aktif" : "Nonaktif") + "</span></td>" +
+            '<td class="text-nowrap">' +
+              '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminQuickResetPass(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.nama).replace(/'/g, "\\'") + '\')" title="Reset Password"><i class="bi bi-key"></i></button>' +
+              '<button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 me-1" onclick="adminQuickToggleRole(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.roleAkses) + '\')" title="Ubah Role Admin/Anggota"><i class="bi bi-shield-lock"></i></button>' +
+              '<button type="button" class="btn btn-outline-' + (u.aktif ? "danger" : "success") + ' btn-sm py-0 px-2" onclick="adminQuickToggleActive(\'' + escapeHtml(u.idPegawai) + '\', ' + (u.aktif ? 0 : 1) + ')" title="Aktif/Nonaktif"><i class="bi bi-power"></i></button>' +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-3">' + escapeHtml(err.message) + "</td></tr>";
+    }
+  };
+
+  window.submitCreateAdminNew = async function (e) {
+    e.preventDefault();
+    var res = await window.ApiClient.post("/api/admin/create-admin", {
+      mode: "new",
+      nama: document.getElementById("adm-new-nama").value.trim(),
+      username: document.getElementById("adm-new-username").value.trim(),
+      email: document.getElementById("adm-new-email").value.trim(),
+      jabatan: document.getElementById("adm-new-jabatan").value.trim(),
+      roleAkses: document.getElementById("adm-new-role").value,
+      password: document.getElementById("adm-new-pass").value.trim()
+    });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) {
+      e.target.reset();
+      window.loadAdminUsers();
+    }
+  };
+
+  window.submitPromoteAdmin = async function (e) {
+    e.preventDefault();
+    var res = await window.ApiClient.post("/api/admin/create-admin", {
+      mode: "promote",
+      idPegawai: document.getElementById("adm-promote-pegawai").value,
+      roleAkses: document.getElementById("adm-promote-role").value
+    });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) window.loadAdminUsers();
+  };
+
+  window.submitAddPegawai = async function (e) {
+    e.preventDefault();
+    var res = await window.ApiClient.post("/api/admin/pegawai", {
+      nama: document.getElementById("peg-new-nama").value.trim(),
+      nik: document.getElementById("peg-new-nik").value.trim(),
+      nip: document.getElementById("peg-new-nip").value.trim(),
+      statusPegawai: document.getElementById("peg-new-status").value.trim(),
+      jabatan: document.getElementById("peg-new-jabatan").value.trim(),
+      unitPenempatan: document.getElementById("peg-new-unit").value.trim(),
+      jamMasuk: document.getElementById("peg-new-masuk").value.trim() || "08:00",
+      jamPulang: document.getElementById("peg-new-pulang").value.trim() || "13:00",
+      password: document.getElementById("peg-new-pass").value.trim() || "123456"
+    });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) {
+      e.target.reset();
+      window.loadAdminUsers();
+    }
+  };
+
+  window.adminQuickResetPass = async function (idPegawai, nama) {
+    var newPass = prompt("Masukkan password baru untuk " + nama + " (" + idPegawai + ") [min. 4 karakter]:", "123456");
+    if (!newPass) return;
+    var res = await window.ApiClient.put("/api/admin/users/" + encodeURIComponent(idPegawai), { newPassword: newPass });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Password direset");
+  };
+
+  window.adminQuickToggleRole = async function (idPegawai, currentRole) {
+    var nextRole = currentRole === "Anggota" ? "Admin" : currentRole === "Admin" ? "Super Admin" : "Anggota";
+    if (!confirm("Ubah role akun " + idPegawai + " dari " + currentRole + " menjadi " + nextRole + "?")) return;
+    var res = await window.ApiClient.put("/api/admin/users/" + encodeURIComponent(idPegawai), { roleAkses: nextRole });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Role diperbarui");
+    if (res.success) window.loadAdminUsers();
+  };
+
+  window.adminQuickToggleActive = async function (idPegawai, nextAktif) {
+    var res = await window.ApiClient.put("/api/admin/users/" + encodeURIComponent(idPegawai), { aktif: nextAktif });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Status diperbarui");
+    if (res.success) window.loadAdminUsers();
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB 2: INPUT & KELOLA APLIKASI LAIN (MENU, PELAYANAN, EMBED, INFO, JADWAL, GALERI, LOKASI)
+  // --------------------------------------------------------------------------
+
+  window.loadAdminApps = async function () {
+    try {
+      var res = await window.ApiClient.get("/api/admin/apps");
+      if (!res || !res.success) return;
+      adminAppsCache = res;
+      renderAdminAppsTables(res);
+    } catch (err) {
+      showAdminToast("danger", err.message);
+    }
+  };
+
+  function renderAdminAppsTables(data) {
+    var renderSimple = function (tbodyId, list, type, colsFn) {
+      var el = document.getElementById(tbodyId);
+      if (!el) return;
+      if (!list || !list.length) {
+        el.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-2">Belum ada data.</td></tr>';
+        return;
+      }
+      el.innerHTML = list.map(function (it) {
+        var rowId = it.id !== undefined ? it.id : it.lokasi_id;
+        return "<tr>" + colsFn(it) +
+          '<td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeleteAppItem(\'' + type + '\', \'' + escapeHtml(String(rowId)) + '\')"><i class="bi bi-trash"></i></button></td></tr>';
+      }).join("");
+    };
+
+    renderSimple("adm-menu-tbody", data.menu, "menu", function (it) {
+      return '<td class="fw-semibold"><i class="bi ' + sanitizeIconClass(it.ikon) + ' me-1"></i>' + escapeHtml(it.nama_menu) + '</td>' +
+        '<td class="small text-truncate" style="max-width:260px;"><a href="' + sanitizeUrl(it.link_url) + '" target="_blank">' + escapeHtml(it.link_url) + "</a></td>" +
+        '<td class="text-center">' + it.urutan + "</td>";
+    });
+
+    renderSimple("adm-pelayanan-tbody", data.pelayanan, "pelayanan", function (it) {
+      return '<td class="fw-semibold"><i class="bi ' + sanitizeIconClass(it.ikon) + ' me-1"></i>' + escapeHtml(it.nama_aplikasi) + '</td>' +
+        '<td class="small text-truncate" style="max-width:260px;"><a href="' + sanitizeUrl(it.link_url) + '" target="_blank">' + escapeHtml(it.link_url) + "</a></td>" +
+        '<td class="text-center">' + it.urutan + "</td>";
+    });
+
+    renderSimple("adm-embed-tbody", data.embed, "embed", function (it) {
+      return '<td class="fw-semibold"><i class="bi ' + sanitizeIconClass(it.ikon) + ' me-1"></i>' + escapeHtml(it.nama_aplikasi) + '</td>' +
+        '<td class="small text-truncate" style="max-width:260px;">' + escapeHtml(it.url_webapp) + "</td>" +
+        '<td class="text-center"><span class="badge bg-success">' + escapeHtml(it.status_aktif) + "</span></td>";
+    });
+
+    renderSimple("adm-lokasi-tbody", data.lokasi, "lokasi", function (it) {
+      return '<td class="fw-semibold">' + escapeHtml(it.nama_lokasi) + ' <span class="text-muted small">(' + escapeHtml(it.lokasi_id) + ")</span></td>" +
+        '<td class="small">' + it.latitude + ", " + it.longitude + "</td>" +
+        '<td class="text-center">' + it.radius_meter + " m</td>";
+    });
+  }
+
+  window.submitAdminAppItem = async function (e, type) {
+    e.preventDefault();
+    var form = e.target;
+    var fd = new FormData(form);
+    var payload = {};
+    fd.forEach(function (v, k) { payload[k] = v; });
+
+    var res = await window.ApiClient.post("/api/admin/apps/" + type, payload);
+    showAdminToast(res.success ? "success" : "danger", res.message || "Tersimpan");
+    if (res.success) {
+      form.reset();
+      await window.loadAdminApps();
+      if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
+      if (type === "pelayanan" && typeof loadAplikasiPelayanan === "function") loadAplikasiPelayanan(true);
+      if (type === "embed" && typeof loadEmbedAplikasi === "function") loadEmbedAplikasi(false);
+      if ((type === "info" || type === "jadwal-tl" || type === "jadwal-poli") && typeof loadPapanDanJadwal === "function") loadPapanDanJadwal(true);
+      if (type === "galeri" && typeof loadGaleriMedia === "function") loadGaleriMedia(true);
+    }
+  };
+
+  window.adminDeleteAppItem = async function (type, id) {
+    if (!confirm("Hapus item ini dari database Cloudflare D1?")) return;
+    var res = await window.ApiClient.del("/api/admin/apps/" + type + "/" + encodeURIComponent(id));
+    showAdminToast(res.success ? "success" : "danger", res.message || "Terhapus");
+    if (res.success) {
+      await window.loadAdminApps();
+      if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
+      if (type === "pelayanan" && typeof loadAplikasiPelayanan === "function") loadAplikasiPelayanan(true);
+      if (type === "embed" && typeof loadEmbedAplikasi === "function") loadEmbedAplikasi(false);
+    }
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB 3: LOG ERROR ABSEN
+  // --------------------------------------------------------------------------
+
+  window.loadAdminErrorLogs = async function () {
+    var tbody = document.getElementById("adm-error-tbody");
+    var summaryEl = document.getElementById("adm-error-summary");
+    if (!tbody) return;
+
+    var kode = (document.getElementById("adm-err-filter-kode") && document.getElementById("adm-err-filter-kode").value) || "";
+    var status = (document.getElementById("adm-err-filter-status") && document.getElementById("adm-err-filter-status").value) || "";
+
+    try {
+      var res = await window.ApiClient.get(
+        "/api/admin/error-logs?kode=" + encodeURIComponent(kode) + "&status=" + encodeURIComponent(status)
+      );
+      if (summaryEl) {
+        var sum = (res && res.summaryByCode) || [];
+        summaryEl.innerHTML = sum.length
+          ? sum.map(function (s) {
+              return '<span class="badge bg-danger-subtle text-danger-emphasis border px-2 py-1">' + escapeHtml(s.kode_error) + ": <strong>" + s.jumlah + "</strong></span>";
+            }).join(" ")
+          : '<span class="badge bg-success-subtle text-success-emphasis border">Belum ada error absen tercatat</span>';
+      }
+
+      var items = (res && res.items) || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-3">Tidak ada log error absen sesuai filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map(function (it) {
+        var stBadge = it.status_tindak_lanjut === "Selesai" ? "bg-success" : it.status_tindak_lanjut === "Ditinjau" ? "bg-info text-dark" : "bg-danger";
+        return (
+          "<tr>" +
+            '<td class="small text-nowrap">' + escapeHtml((it.timestamp_iso || "").replace("T", " ").slice(0, 19)) + "</td>" +
+            '<td class="small fw-semibold">' + escapeHtml(it.nama_pegawai || it.id_pegawai || "-") + '<div class="text-muted" style="font-size:0.7rem;">' + escapeHtml(it.id_pegawai) + " &bull; " + escapeHtml(it.jenis_absen || "-") + "</div></td>" +
+            '<td><span class="badge bg-danger">' + escapeHtml(it.kode_error) + '</span> <span class="badge bg-light text-dark border">' + escapeHtml(it.sumber) + "</span></td>" +
+            '<td class="small">' + escapeHtml(it.pesan_error) + (it.catatan_admin ? '<div class="text-primary mt-1">Catatan: ' + escapeHtml(it.catatan_admin) + "</div>" : "") + "</td>" +
+            '<td class="small text-nowrap">Jarak: ' + it.jarak_meter + "m<br>Acc: " + it.akurasi_gps + "m</td>" +
+            '<td><span class="badge ' + stBadge + '">' + escapeHtml(it.status_tindak_lanjut) + "</span></td>" +
+            '<td class="text-nowrap"><button type="button" class="btn btn-outline-success btn-sm py-0 px-2" onclick="adminMarkErrorLog(' + it.id + ')"><i class="bi bi-check2-circle"></i></button></td>' +
+          "</tr>"
+        );
+      }).join("");
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-danger text-center py-3">' + escapeHtml(err.message) + "</td></tr>";
+    }
+  };
+
+  window.adminMarkErrorLog = async function (id) {
+    var catatan = prompt("Catatan tindak lanjut Admin (opsional):", "Sudah dibantu verifikasi / edukasi GPS");
+    if (catatan === null) return;
+    var res = await window.ApiClient.put("/api/admin/error-logs/" + id, {
+      statusTindakLanjut: "Selesai",
+      catatanAdmin: catatan
+    });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Diperbarui");
+    if (res.success) window.loadAdminErrorLogs();
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB 4: VERIFIKASI KENDALA ABSEN
+  // --------------------------------------------------------------------------
+
+  window.loadAdminKendala = async function () {
+    var tbody = document.getElementById("adm-kendala-tbody");
+    if (!tbody) return;
+    try {
+      var res = await window.ApiClient.get("/api/presensi/kendala");
+      var items = (res && res.items) || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">Belum ada laporan kendala absen.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(function (k) {
+        var stBadge = k.status_proses === "Disetujui" ? "bg-success" : k.status_proses === "Ditolak" ? "bg-danger" : "bg-warning text-dark";
+        var actions = k.status_proses === "Menunggu"
+          ? '<button type="button" class="btn btn-success btn-sm py-0 px-2 me-1" onclick="adminProsesKendala(' + k.id + ', \'Disetujui\')">Setujui</button>' +
+            '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminProsesKendala(' + k.id + ', \'Ditolak\')">Tolak</button>'
+          : '<span class="text-muted small">' + escapeHtml(k.diproses_oleh || "Selesai") + "</span>";
+        return (
+          "<tr>" +
+            '<td class="text-nowrap">' + escapeHtml(k.tanggal_kejadian) + "</td>" +
+            '<td class="fw-semibold">' + escapeHtml(k.nama_tampil || k.id_pegawai) + '<div class="text-muted" style="font-size:0.7rem;">' + escapeHtml(k.id_pegawai) + "</div></td>" +
+            "<td>" + escapeHtml(k.jenis_kendala) + "</td>" +
+            '<td class="small">' + escapeHtml(k.keterangan || "-") + "</td>" +
+            '<td><span class="badge ' + stBadge + '">' + escapeHtml(k.status_proses) + "</span></td>" +
+            '<td class="text-nowrap">' + actions + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-3">' + escapeHtml(err.message) + "</td></tr>";
+    }
+  };
+
+  window.adminProsesKendala = async function (id, keputusan) {
+    if (!confirm(keputusan === "Disetujui" ? "Setujui kendala ini dan buat absen masuk/pulang susulan otomatis?" : "Tolak laporan kendala ini?")) return;
+    var res = await window.ApiClient.post("/api/admin/kendala/" + id + "/proses", { keputusan: keputusan });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Diproses");
+    if (res.success) window.loadAdminKendala();
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB 5: AUDIT LOG ADMIN
+  // --------------------------------------------------------------------------
+
+  window.loadAdminAuditLogs = async function () {
+    var tbody = document.getElementById("adm-audit-tbody");
+    if (!tbody) return;
+    try {
+      var res = await window.ApiClient.get("/api/admin/audit-logs");
+      var items = (res && res.items) || [];
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Belum ada catatan aktivitas admin.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = items.map(function (a) {
+        return (
+          "<tr>" +
+            '<td class="small text-nowrap">' + escapeHtml((a.timestamp_iso || "").replace("T", " ").slice(0, 19)) + "</td>" +
+            '<td class="small fw-semibold">' + escapeHtml(a.actor_nama) + " (" + escapeHtml(a.actor_id) + ")</td>" +
+            '<td><span class="badge bg-secondary">' + escapeHtml(a.aksi) + "</span></td>" +
+            '<td class="small">' + escapeHtml(a.detail) + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="4" class="text-danger text-center py-3">' + escapeHtml(err.message) + "</td></tr>";
+    }
+  };
+})();
