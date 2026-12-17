@@ -660,9 +660,8 @@ function applyBuildingBackground() {
 }
 
 var pageMeta = {
-  presensi: { title: "Presensi Online", subtitle: "Absen GPS, Selfie, Riwayat & Input Kendala (Login Terpadu)" },
   menu: { title: "Menu Aplikasi", subtitle: "Papan info tim, jadwal TL/poli & akses cepat aplikasi unit" },
-  analisis: { title: "Laporan Analisis Absen", subtitle: "Analisis kedisiplinan pegawai, tren keterlambatan & cetak resmi dinas" },
+  analisis: { title: "Analisis Presensi", subtitle: "Analisis kedisiplinan pegawai, log absen APK & cetak resmi dinas" },
   profil: { title: "Profil Saya", subtitle: "Perbarui biodata, unit tugas, TMT kepegawaian & ganti password" },
   monitoring: { title: "Monitoring Data", subtitle: "Sebaran unit penempatan, siklus KGB/pangkat ASN, ID Card & data pegawai" },
   "rekap-sheet": { title: "Dashboard Rekap", subtitle: "Rekapitulasi real-time status pegawai, jabatan, profesi & unit tugas" },
@@ -689,10 +688,6 @@ document.addEventListener("DOMContentLoaded", function () {
   document.getElementById("profil-form").addEventListener("submit", handleUpdateProfil);
   var passForm = document.getElementById("password-form");
   if (passForm) passForm.addEventListener("submit", handleChangePasswordForm);
-  var prsForm = document.getElementById("presensi-form");
-  if (prsForm) prsForm.addEventListener("submit", window.submitPresensiForm);
-  var kendalaForm = document.getElementById("kendala-form");
-  if (kendalaForm) kendalaForm.addEventListener("submit", window.submitKendalaForm);
 
   restoreSessionIfExists();
 });
@@ -761,11 +756,11 @@ function enterAppWithUser(pegawai) {
   loadMenuAplikasi();
   loadAplikasiPelayanan(false);
 
-  // Jika akun Admin Khusus (non-pegawai), langsung buka Panel Admin; selain itu buka Presensi Online!
+  // Jika akun Admin Khusus (non-pegawai), langsung buka Panel Admin; selain itu buka Menu Aplikasi SIMPEG!
   if (currentUser.isSystemAccount) {
     switchPage("admin");
   } else {
-    switchPage("presensi");
+    switchPage("menu");
   }
 }
 
@@ -801,7 +796,6 @@ async function handleLogin(e) {
 }
 
 function logoutUser() {
-  if (typeof window.stopSelfieCamera === "function") window.stopSelfieCamera();
   currentUser = null;
   monitoringLoaded = false;
   sheetDashboardLoaded = false;
@@ -809,7 +803,6 @@ function logoutUser() {
   allPegawaiData = [];
   activeYoutubeId = "";
   selectedLokasiFilter = "";
-  document.body.classList.remove("presensi-focus-mode");
   var tvIframeEl = document.getElementById("tv-mini-iframe");
   if (tvIframeEl) tvIframeEl.setAttribute("src", "");
   clearSession();
@@ -837,10 +830,6 @@ function toggleAplikasiPelayanan() {
 }
 
 function switchPage(pageKey, btnEl) {
-  if (pageKey !== "presensi" && typeof window.stopSelfieCamera === "function") {
-    window.stopSelfieCamera();
-  }
-  document.body.classList.toggle("presensi-focus-mode", pageKey === "presensi");
   document.querySelectorAll(".side-link[data-page]").forEach(function (el) { el.classList.remove("active"); });
   if (btnEl) {
     btnEl.classList.add("active");
@@ -856,11 +845,7 @@ function switchPage(pageKey, btnEl) {
   document.getElementById("page-title").textContent = meta.title;
   document.getElementById("page-subtitle").textContent = meta.subtitle;
 
-  if (pageKey === "presensi") {
-    if (typeof window.switchPresensiTab === "function") window.switchPresensiTab("absen");
-    if (typeof window.loadPresensiPage === "function") window.loadPresensiPage(false);
-  }
-  else if (pageKey === "analisis" && typeof window.loadAnalisisAbsen === "function") window.loadAnalisisAbsen();
+  if (pageKey === "analisis" && typeof window.loadAnalisisAbsen === "function") window.loadAnalisisAbsen();
   else if (pageKey === "admin" && typeof window.loadAdminPanel === "function") window.loadAdminPanel();
   else if (pageKey === "monitoring" && !monitoringLoaded) loadMonitoring(false);
   else if (pageKey === "rekap-sheet" && !sheetDashboardLoaded) loadSheetDashboard(false);
