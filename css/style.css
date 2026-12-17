@@ -1216,39 +1216,200 @@
 }
 
 /* =====================================================================
-   MODE FOKUS PRESENSI ONLINE (KHUSUS HP: HANYA MENU PRESENSI YANG TAMPAK)
+   MATRIKS BULANAN, MONITORING REALTIME, SELFIE & KOP LOGO RESMI
    ===================================================================== */
-.prs-mobile-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary), var(--accent));
+.matriks-wrap {
+  max-height: 620px;
+  overflow: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+}
+
+.matriks-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.74rem;
+}
+
+.matriks-table th,
+.matriks-table td {
+  border: 1px solid #cbd5e1;
+  padding: 5px 6px;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.matriks-table thead th {
+  position: sticky;
+  top: 0;
+  background: #f8fafc;
+  color: #0f172a;
+  z-index: 4;
+  text-align: center;
+  font-weight: 700;
+}
+
+.matriks-table thead tr:nth-child(2) th {
+  top: 34px;
+  z-index: 4;
+}
+
+.matriks-table .sticky-col-1 {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+  background: #ffffff;
+  min-width: 38px;
+  text-align: center;
+}
+
+.matriks-table .sticky-col-2 {
+  position: sticky;
+  left: 38px;
+  z-index: 3;
+  background: #ffffff;
+  min-width: 220px;
+  max-width: 240px;
+}
+
+.matriks-table .sticky-col-3 {
+  position: sticky;
+  left: 258px;
+  z-index: 3;
+  background: #ffffff;
+  min-width: 52px;
+  text-align: center;
+  box-shadow: 2px 0 6px rgba(15, 23, 42, 0.08);
+}
+
+.matriks-table thead .sticky-col-1,
+.matriks-table thead .sticky-col-2,
+.matriks-table thead .sticky-col-3 {
+  z-index: 6;
+  background: #f1f5f9;
+}
+
+.mtx-green { background-color: #dcfce7 !important; color: #166534 !important; font-weight: 700; text-align: center; }
+.mtx-gray  { background-color: #e2e8f0 !important; color: #475569 !important; font-weight: 700; text-align: center; }
+.mtx-blue  { background-color: #dbeafe !important; color: #1d4ed8 !important; font-weight: 700; text-align: center; }
+.mtx-orange{ background-color: #fef3c7 !important; color: #b45309 !important; font-weight: 700; text-align: center; }
+.mtx-red   { background-color: #fee2e2 !important; color: #b91c1c !important; text-align: center; }
+.mtx-none  { background-color: #ffffff !important; color: #94a3b8 !important; text-align: center; }
+
+.shift-badge-r {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #334155;
   color: #ffffff;
-  display: flex;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.shift-badge-psm {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #0284c7;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.legend-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.mini-avatar-sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  flex-shrink: 0;
+  background: #0f766e;
+  color: #ffffff;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.1rem;
-  flex-shrink: 0;
+  font-size: 0.7rem;
+  font-weight: 800;
 }
 
-.presensi-subnav .btn {
-  border-radius: 9px;
+.kop-resmi-grid {
+  display: grid;
+  grid-template-columns: 78px 1fr 78px;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 3px double #000000;
+  padding-bottom: 8px;
+  margin-bottom: 14px;
 }
 
-@media (max-width: 991.98px) {
-  body.presensi-focus-mode .topbar,
-  body.presensi-focus-mode #youtube-mini-box,
-  body.presensi-focus-mode .sidebar,
-  body.presensi-focus-mode .sidebar-backdrop {
+.kop-logo-img {
+  width: 70px;
+  height: 70px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+@media print {
+  .no-print,
+  .byoh-badge-ui,
+  .sidebar,
+  .topbar,
+  .tv-mini-box,
+  .bg-building-watermark {
     display: none !important;
   }
 
-  body.presensi-focus-mode .main-wrapper {
-    margin-left: 0 !important;
+  body.print-mode-ringkasan * {
+    visibility: hidden !important;
   }
 
-  body.presensi-focus-mode .content-area {
-    padding: 12px !important;
+  body.print-mode-ringkasan #ringkasan-print-area,
+  body.print-mode-ringkasan #ringkasan-print-area * {
+    visibility: visible !important;
+  }
+
+  body.print-mode-ringkasan #ringkasan-print-area {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+
+  body.print-mode-ringkasan .print-only-resmi {
+    display: block !important;
+  }
+
+  body.print-mode-ringkasan table {
+    font-size: 9pt !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  body.print-mode-ringkasan thead th {
+    background: #0c4a6e !important;
+    color: #ffffff !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body.print-mode-ringkasan th,
+  body.print-mode-ringkasan td {
+    border: 1px solid #cbd5e1 !important;
+    padding: 5px 6px !important;
   }
 }
 

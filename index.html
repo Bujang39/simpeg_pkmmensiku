@@ -265,98 +265,227 @@
         </section>
 
         <!-- ===============================================================
-             PAGE 2: LAPORAN ANALISIS ABSEN PEGAWAI (+ CETAK RESMI DINAS)
+             PAGE 2: REKAP, MONITORING REALTIME & ANALISIS PRESENSI (SEMUA STAF)
              =============================================================== -->
         <section id="page-analisis" class="page-view d-none">
-          <div class="surface-card p-4 mb-3 no-print">
+          <div class="surface-card p-3 p-md-4 mb-3 no-print">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
               <div>
-                <h5 class="fw-bold mb-0"><i class="bi bi-clipboard2-data-fill text-primary me-1"></i>Laporan Analisis Absen Pegawai</h5>
-                <small class="text-muted">Evaluasi kehadiran, keterlambatan, skor kedisiplinan &amp; cetak resmi berkop dinas</small>
+                <h5 class="fw-bold mb-0"><i class="bi bi-calendar2-check-fill text-primary me-1"></i>Rekapitulasi, Monitoring &amp; Analisis Presensi</h5>
+                <small class="text-muted">Mendukung Logika Shift Reguler (R) &amp; Shift 24 Jam (PSM / LPSM) &bull; Terbuka untuk seluruh staf</small>
               </div>
-              <div class="d-flex gap-2 flex-wrap">
-                <input type="month" id="analisis-bulan" class="form-control form-control-sm" style="width:160px;" onchange="loadAnalisisAbsen()">
-                <select id="analisis-unit" class="form-select form-select-sm" style="width:210px;" onchange="loadAnalisisAbsen()">
-                  <option value="">Semua Unit Penempatan</option>
-                </select>
-                <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadAnalisisAbsen()">
-                  <i class="bi bi-arrow-clockwise me-1"></i>Analisis
-                </button>
-                <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="exportAnalisisCsv()">
-                  <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
-                </button>
-                <button type="button" class="btn btn-dark btn-sm fw-semibold" onclick="printLaporanResmiDinas()">
-                  <i class="bi bi-printer-fill me-1"></i>Cetak Resmi Dinas
-                </button>
-              </div>
+              <ul class="nav nav-pills admin-nav-pills gap-1" id="presensi-suite-tabs" role="tablist">
+                <li class="nav-item">
+                  <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-prs-matriks" type="button" onclick="loadMatriksBulanan()">
+                    <i class="bi bi-grid-3x3-gap-fill me-1"></i>Matriks Bulanan
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-prs-ringkasan" type="button" onclick="loadRingkasanPeriode()">
+                    <i class="bi bi-file-earmark-bar-graph-fill me-1"></i>Ringkasan &amp; PDF
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-prs-realtime" type="button" onclick="loadMonitoringRealtime()">
+                    <i class="bi bi-broadcast me-1"></i>Monitoring Realtime
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-prs-kedisiplinan" type="button" onclick="loadAnalisisKedisiplinan()">
+                    <i class="bi bi-award-fill me-1"></i>Kedisiplinan
+                  </button>
+                </li>
+              </ul>
             </div>
           </div>
 
-          <div id="analisis-kpi-row" class="row g-3 mb-3 no-print"></div>
+          <div class="tab-content">
+            <!-- TAB 1: MATRIKS BULANAN (DATANG & PULANG) -->
+            <div class="tab-pane fade show active" id="tab-prs-matriks">
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex flex-wrap align-items-end gap-2 mb-3">
+                  <div>
+                    <label class="form-label small fw-semibold mb-1">Pilih Bulan</label>
+                    <select id="mtx-bulan" class="form-select form-select-sm" style="width:160px;">
+                      <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                      <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                      <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                      <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="form-label small fw-semibold mb-1">Tahun</label>
+                    <input type="number" id="mtx-tahun" class="form-control form-control-sm" style="width:105px;" value="2026">
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="loadMatriksBulanan()">
+                    <i class="bi bi-search me-1"></i>Tampilkan Matriks
+                  </button>
+                  <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="exportMatriksExcel()">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>Ekspor Excel Bulanan
+                  </button>
+                </div>
 
-          <div class="row g-3 mb-3 no-print">
-            <div class="col-lg-4">
-              <div class="surface-card p-3 h-100">
-                <h6 class="fw-bold mb-2"><i class="bi bi-trophy-fill text-warning me-1"></i>Top 5 Pegawai Paling Disiplin</h6>
-                <div id="analisis-top-disiplin"></div>
-              </div>
-            </div>
-            <div class="col-lg-4">
-              <div class="surface-card p-3 h-100">
-                <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Perlu Pembinaan / Evaluasi</h6>
-                <div id="analisis-perlu-pembinaan"></div>
-              </div>
-            </div>
-            <div class="col-lg-4">
-              <div class="surface-card p-3 h-100">
-                <h6 class="fw-bold mb-2"><i class="bi bi-building-check text-primary me-1"></i>Skor Kedisiplinan per Unit</h6>
-                <div id="analisis-unit-bars"></div>
-              </div>
-            </div>
-          </div>
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                  <span class="legend-pill mtx-green">Datang &amp; Pulang / PSM 1x = Hadir</span>
+                  <span class="legend-pill mtx-gray">Abu-abu = Libur (Sabtu/Minggu Reguler &amp; Tanggal Merah)</span>
+                  <span class="legend-pill mtx-blue">Biru Muda = LPSM (Lepas Shift 24 Jam &gt; 20.00 WIB)</span>
+                  <span class="legend-pill mtx-orange">Oranye = TL / DL / Izin / Sakit / Cuti</span>
+                  <span class="legend-pill mtx-red">Merah = Belum Lengkap / Alpa</span>
+                </div>
 
-          <!-- AREA CETAK RESMI DINAS (BERSIH TANPA LABEL BYOH TM) -->
-          <div id="analisis-print-area" class="surface-card p-4 mb-4">
-            <div id="print-kop-resmi" class="print-only-resmi"></div>
-            <h6 class="fw-bold mb-3 no-print">Rincian Analisis Kedisiplinan per Pegawai</h6>
-            <div class="table-responsive">
-              <table class="table table-bordered align-middle small pegawai-table mb-0">
-                <thead class="table-light">
-                  <tr>
-                    <th>No</th><th>Nama Pegawai</th><th>Unit Tugas</th><th>Hadir</th><th>Tepat</th>
-                    <th>Telat</th><th>Rata Masuk</th><th>Tdk Pulang</th><th>DL</th><th>I/S/C</th>
-                    <th>Alpa</th><th>Kend/Err</th><th>Skor</th><th>Kategori</th>
-                  </tr>
-                </thead>
-                <tbody id="analisis-table-tbody"></tbody>
-              </table>
+                <div id="matriks-table-container" class="matriks-wrap">
+                  <div class="p-4 text-center text-muted small">Memuat Matriks Bulanan...</div>
+                </div>
+              </div>
             </div>
-            <div id="print-ttd-resmi" class="print-only-resmi"></div>
-          </div>
 
-          <!-- LOG RIWAYAT PRESENSI (REAL-TIME DARI APK PRESENSI ANDROID) -->
-          <div class="surface-card p-4 no-print">
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <div>
-                <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-1"></i>Log Riwayat Presensi Pegawai</h6>
-                <small class="text-muted">Sinkron otomatis dari APK Presensi Android / Cloudflare D1</small>
+            <!-- TAB 2: RINGKASAN PERIODE & CETAK PDF RESMI (KOP LOGO PEMDA + PUSKESMAS) -->
+            <div class="tab-pane fade" id="tab-prs-ringkasan">
+              <div class="surface-card p-3 p-md-4 mb-3 no-print">
+                <div class="d-flex flex-wrap align-items-end gap-2">
+                  <div>
+                    <label class="form-label small fw-semibold mb-1">Dari Tanggal</label>
+                    <input type="date" id="rng-dari" class="form-control form-control-sm" style="width:165px;">
+                  </div>
+                  <div>
+                    <label class="form-label small fw-semibold mb-1">Sampai Tanggal</label>
+                    <input type="date" id="rng-sampai" class="form-control form-control-sm" style="width:165px;">
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="loadRingkasanPeriode()">
+                    <i class="bi bi-funnel-fill me-1"></i>Tampilkan
+                  </button>
+                  <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="exportRingkasanExcel()">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>Excel
+                  </button>
+                  <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="printRingkasanPdfResmi()">
+                    <i class="bi bi-file-earmark-pdf-fill me-1"></i>PDF / Cetak Resmi
+                  </button>
+                </div>
               </div>
-              <div class="d-flex gap-2 flex-wrap">
-                <select id="prs-riwayat-scope" class="form-select form-select-sm" style="width:190px;" onchange="loadRiwayatPresensi()">
-                  <option value="me">Riwayat Saya</option>
-                  <option value="today">Rekap Tim Hari Ini</option>
-                  <option value="all">Semua Pegawai (Admin)</option>
-                </select>
-                <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadRiwayatPresensi()"><i class="bi bi-arrow-clockwise"></i></button>
+
+              <!-- AREA CETAK PDF RESMI DINAS (KOP LOGO PEMDA KIRI & LOGO PUSKESMAS KANAN, BEBAS BYOH TM) -->
+              <div id="ringkasan-print-area" class="surface-card p-4">
+                <div id="ringkasan-kop-resmi" class="print-only-resmi"></div>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width:45px;" class="text-center">No</th>
+                        <th>Nama Pegawai</th>
+                        <th>Jabatan</th>
+                        <th class="text-center">Shift</th>
+                        <th class="text-center">Hadir</th>
+                        <th class="text-center">TL</th>
+                        <th class="text-center">DL</th>
+                        <th class="text-center">Izin</th>
+                        <th class="text-center">Sakit</th>
+                        <th class="text-center">Cuti</th>
+                        <th class="text-center text-danger">Alpa</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ringkasan-tbody">
+                      <tr><td colspan="11" class="text-center text-muted py-4">Memuat ringkasan periode...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="ringkasan-ttd-resmi" class="print-only-resmi"></div>
               </div>
             </div>
-            <div class="table-responsive">
-              <table class="table table-bordered align-middle small pegawai-table mb-0">
-                <thead class="table-light">
-                  <tr><th>Tanggal</th><th>Pegawai</th><th>Jenis</th><th>Jam (WIB)</th><th>Status Lokasi</th><th>Keterangan</th><th>Foto</th></tr>
-                </thead>
-                <tbody id="prs-riwayat-tbody"></tbody>
-              </table>
+
+            <!-- TAB 3: MONITORING KEHADIRAN REALTIME (+ LIHAT FOTO SELFIE) -->
+            <div class="tab-pane fade" id="tab-prs-realtime">
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-broadcast text-danger me-1"></i>Monitoring Kehadiran Realtime</h6>
+                    <small class="text-muted">Status kehadiran harian seluruh pegawai lengkap dengan foto selfie</small>
+                  </div>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <input type="date" id="rt-tanggal" class="form-control form-control-sm" style="width:165px;" onchange="loadMonitoringRealtime()">
+                    <input type="text" id="rt-search" class="form-control form-control-sm" style="width:190px;" placeholder="Cari nama / unit..." oninput="renderMonitoringRealtimeFiltered()">
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadMonitoringRealtime()">
+                      <i class="bi bi-arrow-clockwise me-1"></i>Segarkan
+                    </button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Nama Pegawai</th>
+                        <th class="text-center" style="width:130px;">Status Presensi</th>
+                        <th>Detail &amp; Keterangan Alasan</th>
+                        <th class="text-center" style="width:100px;">Selfie</th>
+                      </tr>
+                    </thead>
+                    <tbody id="realtime-tbody">
+                      <tr><td colspan="4" class="text-center text-muted py-4">Memuat monitoring realtime...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: ANALISIS KEDISIPLINAN -->
+            <div class="tab-pane fade" id="tab-prs-kedisiplinan">
+              <div class="surface-card p-3 mb-3 no-print">
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <input type="month" id="analisis-bulan" class="form-control form-control-sm" style="width:160px;" onchange="loadAnalisisKedisiplinan()">
+                  <select id="analisis-unit" class="form-select form-select-sm" style="width:210px;" onchange="loadAnalisisKedisiplinan()">
+                    <option value="">Semua Unit Penempatan</option>
+                  </select>
+                  <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadAnalisisKedisiplinan()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh Analisis
+                  </button>
+                  <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="exportAnalisisCsv()">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
+                  </button>
+                  <button type="button" class="btn btn-dark btn-sm fw-semibold" onclick="printLaporanResmiDinas()">
+                    <i class="bi bi-printer-fill me-1"></i>Cetak Analisis
+                  </button>
+                </div>
+              </div>
+
+              <div id="analisis-kpi-row" class="row g-3 mb-3 no-print"></div>
+
+              <div class="row g-3 mb-3 no-print">
+                <div class="col-lg-4">
+                  <div class="surface-card p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-trophy-fill text-warning me-1"></i>Top 5 Pegawai Paling Disiplin</h6>
+                    <div id="analisis-top-disiplin"></div>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="surface-card p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Perlu Pembinaan / Evaluasi</h6>
+                    <div id="analisis-perlu-pembinaan"></div>
+                  </div>
+                </div>
+                <div class="col-lg-4">
+                  <div class="surface-card p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-building-check text-primary me-1"></i>Skor Kedisiplinan per Unit</h6>
+                    <div id="analisis-unit-bars"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="analisis-print-area" class="surface-card p-4">
+                <div id="print-kop-resmi" class="print-only-resmi"></div>
+                <h6 class="fw-bold mb-3 no-print">Rincian Analisis Kedisiplinan per Pegawai</h6>
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>No</th><th>Nama Pegawai</th><th>Unit Tugas</th><th>Hadir</th><th>Tepat</th>
+                        <th>Telat</th><th>Rata Masuk</th><th>Tdk Pulang</th><th>TL</th><th>DL</th><th>I/S/C</th>
+                        <th>Alpa</th><th>Skor</th><th>Kategori</th>
+                      </tr>
+                    </thead>
+                    <tbody id="analisis-table-tbody"></tbody>
+                  </table>
+                </div>
+                <div id="print-ttd-resmi" class="print-only-resmi"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -639,17 +768,50 @@
                 <!-- Master Lokasi GPS -->
                 <div class="col-lg-12">
                   <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Kelola Titik Lokasi GPS Presensi</h6>
-                    <form onsubmit="submitAdminAppItem(event, 'lokasi')" class="row g-2 mb-3">
-                      <div class="col-md-5"><input name="nama_lokasi" class="form-control form-control-sm" placeholder="Nama Pustu / Poskesdes" required></div>
-                      <div class="col-md-3"><input name="latitude" type="number" step="any" class="form-control form-control-sm" placeholder="Latitude" required></div>
-                      <div class="col-md-4"><input name="longitude" type="number" step="any" class="form-control form-control-sm" placeholder="Longitude" required></div>
-                      <div class="col-md-6"><input name="radius_meter" type="number" class="form-control form-control-sm" value="200" placeholder="Radius (m)"></div>
-                      <div class="col-md-6"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold">+ Simpan Lokasi</button></div>
+                    <h6 class="fw-bold mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Kelola Titik Lokasi GPS Presensi (Sinkron Otomatis ke APK Android)</h6>
+                    <form id="adm-lokasi-form" onsubmit="submitAdminAppItem(event, 'lokasi')" class="row g-2 mb-3">
+                      <input type="hidden" name="lokasi_id" id="adm-lok-id">
+                      <div class="col-md-4"><input name="nama_lokasi" id="adm-lok-nama" class="form-control form-control-sm" placeholder="Nama Puskesmas / Pustu / Poskesdes" required></div>
+                      <div class="col-md-2"><input name="latitude" id="adm-lok-lat" type="number" step="any" class="form-control form-control-sm" placeholder="Latitude" required></div>
+                      <div class="col-md-2"><input name="longitude" id="adm-lok-lng" type="number" step="any" class="form-control form-control-sm" placeholder="Longitude" required></div>
+                      <div class="col-md-2"><input name="radius_meter" id="adm-lok-rad" type="number" class="form-control form-control-sm" value="200" placeholder="Radius (m)"></div>
+                      <div class="col-md-2"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold"><i class="bi bi-save me-1"></i>Simpan</button></div>
                     </form>
-                    <div class="table-responsive" style="max-height:220px;">
-                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Lokasi</th><th>Koordinat</th><th>Radius</th><th>Hapus</th></tr></thead><tbody id="adm-lokasi-tbody"></tbody></table>
+                    <div class="table-responsive" style="max-height:240px;">
+                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Lokasi</th><th>Koordinat</th><th>Radius</th><th>Aksi</th></tr></thead><tbody id="adm-lokasi-tbody"></tbody></table>
                     </div>
+                  </div>
+                </div>
+
+                <!-- Pengaturan Kop Surat & Logo Pemda / Puskesmas -->
+                <div class="col-lg-12">
+                  <div class="surface-card p-3">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-image-fill text-primary me-1"></i>Pengaturan Kop Surat, Logo Pemda &amp; Logo Puskesmas (Cetak PDF Resmi)</h6>
+                    <form onsubmit="submitAdminPengaturanLogo(event)" class="row g-2">
+                      <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1">URL / Link Drive Logo Pemda Kab. Sintang (Kiri Kop)</label>
+                        <input id="cfg-logo-pemda" class="form-control form-control-sm" placeholder="Tempel URL gambar atau Link/ID Google Drive">
+                      </div>
+                      <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1">URL / Link Drive Logo Puskesmas (Kanan Kop)</label>
+                        <input id="cfg-logo-pkm" class="form-control form-control-sm" placeholder="Tempel URL gambar atau Link/ID Google Drive">
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Nama Kepala Puskesmas</label>
+                        <input id="cfg-nama-pimpinan" class="form-control form-control-sm" placeholder="MARYONO, A. Md. Kep">
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">Pangkat / Golongan</label>
+                        <input id="cfg-pangkat-pimpinan" class="form-control form-control-sm" placeholder="Penata Tk I / IIIc">
+                      </div>
+                      <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1">NIP Pimpinan</label>
+                        <input id="cfg-nip-pimpinan" class="form-control form-control-sm" placeholder="NIP. 19821115 200604 1 009">
+                      </div>
+                      <div class="col-12 text-end">
+                        <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Pengaturan Kop &amp; Logo</button>
+                      </div>
+                    </form>
                   </div>
                 </div>
 
@@ -771,6 +933,22 @@
         </section>
 
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL PREVIEW FOTO SELFIE MONITORING REALTIME -->
+  <div class="modal fade no-print" id="selfiePreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2">
+          <h6 class="modal-title fw-bold" id="selfie-modal-title">Foto Selfie Presensi</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center">
+          <img id="selfie-modal-img" src="" alt="Foto Selfie" class="img-fluid rounded-3 border mb-2" style="max-height:420px;">
+          <div id="selfie-modal-detail" class="small text-muted"></div>
+        </div>
+      </div>
     </div>
   </div>
 

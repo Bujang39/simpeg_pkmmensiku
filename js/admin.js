@@ -191,12 +191,52 @@
         '<td class="text-center">' + it.urutan + "</td>";
     });
 
-    renderSimple("adm-lokasi-tbody", data.lokasi, "lokasi", function (it) {
-      return '<td class="fw-semibold">' + escapeHtml(it.nama_lokasi) + ' <span class="text-muted small">(' + escapeHtml(it.lokasi_id) + ")</span></td>" +
-        '<td class="small">' + it.latitude + ", " + it.longitude + "</td>" +
-        '<td class="text-center">' + it.radius_meter + " m</td>";
-    });
+    var lokTbody = document.getElementById("adm-lokasi-tbody");
+    if (lokTbody) {
+      lokTbody.innerHTML = (data.lokasi || []).map(function (it) {
+        return "<tr>" +
+          '<td class="fw-semibold">' + escapeHtml(it.nama_lokasi) + ' <span class="text-muted small">(' + escapeHtml(it.lokasi_id) + ")</span></td>" +
+          '<td class="small">' + it.latitude + ", " + it.longitude + "</td>" +
+          '<td class="text-center">' + it.radius_meter + " m</td>" +
+          '<td class="text-center text-nowrap">' +
+            '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminFillEditLokasi(\'' + escapeHtml(it.lokasi_id) + '\', \'' + escapeHtml(it.nama_lokasi).replace(/'/g, "\\'") + '\', ' + it.latitude + ', ' + it.longitude + ', ' + it.radius_meter + ')"><i class="bi bi-pencil"></i></button>' +
+            '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeleteAppItem(\'lokasi\', \'' + escapeHtml(it.lokasi_id) + '\')"><i class="bi bi-trash"></i></button>' +
+          "</td></tr>";
+      }).join("") || '<tr><td colspan="4" class="text-center text-muted py-2">Belum ada lokasi.</td></tr>';
+    }
+
+    // Isi form Pengaturan Kop & Logo
+    var pengMap = {};
+    (data.pengaturan || []).forEach(function (p) { pengMap[p.kunci] = p.nilai; });
+    var setVal = function (id, val) { var el = document.getElementById(id); if (el) el.value = val || ""; };
+    setVal("cfg-logo-pemda", pengMap.LOGO_PEMDA_URL);
+    setVal("cfg-logo-pkm", pengMap.LOGO_PUSKESMAS_URL);
+    setVal("cfg-nama-pimpinan", pengMap.NAMA_PIMPINAN);
+    setVal("cfg-pangkat-pimpinan", pengMap.PANGKAT_PIMPINAN);
+    setVal("cfg-nip-pimpinan", pengMap.NIP_PIMPINAN);
   }
+
+  window.adminFillEditLokasi = function (id, nama, lat, lng, rad) {
+    document.getElementById("adm-lok-id").value = id;
+    document.getElementById("adm-lok-nama").value = nama;
+    document.getElementById("adm-lok-lat").value = lat;
+    document.getElementById("adm-lok-lng").value = lng;
+    document.getElementById("adm-lok-rad").value = rad;
+    document.getElementById("adm-lok-nama").focus();
+  };
+
+  window.submitAdminPengaturanLogo = async function (e) {
+    e.preventDefault();
+    var items = [
+      { kunci: "LOGO_PEMDA_URL", nilai: document.getElementById("cfg-logo-pemda").value.trim(), keterangan: "URL Logo Pemda Kab. Sintang (Kiri Kop)" },
+      { kunci: "LOGO_PUSKESMAS_URL", nilai: document.getElementById("cfg-logo-pkm").value.trim(), keterangan: "URL Logo Puskesmas Mensiku (Kanan Kop)" },
+      { kunci: "NAMA_PIMPINAN", nilai: document.getElementById("cfg-nama-pimpinan").value.trim(), keterangan: "Nama pimpinan di rekap" },
+      { kunci: "PANGKAT_PIMPINAN", nilai: document.getElementById("cfg-pangkat-pimpinan").value.trim(), keterangan: "Pangkat/golongan pimpinan" },
+      { kunci: "NIP_PIMPINAN", nilai: document.getElementById("cfg-nip-pimpinan").value.trim(), keterangan: "NIP pimpinan di rekap" }
+    ];
+    var res = await window.ApiClient.put("/api/admin/pengaturan", { items: items });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Pengaturan Kop & Logo disimpan!");
+  };
 
   window.submitAdminAppItem = async function (e, type) {
     e.preventDefault();
@@ -209,6 +249,10 @@
     showAdminToast(res.success ? "success" : "danger", res.message || "Tersimpan");
     if (res.success) {
       form.reset();
+      if (type === "lokasi") {
+        var idEl = document.getElementById("adm-lok-id");
+        if (idEl) idEl.value = "";
+      }
       await window.loadAdminApps();
       if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
       if (type === "pelayanan" && typeof loadAplikasiPelayanan === "function") loadAplikasiPelayanan(true);
