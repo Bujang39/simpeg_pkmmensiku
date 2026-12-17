@@ -312,15 +312,35 @@
     initDefaultDates();
     var tgl = (document.getElementById("rt-tanggal") && document.getElementById("rt-tanggal").value) || "";
     var tbody = document.getElementById("realtime-tbody");
-    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Memuat monitoring realtime...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Memuat monitoring realtime...</td></tr>';
 
     try {
       var res = await window.ApiClient.get("/api/presensi/monitoring-realtime?tanggal=" + encodeURIComponent(tgl));
       if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat monitoring realtime");
       lastRealtimeItems = res.items || [];
+
+      var s = res.summary || {};
+      var kpiEl = document.getElementById("realtime-kpi-row");
+      if (kpiEl) {
+        var cards = [
+          { label: "PEGAWAI AKTIF", val: s.pegawaiAktif || 0, bg: "linear-gradient(135deg,#0284c7,#0369a1)" },
+          { label: "SUDAH ABSEN MASUK", val: s.sudahAbsenMasuk || 0, bg: "linear-gradient(135deg,#0d9488,#0f766e)" },
+          { label: "HADIR LENGKAP", val: s.hadirLengkap || 0, bg: "linear-gradient(135deg,#16a34a,#15803d)" },
+          { label: "TL / DINAS LUAR", val: s.tlDl || 0, bg: "linear-gradient(135deg,#9333ea,#7e22ce)" },
+          { label: "IZIN / SAKIT / CUTI", val: s.izinSakitCuti || 0, bg: "linear-gradient(135deg,#f59e0b,#d97706)" },
+          { label: "ALPA / BELUM LENGKAP", val: s.alpaBelumLengkap || 0, bg: "linear-gradient(135deg,#dc2626,#b91c1c)" }
+        ];
+        kpiEl.innerHTML = cards.map(function (c) {
+          return '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-solid-card h-100" style="background:' + c.bg + ';">' +
+            '<div class="kpi-solid-label">' + escapeHtml(c.label) + '</div><div class="kpi-solid-val">' + c.val + "</div></div></div>";
+        }).join("");
+      }
+      var metaEl = document.getElementById("rt-update-meta");
+      if (metaEl) metaEl.textContent = "Tanggal: " + res.tanggal + " • Diperbarui: " + (res.updateWib || "-") + " WIB";
+
       window.renderMonitoringRealtimeFiltered();
     } catch (err) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="text-center text-danger py-3">' + escapeHtml(err.message) + "</td></tr>";
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">' + escapeHtml(err.message) + "</td></tr>";
     }
   };
 
@@ -334,7 +354,7 @@
     });
 
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-4">Tidak ada pegawai yang cocok.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada pegawai yang cocok.</td></tr>';
       return;
     }
 
@@ -354,11 +374,14 @@
 
       return (
         "<tr>" +
+          '<td class="text-center fw-semibold">' + it.no + "</td>" +
           '<td><div class="d-flex align-items-center gap-2">' +
             renderMiniAvatar(it.fotoProfil, it.nama) +
             '<div><div class="fw-bold">' + escapeHtml(it.nama) + ' <span class="badge bg-light text-dark border" style="font-size:0.65rem;">' + escapeHtml(it.idShift) + "</span></div>" +
-            '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(it.jabatan) + "</div>" +
-            '<span class="badge bg-dark" style="font-size:0.65rem;">' + escapeHtml(it.unitPenempatan) + "</span></div></div></td>" +
+            '<div class="text-muted" style="font-size:0.71rem;">' + escapeHtml(it.jabatan) + ' <span class="badge bg-dark ms-1" style="font-size:0.62rem;">' + escapeHtml(it.unitPenempatan) + "</span></div></div></div></td>" +
+          '<td class="text-center text-nowrap fw-semibold">' + escapeHtml(it.datang || "-") + "</td>" +
+          '<td class="text-center small">' + (it.jarakMasuk ? it.jarakMasuk + " m" : "-") + "</td>" +
+          '<td class="text-center text-nowrap fw-semibold">' + escapeHtml(it.pulang || "-") + "</td>" +
           '<td class="text-center"><span class="badge ' + badgeCls + ' px-2 py-1">' + escapeHtml(it.status) + "</span></td>" +
           '<td class="small">' + escapeHtml(it.detail || "-") + "</td>" +
           '<td class="text-center">' + selfieBtn + "</td>" +

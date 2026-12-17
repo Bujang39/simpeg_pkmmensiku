@@ -393,13 +393,14 @@
               </div>
             </div>
 
-            <!-- TAB 3: MONITORING KEHADIRAN REALTIME (+ LIHAT FOTO SELFIE) -->
+            <!-- TAB 3: MONITORING KEHADIRAN REALTIME (+ 6 KPI DASHBOARD HARIAN & LIHAT FOTO SELFIE) -->
             <div class="tab-pane fade" id="tab-prs-realtime">
+              <div id="realtime-kpi-row" class="row g-2 mb-3"></div>
               <div class="surface-card p-3 p-md-4">
                 <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
                   <div>
-                    <h6 class="fw-bold mb-0"><i class="bi bi-broadcast text-danger me-1"></i>Monitoring Kehadiran Realtime</h6>
-                    <small class="text-muted">Status kehadiran harian seluruh pegawai lengkap dengan foto selfie</small>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-broadcast text-danger me-1"></i>Status Seluruh Pegawai Hari Ini &amp; Monitoring Realtime</h6>
+                    <small id="rt-update-meta" class="text-muted">Status kehadiran harian lengkap dengan koordinat GPS, jam masuk/pulang, &amp; foto selfie</small>
                   </div>
                   <div class="d-flex gap-2 flex-wrap">
                     <input type="date" id="rt-tanggal" class="form-control form-control-sm" style="width:165px;" onchange="loadMonitoringRealtime()">
@@ -413,14 +414,18 @@
                   <table class="table table-bordered align-middle small pegawai-table mb-0">
                     <thead class="table-light">
                       <tr>
+                        <th style="width:42px;" class="text-center">No</th>
                         <th>Nama Pegawai</th>
-                        <th class="text-center" style="width:130px;">Status Presensi</th>
-                        <th>Detail &amp; Keterangan Alasan</th>
-                        <th class="text-center" style="width:100px;">Selfie</th>
+                        <th class="text-center">Jam Masuk</th>
+                        <th class="text-center">Jarak</th>
+                        <th class="text-center">Jam Pulang</th>
+                        <th class="text-center">Status Akhir</th>
+                        <th>Detail &amp; Keterangan</th>
+                        <th class="text-center" style="width:90px;">Selfie</th>
                       </tr>
                     </thead>
                     <tbody id="realtime-tbody">
-                      <tr><td colspan="4" class="text-center text-muted py-4">Memuat monitoring realtime...</td></tr>
+                      <tr><td colspan="8" class="text-center text-muted py-4">Memuat monitoring realtime...</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -688,7 +693,7 @@
 
           <ul class="nav nav-pills admin-nav-pills gap-2 mb-3" role="tablist">
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#adm-tab-users" type="button"><i class="bi bi-people-fill me-1"></i>Admin &amp; Pegawai</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-lokasi" type="button"><i class="bi bi-geo-alt-fill me-1"></i>Lokasi GPS &amp; Kop Logo</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-lokasi" type="button"><i class="bi bi-geo-alt-fill me-1"></i>Pengaturan Absen &amp; Libur</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-apps" type="button"><i class="bi bi-app-indicator me-1"></i>Aplikasi SIMPEG</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-errors" type="button"><i class="bi bi-bug-fill me-1"></i>Log Error Absen</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-kendala" type="button"><i class="bi bi-check2-square me-1"></i>Verifikasi Kendala</button></li>
@@ -787,6 +792,22 @@
                 </form>
                 <div class="table-responsive" style="max-height:320px;">
                   <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Lokasi</th><th>Koordinat (Lat, Lng)</th><th>Radius</th><th>Aksi</th></tr></thead><tbody id="adm-lokasi-tbody"></tbody></table>
+                </div>
+              </div>
+
+              <!-- MASTER HARI LIBUR NASIONAL (OTOMATIS KUNCI ABSEN SHIFT R) -->
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="mb-2">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-calendar-x-fill text-warning me-1"></i>Master Hari Libur Nasional (Otomatis Kunci Absen Shift Reguler / R)</h6>
+                  <small class="text-muted">Pada Tanggal Merah, Sabtu, &amp; Minggu, pegawai Shift R otomatis tidak bisa absen. Shift PSM (Rawat Inap 24 Jam) tetap aktif.</small>
+                </div>
+                <form onsubmit="submitAdminAppItem(event, 'libur')" class="row g-2 mb-3">
+                  <div class="col-md-3"><input name="tanggal" type="date" class="form-control form-control-sm" required></div>
+                  <div class="col-md-7"><input name="keterangan" class="form-control form-control-sm" placeholder="Keterangan Hari Libur (mis. Hari Raya Natal / Cuti Bersama)" required></div>
+                  <div class="col-md-2"><button type="submit" class="btn btn-warning btn-sm text-dark fw-semibold w-100">+ Tambah Libur</button></div>
+                </form>
+                <div class="table-responsive" style="max-height:240px;">
+                  <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th style="width:130px;">Tanggal</th><th>Keterangan Hari Libur</th><th style="width:70px;" class="text-center">Hapus</th></tr></thead><tbody id="adm-libur-tbody"></tbody></table>
                 </div>
               </div>
 
@@ -975,6 +996,52 @@
         </section>
 
       </main>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT SHIFT (R / PSM), JAM MASUK-PULANG & LOKASI TUGAS PEGAWAI (ADMIN) -->
+  <div class="modal fade no-print" id="editShiftModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2">
+          <h6 class="modal-title fw-bold" id="shift-modal-title">Edit Shift &amp; Jam Kerja Pegawai</h6>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form onsubmit="submitEditShiftPegawai(event)">
+          <div class="modal-body">
+            <input type="hidden" id="edit-shift-id">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold mb-1">Tipe Shift Kerja</label>
+              <select id="edit-shift-tipe" class="form-select form-select-sm" onchange="onShiftTipeChange()">
+                <option value="R">R — Reguler (Senin–Jumat, Libur Sabtu/Minggu &amp; Tanggal Merah)</option>
+                <option value="PSM">PSM — Pagi Siang Malam / Rawat Inap 24 Jam (1x Absen = Hadir, Lepas = LPSM)</option>
+              </select>
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Jam Masuk</label>
+                <input type="time" id="edit-shift-masuk" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Jam Pulang</label>
+                <input type="time" id="edit-shift-pulang" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-4">
+                <label class="form-label small fw-semibold mb-1">Toleransi (mnt)</label>
+                <input type="number" id="edit-shift-tol" class="form-control form-control-sm" value="30" required>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold mb-1">Lokasi Absensi Master (Dikunci untuk Anggota)</label>
+              <select id="edit-shift-lokasi" class="form-select form-select-sm"></select>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold">Simpan Shift &amp; Jam</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 

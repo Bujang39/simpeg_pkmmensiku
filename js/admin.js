@@ -64,9 +64,10 @@
             '<td class="fw-semibold text-nowrap">' + escapeHtml(u.idPegawai) + (u.username ? '<div class="text-muted" style="font-size:0.7rem;">@' + escapeHtml(u.username) + "</div>" : "") + "</td>" +
             '<td class="fw-semibold">' + escapeHtml(u.nama) + sysTag + '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(u.jabatan || "-") + "</div></td>" +
             '<td><span class="badge ' + roleBadge + '">' + escapeHtml(u.roleAkses) + "</span></td>" +
-            '<td class="small">' + escapeHtml(u.jamMasuk) + " - " + escapeHtml(u.jamPulang) + " (" + u.toleransiAbsen + "m)</td>" +
+            '<td class="small"><span class="badge ' + (u.idShift === "PSM" ? "bg-info text-dark" : "bg-dark") + ' me-1">' + escapeHtml(u.idShift || "R") + "</span>" + escapeHtml(u.jamMasuk) + "-" + escapeHtml(u.jamPulang) + "</td>" +
             '<td><span class="badge ' + (u.aktif ? "bg-success" : "bg-secondary") + '">' + (u.aktif ? "Aktif" : "Nonaktif") + "</span></td>" +
             '<td class="text-nowrap">' +
+              '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 me-1" onclick="adminOpenEditShiftModal(\'' + escapeHtml(u.idPegawai) + '\')" title="Edit Shift R/PSM, Jam & Lokasi"><i class="bi bi-clock-history"></i></button>' +
               '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminQuickResetPass(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.nama).replace(/'/g, "\\'") + '\')" title="Reset Password"><i class="bi bi-key"></i></button>' +
               '<button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 me-1" onclick="adminQuickToggleRole(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.roleAkses) + '\')" title="Ubah Role Admin/Anggota"><i class="bi bi-shield-lock"></i></button>' +
               '<button type="button" class="btn btn-outline-' + (u.aktif ? "danger" : "success") + ' btn-sm py-0 px-2" onclick="adminQuickToggleActive(\'' + escapeHtml(u.idPegawai) + '\', ' + (u.aktif ? 0 : 1) + ')" title="Aktif/Nonaktif"><i class="bi bi-power"></i></button>' +
@@ -149,6 +150,59 @@
     if (res.success) window.loadAdminUsers();
   };
 
+  window.adminOpenEditShiftModal = function (idPegawai) {
+    var u = adminUsersCache.find(function (x) { return x.idPegawai === idPegawai; });
+    if (!u) return;
+    document.getElementById("shift-modal-title").textContent = "Edit Shift & Jam: " + u.nama + " (" + u.idPegawai + ")";
+    document.getElementById("edit-shift-id").value = u.idPegawai;
+    document.getElementById("edit-shift-tipe").value = (u.idShift || "R").toUpperCase() === "PSM" ? "PSM" : "R";
+    document.getElementById("edit-shift-masuk").value = u.jamMasuk || "08:00";
+    document.getElementById("edit-shift-pulang").value = u.jamPulang || "13:00";
+    document.getElementById("edit-shift-tol").value = u.toleransiAbsen !== undefined ? u.toleransiAbsen : 30;
+
+    var lokSel = document.getElementById("edit-shift-lokasi");
+    var lokList = (adminAppsCache && adminAppsCache.lokasi) || [];
+    lokSel.innerHTML = lokList.map(function (l) {
+      var sel = String(l.nama_lokasi || "").toUpperCase() === String(u.namaLokasi || "").toUpperCase() ? " selected" : "";
+      return '<option value="' + escapeHtml(l.nama_lokasi) + '"' + sel + ">" + escapeHtml(l.nama_lokasi) + " (Radius " + l.radius_meter + "m)</option>";
+    }).join("");
+
+    var modalEl = document.getElementById("editShiftModal");
+    if (modalEl && window.bootstrap) new window.bootstrap.Modal(modalEl).show();
+  };
+
+  window.onShiftTipeChange = function () {
+    var tipe = document.getElementById("edit-shift-tipe").value;
+    if (tipe === "PSM") {
+      document.getElementById("edit-shift-masuk").value = "08:00";
+      document.getElementById("edit-shift-pulang").value = "08:00";
+    } else {
+      document.getElementById("edit-shift-masuk").value = "08:00";
+      document.getElementById("edit-shift-pulang").value = "13:00";
+    }
+  };
+
+  window.submitEditShiftPegawai = async function (e) {
+    e.preventDefault();
+    var idPegawai = document.getElementById("edit-shift-id").value;
+    var res = await window.ApiClient.put("/api/admin/users/" + encodeURIComponent(idPegawai), {
+      idShift: document.getElementById("edit-shift-tipe").value,
+      jamMasuk: document.getElementById("edit-shift-masuk").value,
+      jamPulang: document.getElementById("edit-shift-pulang").value,
+      toleransiAbsen: Number(document.getElementById("edit-shift-tol").value || 30),
+      namaLokasi: document.getElementById("edit-shift-lokasi").value
+    });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Shift diperbarui");
+    if (res.success) {
+      var modalEl = document.getElementById("editShiftModal");
+      if (modalEl && window.bootstrap) {
+        var inst = window.bootstrap.Modal.getInstance(modalEl);
+        if (inst) inst.hide();
+      }
+      window.loadAdminUsers();
+    }
+  };
+
   // --------------------------------------------------------------------------
   // TAB 2: INPUT & KELOLA APLIKASI LAIN (MENU, PELAYANAN, EMBED, INFO, JADWAL, GALERI, LOKASI)
   // --------------------------------------------------------------------------
@@ -203,6 +257,16 @@
             '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeleteAppItem(\'lokasi\', \'' + escapeHtml(it.lokasi_id) + '\')"><i class="bi bi-trash"></i></button>' +
           "</td></tr>";
       }).join("") || '<tr><td colspan="4" class="text-center text-muted py-2">Belum ada lokasi.</td></tr>';
+    }
+
+    var liburTbody = document.getElementById("adm-libur-tbody");
+    if (liburTbody) {
+      liburTbody.innerHTML = (data.libur || []).map(function (it) {
+        return "<tr>" +
+          '<td class="fw-semibold text-nowrap">' + escapeHtml(it.tanggal) + "</td>" +
+          "<td>" + escapeHtml(it.keterangan) + "</td>" +
+          '<td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeleteAppItem(\'libur\', \'' + escapeHtml(String(it.id)) + '\')"><i class="bi bi-trash"></i></button></td></tr>';
+      }).join("") || '<tr><td colspan="3" class="text-center text-muted py-2">Belum ada hari libur nasional.</td></tr>';
     }
 
     // Isi form Pengaturan Kop & Logo
