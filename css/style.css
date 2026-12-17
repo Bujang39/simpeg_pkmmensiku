@@ -738,8 +738,8 @@
        ===================================================================== */
     .idcard-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(238px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
+      gap: 22px;
       align-items: start;
     }
 
@@ -751,8 +751,8 @@
     }
 
     .idcard-scene {
-      width: 238px;
-      height: 374px;
+      width: 268px;
+      height: 422px;
       perspective: 1200px;
       cursor: pointer;
       user-select: none;
@@ -770,7 +770,7 @@
       transform: rotateY(180deg);
     }
 
-    /* SISI DEPAN & SISI BELAKANG SAMA-SAMA BERBINGKAI ETNIK KALBAR & BACKFACE HIDDEN */
+    /* BINGKAI LOGAM EMAS + TEMA WARNA OTOMATIS PER STATUS PEGAWAI */
     .idcard-side-front,
     .idcard-side-back {
       position: absolute;
@@ -778,104 +778,149 @@
       width: 100%;
       height: 100%;
       border-radius: 18px;
-      padding: 12px;
+      padding: 5px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      background: linear-gradient(155deg, #111827 0%, var(--kalbar-accent-1, #b91c1c) 35%, var(--kalbar-gold, #eab308) 50%, var(--kalbar-accent-2, #0f766e) 68%, #111827 100%);
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.16);
+      background: linear-gradient(145deg, #fef08a 0%, var(--kalbar-gold, #e6b843) 30%, var(--status-primary, #047857) 60%, var(--kalbar-gold, #e6b843) 100%);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22);
       overflow: hidden;
     }
 
-    .idcard-side-front {
-      transform: rotateY(0deg);
-      z-index: 2;
-    }
+    .idcard-side-front { transform: rotateY(0deg); z-index: 2; }
+    .idcard-side-back { transform: rotateY(180deg); z-index: 1; }
 
-    .idcard-side-back {
-      transform: rotateY(180deg);
-      z-index: 1;
-    }
-
-    .idcard-motif-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 1;
-    }
-
+    /* ===== SISI DEPAN (PERSIS GAMBAR 1) ===== */
     .idcard-face-body {
       position: relative;
       z-index: 2;
       width: 100%;
       height: 100%;
-      border-radius: 12px;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border-radius: 14px;
+      background: #ffffff;
       color: #0f172a;
-      border: 1.5px solid rgba(234, 179, 8, 0.8);
-      padding: 11px 11px 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
     }
 
-    .idcard-back-body {
+    .idc-corner-top {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 72px;
+      height: 44px;
+      background: linear-gradient(135deg, transparent 48%, var(--kalbar-gold, #e6b843) 48%, var(--kalbar-gold, #e6b843) 56%, var(--status-primary, #047857) 56%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .idc-corner-bl, .idc-corner-br {
+      position: absolute;
+      bottom: 0;
+      width: 70px;
+      height: 44px;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .idc-corner-bl {
+      left: 0;
+      background: linear-gradient(45deg, var(--status-secondary, #064e3b) 44%, var(--kalbar-gold, #e6b843) 44%, var(--kalbar-gold, #e6b843) 53%, transparent 53%);
+    }
+    .idc-corner-br {
+      right: 0;
+      background: linear-gradient(315deg, var(--status-secondary, #064e3b) 44%, var(--kalbar-gold, #e6b843) 44%, var(--kalbar-gold, #e6b843) 53%, transparent 53%);
+    }
+
+    .idc-top-logos {
       position: relative;
       z-index: 2;
-      width: 100%;
-      height: 100%;
-      border-radius: 12px;
-      background: linear-gradient(165deg, #0f172a 0%, #1e293b 100%);
-      color: #f8fafc;
-      border: 1.5px solid rgba(234, 179, 8, 0.75);
-      padding: 11px 11px 10px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow-y: auto;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 7px 10px 4px;
+    }
+    .idc-logo-pair {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .idc-logo-pair img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+    }
+    .idc-logo-txt {
+      font-size: 0.48rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: #0f172a;
+      text-transform: uppercase;
+    }
+    .idc-logo-div {
+      width: 1px;
+      height: 22px;
+      background: #94a3b8;
     }
 
     .idcard-header-banner {
-      background: linear-gradient(135deg, var(--status-primary, #0f766e), var(--status-secondary, #115e59));
+      position: relative;
+      z-index: 2;
+      margin: 0 11px 4px;
+      background: linear-gradient(135deg, var(--status-primary, #047857), var(--status-secondary, #064e3b));
       color: #ffffff;
       border-radius: 9px;
-      padding: 7px 6px;
+      padding: 5px 6px;
       text-align: center;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      border: 1px solid rgba(230, 184, 67, 0.6);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.16);
     }
 
     .idcard-instansi-title {
-      font-size: 0.7rem;
-      font-weight: 800;
+      font-size: 0.72rem;
+      font-weight: 900;
       letter-spacing: 0.04em;
       line-height: 1.15;
-      text-transform: uppercase;
     }
 
     .idcard-instansi-sub {
-      font-size: 0.56rem;
-      opacity: 0.92;
-      letter-spacing: 0.02em;
-      margin-top: 2px;
+      font-size: 0.54rem;
+      opacity: 0.94;
+      margin-top: 1px;
     }
 
+    /* STAGE GEDUNG BARU + FOTO LINGKARAN EMAS */
     .idcard-oval-stage {
+      position: relative;
+      z-index: 2;
+      height: 120px;
+      margin: 2px 0 0;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 6px 0 4px;
+      background-image: url("../assets/gedung-mensiku.jpg");
+      background-size: cover;
+      background-position: center;
+      border-top: 2px solid var(--kalbar-gold, #e6b843);
+      border-bottom: 3px solid var(--kalbar-gold, #e6b843);
+    }
+    .idcard-oval-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(15,23,42,0.12) 100%);
     }
 
     .idcard-oval-ring {
-      width: 96px;
-      height: 118px;
+      position: relative;
+      z-index: 3;
+      width: 108px;
+      height: 108px;
       border-radius: 50%;
       padding: 4px;
-      background: linear-gradient(160deg, #eab308 0%, var(--status-primary, #0f766e) 52%, #b91c1c 100%);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.18);
+      background: linear-gradient(145deg, #fef08a 0%, var(--kalbar-gold, #e6b843) 45%, var(--status-primary, #047857) 100%);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.32);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -888,7 +933,7 @@
       object-fit: cover;
       object-position: center top;
       border: 2px solid #ffffff;
-      background: #e2e8f0;
+      background: var(--status-primary, #047857);
       display: block;
     }
 
@@ -897,104 +942,235 @@
       height: 100%;
       border-radius: 50%;
       border: 2px solid #ffffff;
-      background: linear-gradient(135deg, var(--status-primary, #0f766e), var(--status-secondary, #115e59));
+      background: linear-gradient(135deg, var(--status-primary, #047857), var(--status-secondary, #064e3b));
       color: #ffffff;
-      font-weight: 800;
-      font-size: 1.4rem;
-      letter-spacing: 0.04em;
+      font-weight: 900;
+      font-size: 1.55rem;
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
     .idcard-identity-block {
+      position: relative;
+      z-index: 2;
       text-align: center;
-      padding: 2px 3px;
+      padding: 5px 12px 2px;
     }
 
     .idcard-nama {
-      font-size: 0.85rem;
-      font-weight: 800;
-      line-height: 1.22;
+      font-size: 0.88rem;
+      font-weight: 900;
+      line-height: 1.18;
       color: #0f172a;
+      text-transform: uppercase;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
 
-    .idcard-nip-box {
-      margin-top: 5px;
-      padding: 3px 6px;
-      border-radius: 7px;
-      background: rgba(15, 23, 42, 0.05);
-      border: 1px dashed var(--status-primary, #0f766e);
-      font-size: 0.67rem;
-      font-weight: 700;
-      color: #0f172a;
-      letter-spacing: 0.01em;
-    }
-
-    .idcard-non-asn-sub {
+    .idcard-pangkat-ribbon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       margin-top: 4px;
-      font-size: 0.67rem;
-      color: #475569;
-      font-weight: 600;
+      padding: 3px 10px;
+      max-width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--status-primary, #047857), var(--status-secondary, #064e3b));
+      border: 1.5px solid var(--kalbar-gold, #e6b843);
+      color: #ffffff;
+      font-size: 0.62rem;
+      font-weight: 800;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .idcard-footer-status {
+    .idcard-nip-box {
+      margin: 4px auto 0;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #f8fafc;
+      border: 1px solid var(--status-primary, #047857);
+      font-size: 0.64rem;
+      font-weight: 800;
+      color: #0f172a;
+      display: inline-block;
+    }
+
+    /* QR ROW (PERSIS GAMBAR 1) */
+    .idc-qr-row {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 3px 14px;
+    }
+    .idc-qr-box {
+      position: relative;
+      width: 60px;
+      height: 60px;
+      padding: 3px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .idc-qr-box img.idc-qr-img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .idc-qr-center-logo {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 3px;
+      padding: 1px;
+    }
+    .idc-qr-div {
+      width: 1.5px;
+      height: 46px;
+      background: #cbd5e1;
+    }
+    .idc-qr-info {
       text-align: center;
-      padding-top: 5px;
-      border-top: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .idc-qr-pill {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--status-primary, #047857), var(--status-secondary, #064e3b));
+      color: #ffffff;
+      font-size: 0.54rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.04em;
+    }
+    .idc-qr-caption {
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.2;
+      margin-top: 3px;
+    }
+
+    .idcard-footer-status {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2px 24px 8px;
     }
 
     .idcard-status-pill {
       display: inline-block;
       width: 100%;
-      padding: 5px 8px;
-      border-radius: 8px;
-      font-size: 0.69rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
-      background: linear-gradient(135deg, var(--status-primary, #0f766e), var(--status-secondary, #115e59));
+      background: linear-gradient(135deg, var(--status-primary, #047857), var(--status-secondary, #064e3b));
+      border: 1.5px solid var(--kalbar-gold, #e6b843);
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.2);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .idcard-meta-row {
+    /* ===== SISI BELAKANG (PERSIS GAMBAR 2) ===== */
+    .idcard-back-body {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--status-secondary, #064e3b) 0%, #06213d 20%, #06213d 70%, var(--status-secondary, #064e3b) 100%);
+      color: #f8fafc;
       display: flex;
+      flex-direction: column;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 6px;
-      font-size: 0.67rem;
-      padding: 3px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.24);
+      overflow: hidden;
     }
 
-    .idcard-meta-row:last-of-type {
-      border-bottom: none;
+    .idcb-header {
+      padding: 8px 10px 7px;
+      background: linear-gradient(135deg, var(--status-secondary, #064e3b), var(--status-primary, #047857));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-bottom: 1px solid rgba(254, 240, 138, 0.4);
+    }
+    .idcb-header img { width: 26px; height: 26px; object-fit: contain; }
+    .idcb-title { font-size: 0.7rem; font-weight: 900; line-height: 1.1; color: #fff; }
+    .idcb-sub { font-size: 0.5rem; color: #e2e8f0; }
+
+    .idcb-ribbon {
+      margin: 0 auto;
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #b45309 100%);
+      color: #0b192c;
+      font-size: 0.62rem;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      padding: 3px 18px;
+      border-radius: 0 0 11px 11px;
     }
 
-    .idcard-meta-label {
-      color: #94a3b8;
-      flex-shrink: 0;
+    .idcb-table {
+      padding: 5px 12px 4px;
+      flex: 1;
+    }
+    .idcard-meta-row {
+      display: grid;
+      grid-template-columns: 14px 66px 8px 1fr;
+      align-items: start;
+      font-size: 0.57rem;
+      padding: 2.3px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      line-height: 1.25;
+    }
+    .idcard-meta-row:last-of-type { border-bottom: none; }
+    .idcard-meta-ico { color: #fef08a; font-size: 0.58rem; }
+    .idcard-meta-label { color: #cbd5e1; }
+    .idcard-meta-val { font-weight: 700; color: #ffffff; word-break: break-word; }
+
+    .idcb-gedung {
+      height: 82px;
+      border-top: 2.5px solid var(--kalbar-gold, #e6b843);
+      border-bottom: 2.5px solid var(--kalbar-gold, #e6b843);
+      overflow: hidden;
+    }
+    .idcb-gedung img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
-    .idcard-meta-val {
-      font-weight: 600;
-      text-align: right;
-      word-break: break-word;
+    .idcb-motto {
+      padding: 5px 10px 6px;
+      background: linear-gradient(135deg, var(--status-secondary, #064e3b), var(--status-primary, #047857));
+      text-align: center;
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: #ffffff;
     }
 
     .idcard-actions {
-      width: 238px;
+      width: 268px;
       display: flex;
       gap: 6px;
     }

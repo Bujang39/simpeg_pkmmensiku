@@ -623,20 +623,17 @@
           </div>
 
           <div class="surface-card p-4 mb-4">
-            <h6 class="fw-bold mb-3">Kelengkapan Per Atribut Data Pegawai</h6>
-            <div class="table-responsive">
-              <table class="table table-bordered align-middle small mb-0 pegawai-table">
-                <thead class="table-light"><tr><th style="width:70px;">No</th><th>Atribut</th><th>Belum Isi</th><th>Kelengkapan</th></tr></thead>
-                <tbody id="monitoring-tbody"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="surface-card p-4 mb-4">
             <div class="d-flex justify-content-between align-items-start align-items-md-center mb-3 flex-column flex-md-row gap-3">
               <div>
-                <h6 class="fw-bold mb-1">ID Card Portrait Tim Kalimantan Barat (Klik Kartu untuk Balik)</h6>
+                <h6 class="fw-bold mb-1"><i class="bi bi-person-badge-fill text-success me-1"></i>ID Card Digital UPTD Puskesmas Mensiku (Klik Kartu untuk Balik &bull; Scan QR)</h6>
                 <small id="pegawai-count-info" class="text-muted">Menampilkan 0 pegawai</small>
+                <div class="d-flex flex-wrap gap-1 mt-2">
+                  <span class="badge" style="background:#047857;">ASN (PNS): Hijau Emas</span>
+                  <span class="badge" style="background:#1d4ed8;">ASN (PPPK): Biru Emas</span>
+                  <span class="badge" style="background:#0e7490;">PPPK PW: Teal Emas</span>
+                  <span class="badge" style="background:#6d28d9;">Kontrak BLUD: Ungu Emas</span>
+                  <span class="badge" style="background:#c2410c;">Kontrak Daerah / Lainnya: Oranye Emas</span>
+                </div>
               </div>
               <div class="d-flex gap-2 flex-wrap w-100 w-md-auto" style="max-width:520px;">
                 <select id="filter-status-pegawai" class="form-select form-select-sm" style="max-width:210px;" onchange="renderFilteredPegawaiViews()"><option value="">Semua Status</option></select>

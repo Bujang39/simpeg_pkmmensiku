@@ -82,15 +82,45 @@ function getLuxuryTheme(indexOrNo) {
   return luxuryRowThemes[idx % luxuryRowThemes.length];
 }
 
+var IDCARD_PEMDA_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110">' +
+      '<path d="M50 5 L92 22 V60 C92 86 50 105 50 105 C50 105 8 86 8 60 V22 Z" fill="#0f766e" stroke="#ca8a04" stroke-width="5"/>' +
+      '<circle cx="50" cy="48" r="18" fill="#fef08a"/>' +
+      '<text x="50" y="54" text-anchor="middle" font-size="16" font-weight="bold" fill="#0f172a">STG</text>' +
+      '<text x="50" y="84" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">SINTANG</text>' +
+    "</svg>"
+  );
+
+var IDCARD_PKM_SVG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+      '<polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="#ffffff" stroke="#16a34a" stroke-width="6"/>' +
+      '<rect x="40" y="22" width="20" height="56" rx="4" fill="#16a34a"/>' +
+      '<rect x="22" y="40" width="56" height="20" rx="4" fill="#16a34a"/>' +
+    "</svg>"
+  );
+
+function getIdCardQrUrl(idPegawai) {
+  var publicUrl = "https://simpegmensiku.pages.dev/id.html?id=" + encodeURIComponent(idPegawai || "");
+  return {
+    publicUrl: publicUrl,
+    qrImgUrl: "https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=4&data=" + encodeURIComponent(publicUrl)
+  };
+}
+
 function getStatusCardTheme(statusText) {
   var s = String(statusText || "").trim().toUpperCase();
-  if (s.indexOf("PNS") !== -1) return { primary: "#047857", secondary: "#065f46", accent1: "#047857", accent2: "#b91c1c", gold: "#eab308" };
-  if (s.indexOf("PARUH WAKTU") !== -1) return { primary: "#0369a1", secondary: "#075985", accent1: "#0284c7", accent2: "#b45309", gold: "#f59e0b" };
-  if (s.indexOf("PPPK") !== -1) return { primary: "#1d4ed8", secondary: "#1e3a8a", accent1: "#1d4ed8", accent2: "#be123c", gold: "#eab308" };
-  if (s.indexOf("BLUD") !== -1 || s.indexOf("KONTRAK") !== -1) return { primary: "#6d28d9", secondary: "#4c1d95", accent1: "#7c3aed", accent2: "#0f766e", gold: "#facc15" };
-  if (s.indexOf("NUSANTARA") !== -1) return { primary: "#c2410c", secondary: "#9a3412", accent1: "#ea580c", accent2: "#1d4ed8", gold: "#fde047" };
-  if (s.indexOf("PTT") !== -1) return { primary: "#be123c", secondary: "#881337", accent1: "#e11d48", accent2: "#047857", gold: "#eab308" };
-  return { primary: "#0f766e", secondary: "#115e59", accent1: "#0f766e", accent2: "#b91c1c", gold: "#eab308" };
+  if (s.indexOf("PNS") !== -1) return { primary: "#047857", secondary: "#064e3b", accent1: "#047857", accent2: "#065f46", gold: "#e6b843" };
+  if (s.indexOf("PARUH WAKTU") !== -1 || s.indexOf("PW") !== -1) return { primary: "#0e7490", secondary: "#164e63", accent1: "#0891b2", accent2: "#0e7490", gold: "#fbbf24" };
+  if (s.indexOf("PPPK") !== -1) return { primary: "#1d4ed8", secondary: "#1e3a8a", accent1: "#2563eb", accent2: "#1e40af", gold: "#f59e0b" };
+  if (s.indexOf("BLUD") !== -1) return { primary: "#6d28d9", secondary: "#4c1d95", accent1: "#7c3aed", accent2: "#5b21b6", gold: "#facc15" };
+  if (s.indexOf("KONTRAK") !== -1 || s.indexOf("DAERAH") !== -1 || s.indexOf("PTT") !== -1 || s.indexOf("NUSANTARA") !== -1) {
+    return { primary: "#c2410c", secondary: "#7c2d12", accent1: "#ea580c", accent2: "#9a3412", gold: "#fde047" };
+  }
+  return { primary: "#0f766e", secondary: "#115e59", accent1: "#0f766e", accent2: "#134e4a", gold: "#e6b843" };
 }
 
 function buildKalbarMotifSvg(theme) {
@@ -180,173 +210,273 @@ function triggerCanvasDownload(dataUrl, fileName) {
   setTimeout(function () { if (link.parentNode) link.parentNode.removeChild(link); }, 400);
 }
 
-function drawFrontCardOnCanvas(ctx, offsetX, offsetY, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean, loadedImg, initials) {
+function drawFrontCardOnCanvas(ctx, offsetX, offsetY, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean, loadedImg, initials, gedungImg, qrImg) {
   ctx.save();
   ctx.translate(offsetX, offsetY);
   var frameGrad = ctx.createLinearGradient(0, 0, cardW, cardH);
-  frameGrad.addColorStop(0, stTheme.accent1 || "#b91c1c");
-  frameGrad.addColorStop(0.5, stTheme.gold || "#eab308");
-  frameGrad.addColorStop(1, stTheme.accent2 || "#0f766e");
+  frameGrad.addColorStop(0, "#fef08a");
+  frameGrad.addColorStop(0.35, stTheme.gold || "#e6b843");
+  frameGrad.addColorStop(0.68, stTheme.primary || "#047857");
+  frameGrad.addColorStop(1, stTheme.gold || "#e6b843");
   ctx.fillStyle = frameGrad;
   drawRoundRectCanvas(ctx, 0, 0, cardW, cardH, 34);
   ctx.fill();
 
-  var pad = 26;
+  var pad = 14;
   var innerW = cardW - pad * 2;
   var innerH = cardH - pad * 2;
   ctx.fillStyle = "#ffffff";
-  drawRoundRectCanvas(ctx, pad, pad, innerW, innerH, 22);
+  drawRoundRectCanvas(ctx, pad, pad, innerW, innerH, 24);
   ctx.fill();
-  ctx.strokeStyle = stTheme.gold || "#eab308";
-  ctx.lineWidth = 3;
-  ctx.stroke();
 
-  var bannerX = pad + 20, bannerY = pad + 20, bannerW = innerW - 40, bannerH = 88;
+  // Header Top Label
+  ctx.fillStyle = "#0f172a";
+  ctx.textAlign = "center";
+  ctx.font = "800 16px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("PEMERINTAH KABUPATEN SINTANG  |  UPTD PUSKESMAS MENSIKU", cardW / 2, pad + 38);
+
+  // Banner Instansi
+  var bannerX = pad + 26, bannerY = pad + 56, bannerW = innerW - 52, bannerH = 82;
   var bannerGrad = ctx.createLinearGradient(bannerX, bannerY, bannerX + bannerW, bannerY + bannerH);
   bannerGrad.addColorStop(0, stTheme.primary);
   bannerGrad.addColorStop(1, stTheme.secondary);
   ctx.fillStyle = bannerGrad;
-  drawRoundRectCanvas(ctx, bannerX, bannerY, bannerW, bannerH, 14);
+  drawRoundRectCanvas(ctx, bannerX, bannerY, bannerW, bannerH, 16);
   ctx.fill();
+  ctx.strokeStyle = stTheme.gold;
+  ctx.lineWidth = 2;
+  ctx.stroke();
 
   ctx.fillStyle = "#ffffff";
-  ctx.textAlign = "center";
-  ctx.font = "800 23px 'Segoe UI', Tahoma, sans-serif";
-  ctx.fillText("UPTD PUSKESMAS MENSIKU", cardW / 2, bannerY + 38);
+  ctx.font = "900 25px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("UPTD PUSKESMAS MENSIKU", cardW / 2, bannerY + 36);
   ctx.font = "600 15px 'Segoe UI', Tahoma, sans-serif";
   ctx.fillStyle = "#f1f5f9";
-  ctx.fillText("Kabupaten Sintang \u2022 Kalimantan Barat", cardW / 2, bannerY + 66);
+  ctx.fillText("Kabupaten Sintang \u2022 Kalimantan Barat", cardW / 2, bannerY + 62);
 
-  var ovalCx = cardW / 2, ovalCy = 298, ovalRx = 108, ovalRy = 132;
-  var ringGrad = ctx.createLinearGradient(ovalCx - ovalRx, ovalCy - ovalRy, ovalCx + ovalRx, ovalCy + ovalRy);
-  ringGrad.addColorStop(0, stTheme.gold);
-  ringGrad.addColorStop(0.55, stTheme.primary);
-  ringGrad.addColorStop(1, stTheme.accent2);
+  // Gedung Puskesmas Backdrop
+  var bgY = bannerY + bannerH + 14, bgH = 260;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad, bgY, innerW, bgH);
+  ctx.clip();
+  if (gedungImg) {
+    var gScale = Math.max(innerW / gedungImg.width, bgH / gedungImg.height);
+    var gw = gedungImg.width * gScale, gh = gedungImg.height * gScale;
+    ctx.drawImage(gedungImg, pad + (innerW - gw) / 2, bgY + (bgH - gh) / 2, gw, gh);
+    ctx.fillStyle = "rgba(255,255,255,0.16)";
+    ctx.fillRect(pad, bgY, innerW, bgH);
+  } else {
+    ctx.fillStyle = "#e2e8f0";
+    ctx.fillRect(pad, bgY, innerW, bgH);
+  }
+  ctx.restore();
+  ctx.fillStyle = stTheme.gold;
+  ctx.fillRect(pad, bgY, innerW, 5);
+  ctx.fillRect(pad, bgY + bgH - 5, innerW, 5);
+
+  // Foto Lingkaran Besar Berbingkai Emas
+  var cx = cardW / 2, cy = bgY + bgH / 2, rad = 116;
+  var ringGrad = ctx.createLinearGradient(cx - rad, cy - rad, cx + rad, cy + rad);
+  ringGrad.addColorStop(0, "#fef08a");
+  ringGrad.addColorStop(0.5, stTheme.gold);
+  ringGrad.addColorStop(1, stTheme.primary);
   ctx.fillStyle = ringGrad;
   ctx.beginPath();
-  ctx.ellipse(ovalCx, ovalCy, ovalRx + 9, ovalRy + 9, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.fillStyle = "#ffffff";
-  ctx.beginPath();
-  ctx.ellipse(ovalCx, ovalCy, ovalRx + 3, ovalRy + 3, 0, 0, Math.PI * 2);
+  ctx.arc(cx, cy, rad + 10, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.beginPath();
-  ctx.ellipse(ovalCx, ovalCy, ovalRx, ovalRy, 0, 0, Math.PI * 2);
+  ctx.arc(cx, cy, rad, 0, Math.PI * 2);
   ctx.clip();
   if (loadedImg) {
-    var scale = Math.max((ovalRx * 2) / loadedImg.width, (ovalRy * 2) / loadedImg.height);
-    var drawW = loadedImg.width * scale;
-    var drawH = loadedImg.height * scale;
-    ctx.drawImage(loadedImg, ovalCx - drawW / 2, ovalCy - ovalRy, drawW, drawH);
+    var scale = Math.max((rad * 2) / loadedImg.width, (rad * 2) / loadedImg.height);
+    var drawW = loadedImg.width * scale, drawH = loadedImg.height * scale;
+    ctx.drawImage(loadedImg, cx - drawW / 2, cy - rad, drawW, drawH);
   } else {
     ctx.fillStyle = stTheme.primary;
-    ctx.fillRect(ovalCx - ovalRx, ovalCy - ovalRy, ovalRx * 2, ovalRy * 2);
+    ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
     ctx.fillStyle = "#ffffff";
-    ctx.font = "800 54px 'Segoe UI', Tahoma, sans-serif";
-    ctx.fillText(initials, ovalCx, ovalCy + 18);
+    ctx.font = "900 62px 'Segoe UI', Tahoma, sans-serif";
+    ctx.fillText(initials, cx, cy + 20);
   }
   ctx.restore();
 
+  // Nama Pegawai
   ctx.fillStyle = "#0f172a";
-  ctx.font = "800 26px 'Segoe UI', Tahoma, sans-serif";
-  var nextY = wrapCanvasText(ctx, p.nama || "-", cardW / 2, 476, innerW - 44, 32, 2);
+  ctx.font = "900 28px 'Segoe UI', Tahoma, sans-serif";
+  var nextY = wrapCanvasText(ctx, String(p.nama || "-").toUpperCase(), cardW / 2, bgY + bgH + 44, innerW - 44, 34, 2);
 
-  if (asnFlag) {
-    var nipBoxW = innerW - 76, nipBoxX = (cardW - nipBoxW) / 2, nipBoxY = nextY + 10;
-    ctx.fillStyle = "#f1f5f9";
-    drawRoundRectCanvas(ctx, nipBoxX, nipBoxY, nipBoxW, 42, 10);
-    ctx.fill();
-    ctx.strokeStyle = stTheme.primary;
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#0f172a";
-    ctx.font = "700 19px 'Segoe UI', Tahoma, sans-serif";
-    ctx.fillText("NIP. " + (nipClean || "-"), cardW / 2, nipBoxY + 28);
+  // Pita Pangkat / Golongan (atau Jabatan utk Non-ASN)
+  var pangkatText = String(p.pangkatGol || "").trim();
+  if (!pangkatText || pangkatText === "-") pangkatText = String(p.jabatan || unitLabel || "Staf Puskesmas").trim();
+  var pkW = Math.min(innerW - 70, 470), pkX = (cardW - pkW) / 2, pkY = nextY + 6;
+  var pkGrad = ctx.createLinearGradient(pkX, pkY, pkX + pkW, pkY + 42);
+  pkGrad.addColorStop(0, stTheme.primary);
+  pkGrad.addColorStop(1, stTheme.secondary);
+  ctx.fillStyle = pkGrad;
+  drawRoundRectCanvas(ctx, pkX, pkY, pkW, 42, 21);
+  ctx.fill();
+  ctx.strokeStyle = stTheme.gold;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 19px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText(pangkatText.slice(0, 38), cardW / 2, pkY + 27);
+
+  // Pill NIP / ID Presensi
+  var nipBoxW = innerW - 96, nipBoxX = (cardW - nipBoxW) / 2, nipBoxY = pkY + 54;
+  ctx.fillStyle = "#f8fafc";
+  drawRoundRectCanvas(ctx, nipBoxX, nipBoxY, nipBoxW, 40, 20);
+  ctx.fill();
+  ctx.strokeStyle = stTheme.primary;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "800 19px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText(asnFlag ? "NIP. " + (nipClean || "-") : "ID. " + (p.idPegawai || "-"), cardW / 2, nipBoxY + 26);
+
+  // QR Code + Label Scan
+  var qrY = nipBoxY + 56, qrSize = 148;
+  var qrX = pad + 72;
+  if (qrImg) {
+    ctx.drawImage(qrImg, qrX, qrY, qrSize, qrSize);
   } else {
-    ctx.fillStyle = "#475569";
-    ctx.font = "600 18px 'Segoe UI', Tahoma, sans-serif";
-    wrapCanvasText(ctx, p.jabatan || p.profesi || unitLabel, cardW / 2, nextY + 14, innerW - 48, 24, 2);
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.strokeRect(qrX, qrY, qrSize, qrSize);
   }
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillRect(qrX + qrSize + 24, qrY + 14, 3, qrSize - 28);
 
-  var pillW = innerW - 44, pillX = (cardW - pillW) / 2, pillY = pad + innerH - 80, pillH = 56;
+  var infoCx = qrX + qrSize + 150;
+  ctx.fillStyle = stTheme.primary;
+  drawRoundRectCanvas(ctx, infoCx - 102, qrY + 24, 204, 36, 9);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "800 17px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("SCAN QR CODE", infoCx, qrY + 48);
+  ctx.fillStyle = "#1e293b";
+  ctx.font = "700 18px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("Lihat Identitas", infoCx, qrY + 90);
+  ctx.fillText("Pegawai Digital", infoCx, qrY + 114);
+
+  // Pill Status Kepegawaian di Bawah
+  var pillW = innerW - 110, pillX = (cardW - pillW) / 2, pillY = pad + innerH - 72, pillH = 52;
   var pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
   pillGrad.addColorStop(0, stTheme.primary);
   pillGrad.addColorStop(1, stTheme.secondary);
   ctx.fillStyle = pillGrad;
-  drawRoundRectCanvas(ctx, pillX, pillY, pillW, pillH, 14);
-  ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "800 21px 'Segoe UI', Tahoma, sans-serif";
-  ctx.fillText(String(p.statusPegawai || "PEGAWAI").toUpperCase(), cardW / 2, pillY + 35);
-  ctx.restore();
-}
-
-function drawBackCardOnCanvas(ctx, offsetX, offsetY, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean) {
-  ctx.save();
-  ctx.translate(offsetX, offsetY);
-  var frameGrad = ctx.createLinearGradient(0, 0, cardW, cardH);
-  frameGrad.addColorStop(0, stTheme.accent1);
-  frameGrad.addColorStop(0.5, stTheme.gold);
-  frameGrad.addColorStop(1, stTheme.accent2);
-  ctx.fillStyle = frameGrad;
-  drawRoundRectCanvas(ctx, 0, 0, cardW, cardH, 34);
-  ctx.fill();
-
-  var pad = 26, innerW = cardW - pad * 2, innerH = cardH - pad * 2;
-  ctx.fillStyle = "#0f172a";
-  drawRoundRectCanvas(ctx, pad, pad, innerW, innerH, 22);
+  drawRoundRectCanvas(ctx, pillX, pillY, pillW, pillH, 26);
   ctx.fill();
   ctx.strokeStyle = stTheme.gold;
   ctx.lineWidth = 3;
   ctx.stroke();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 22px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText(String(p.statusPegawai || "PEGAWAI").toUpperCase(), cardW / 2, pillY + 34);
+  ctx.restore();
+}
 
+function drawBackCardOnCanvas(ctx, offsetX, offsetY, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean, gedungImg) {
+  ctx.save();
+  ctx.translate(offsetX, offsetY);
+  var frameGrad = ctx.createLinearGradient(0, 0, cardW, cardH);
+  frameGrad.addColorStop(0, "#fef08a");
+  frameGrad.addColorStop(0.35, stTheme.gold);
+  frameGrad.addColorStop(0.68, stTheme.primary);
+  frameGrad.addColorStop(1, stTheme.gold);
+  ctx.fillStyle = frameGrad;
+  drawRoundRectCanvas(ctx, 0, 0, cardW, cardH, 34);
+  ctx.fill();
+
+  var pad = 14, innerW = cardW - pad * 2, innerH = cardH - pad * 2;
+  ctx.fillStyle = "#06213d";
+  drawRoundRectCanvas(ctx, pad, pad, innerW, innerH, 24);
+  ctx.fill();
+
+  // Header Atas
+  var hGrad = ctx.createLinearGradient(pad, pad, pad + innerW, pad + 104);
+  hGrad.addColorStop(0, stTheme.secondary);
+  hGrad.addColorStop(1, stTheme.primary);
+  ctx.fillStyle = hGrad;
+  drawRoundRectCanvas(ctx, pad, pad, innerW, 102, 22);
+  ctx.fill();
   ctx.textAlign = "center";
   ctx.fillStyle = "#ffffff";
-  ctx.font = "800 22px 'Segoe UI', Tahoma, sans-serif";
-  wrapCanvasText(ctx, p.nama || "-", cardW / 2, pad + 46, innerW - 36, 28, 2);
+  ctx.font = "900 25px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("UPTD PUSKESMAS MENSIKU", cardW / 2, pad + 48);
+  ctx.font = "600 15px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillStyle = "#e2e8f0";
+  ctx.fillText("Kabupaten Sintang \u2022 Kalimantan Barat", cardW / 2, pad + 78);
 
-  ctx.fillStyle = stTheme.primary;
-  drawRoundRectCanvas(ctx, pad + 60, pad + 96, innerW - 120, 34, 10);
+  // Ribbon Emas IDENTITAS PEGAWAI
+  var rbW = 310, rbX = (cardW - rbW) / 2, rbY = pad + 102;
+  var rbGrad = ctx.createLinearGradient(rbX, rbY, rbX, rbY + 42);
+  rbGrad.addColorStop(0, "#fef08a");
+  rbGrad.addColorStop(1, "#ca8a04");
+  ctx.fillStyle = rbGrad;
+  drawRoundRectCanvas(ctx, rbX, rbY, rbW, 42, 16);
   ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "700 15px 'Segoe UI', Tahoma, sans-serif";
-  ctx.fillText(String(p.statusPegawai || "PEGAWAI").toUpperCase(), cardW / 2, pad + 118);
+  ctx.fillStyle = "#0b192c";
+  ctx.font = "900 19px 'Segoe UI', Tahoma, sans-serif";
+  ctx.fillText("IDENTITAS PEGAWAI", cardW / 2, rbY + 28);
 
-  var rows = [];
-  if (asnFlag) rows.push(["NIP", nipClean || "-"]);
-  rows.push(["ID Presensi", p.idPegawai || "-"]);
-  rows.push(["No. HP", String(p.noHp || "").trim() || "-"]);
-  rows.push(["Unit Tugas", unitLabel]);
-  rows.push(["Jabatan", String(p.jabatan || "").trim() || "-"]);
-  rows.push(["Profesi", String(p.profesi || "").trim() || "-"]);
-  rows.push(["TMT Pangkat", String(p.tmtPangkatTerakhir || "").trim() || "-"]);
-  rows.push(["TMT Berkala", String(p.tmtBerkalaTerakhir || "").trim() || "-"]);
+  // 9 Baris Identitas (Persis Gambar 2)
+  var rows = [
+    ["Nama", p.nama || "-"],
+    ["Pangkat/Gol.", String(p.pangkatGol || "").trim() || "-"],
+    ["NIP", asnFlag ? (nipClean || "-") : "-"],
+    ["ID Presensi", p.idPegawai || "-"],
+    ["No. HP", String(p.noHp || "").trim() || "-"],
+    ["Unit Tugas", unitLabel],
+    ["Jabatan", String(p.jabatan || "").trim() || "-"],
+    ["Profesi", String(p.profesi || "").trim() || "-"],
+    ["Status", p.statusPegawai || "-"]
+  ];
 
-  var curY = pad + 168;
+  var curY = rbY + 76;
   for (var i = 0; i < rows.length; i++) {
     ctx.textAlign = "left";
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#e2e8f0";
     ctx.font = "600 16px 'Segoe UI', Tahoma, sans-serif";
-    ctx.fillText(rows[i][0], pad + 22, curY);
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#f8fafc";
-    ctx.font = "700 16px 'Segoe UI', Tahoma, sans-serif";
-    var endY = wrapCanvasText(ctx, rows[i][1], pad + innerW - 22, curY, innerW - 155, 21, 2);
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+    ctx.fillText(rows[i][0], pad + 32, curY);
+    ctx.fillText(":", pad + 168, curY);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 16px 'Segoe UI', Tahoma, sans-serif";
+    var endY = wrapCanvasText(ctx, rows[i][1], pad + 186, curY, innerW - 216, 20, 2);
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.24)";
     ctx.beginPath();
-    ctx.moveTo(pad + 20, endY + 8);
-    ctx.lineTo(pad + innerW - 20, endY + 8);
+    ctx.moveTo(pad + 28, endY + 7);
+    ctx.lineTo(pad + innerW - 28, endY + 7);
     ctx.stroke();
-    curY = endY + 24;
+    curY = endY + 23;
   }
 
+  // Foto Gedung Baru di Bawah
+  var gY = pad + innerH - 270, gH = 196;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad, gY, innerW, gH);
+  ctx.clip();
+  if (gedungImg) {
+    var s2 = Math.max(innerW / gedungImg.width, gH / gedungImg.height);
+    var gw2 = gedungImg.width * s2, gh2 = gedungImg.height * s2;
+    ctx.drawImage(gedungImg, pad + (innerW - gw2) / 2, gY + (gH - gh2) / 2, gw2, gh2);
+  }
+  ctx.restore();
+  ctx.fillStyle = stTheme.gold;
+  ctx.fillRect(pad, gY, innerW, 6);
+  ctx.fillRect(pad, gY + gH - 6, innerW, 6);
+
+  // Footer Motto
+  var mY = gY + gH;
+  ctx.fillStyle = hGrad;
+  ctx.fillRect(pad, mY, innerW, pad + innerH - mY);
   ctx.textAlign = "center";
-  ctx.fillStyle = "#cbd5e1";
-  ctx.font = "600 15px 'Segoe UI', Tahoma, sans-serif";
-  ctx.fillText("UPTD PUSKESMAS MENSIKU \u2022 BINJAI HULU", cardW / 2, pad + innerH - 26);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "italic 700 28px Georgia, serif";
+  ctx.fillText("Anda Sehat, Kami Bahagia.", cardW / 2, pad + innerH - 26);
   ctx.restore();
 }
 
@@ -359,6 +489,7 @@ async function downloadIdCardPng(index) {
   var unitLabel = getUnitPenempatanLabel(p);
   var nipClean = String(p.nip || "").trim();
   var initials = getInitials(p.nama);
+  var qrInfo = getIdCardQrUrl(p.idPegawai);
 
   var loadedImg = null;
   if (p.fotoProfil) {
@@ -367,14 +498,17 @@ async function downloadIdCardPng(index) {
       loadedImg = await loadImageForCanvas(fotoDataUrl, true);
     }
   }
+  var gedungImg = await loadImageForCanvas("assets/gedung-mensiku.jpg", false);
+  var qrDataUrl = await getFotoDataUrlPromise(qrInfo.qrImgUrl);
+  var qrImg = qrDataUrl ? await loadImageForCanvas(qrDataUrl, true) : await loadImageForCanvas(qrInfo.qrImgUrl, false);
 
   var cardW = 640, cardH = 1000, gap = 28;
   var canvas = document.createElement("canvas");
   canvas.width = cardW * 2 + gap;
   canvas.height = cardH;
   var ctx = canvas.getContext("2d");
-  drawFrontCardOnCanvas(ctx, 0, 0, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean, loadedImg, initials);
-  drawBackCardOnCanvas(ctx, cardW + gap, 0, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean);
+  drawFrontCardOnCanvas(ctx, 0, 0, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean, loadedImg, initials, gedungImg, qrImg);
+  drawBackCardOnCanvas(ctx, cardW + gap, 0, cardW, cardH, p, stTheme, asnFlag, unitLabel, nipClean, gedungImg);
 
   var fileName = "ID_Card_Depan_Belakang_" + sanitizeFilenamePart(p.nama) + "_" + sanitizeFilenamePart(p.statusPegawai) + ".png";
   triggerCanvasDownload(canvas.toDataURL("image/png"), fileName);
@@ -654,8 +788,8 @@ function renderKgbAndPangkatProgress(list) {
 
 function applyBuildingBackground() {
   var imgEl = document.getElementById("bg-gedung-img");
-  if (!imgEl || !BG_GEDUNG_RAW) return;
-  imgEl.src = "https://drive.google.com/thumbnail?id=" + BG_GEDUNG_RAW + "&sz=w1920";
+  if (!imgEl) return;
+  imgEl.src = "assets/gedung-mensiku.jpg";
   imgEl.classList.remove("d-none");
 }
 
@@ -1116,13 +1250,15 @@ async function loadMonitoring(forceRefresh) {
         '<div class="text-muted small fw-semibold">' + escapeHtml(c.label) + '</div><div class="fs-4 fw-bold mt-1" style="color:' + theme.pillBg + ';">' + c.val + "</div></div></div>";
     }).join("");
 
-    tbodyEl.innerHTML = (res.tabel || []).map(function (r, idx) {
-      var theme = getLuxuryTheme(r.no || (idx + 1));
-      return '<tr style="background-color:' + theme.rowBg + ';color:#0f172a;"><td class="text-center"><span class="row-no-pill" style="background-color:' + theme.pillBg + ';color:' + theme.pillText + ';">' + r.no + '</span></td>' +
-        '<td class="fw-semibold" style="border-left:3px solid ' + theme.borderAccent + ';">' + escapeHtml(r.header) + "</td>" +
-        '<td><span class="badge ' + (r.belumIsi > 0 ? "bg-warning text-dark" : "bg-success") + '">' + r.belumIsi + "</span></td>" +
-        '<td style="min-width:140px;"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1 bg-white border" style="height:9px;"><div class="progress-bar" style="width:' + r.persen + '%;background-color:' + theme.pillBg + ';"></div></div><span class="fw-bold" style="color:' + theme.pillBg + ';">' + r.persen + "%</span></div></td></tr>";
-    }).join("");
+    if (tbodyEl) {
+      tbodyEl.innerHTML = (res.tabel || []).map(function (r, idx) {
+        var theme = getLuxuryTheme(r.no || (idx + 1));
+        return '<tr style="background-color:' + theme.rowBg + ';color:#0f172a;"><td class="text-center"><span class="row-no-pill" style="background-color:' + theme.pillBg + ';color:' + theme.pillText + ';">' + r.no + '</span></td>' +
+          '<td class="fw-semibold" style="border-left:3px solid ' + theme.borderAccent + ';">' + escapeHtml(r.header) + "</td>" +
+          '<td><span class="badge ' + (r.belumIsi > 0 ? "bg-warning text-dark" : "bg-success") + '">' + r.belumIsi + "</span></td>" +
+          '<td style="min-width:140px;"><div class="d-flex align-items-center gap-2"><div class="progress flex-grow-1 bg-white border" style="height:9px;"><div class="progress-bar" style="width:' + r.persen + '%;background-color:' + theme.pillBg + ';"></div></div><span class="fw-bold" style="color:' + theme.pillBg + ';">' + r.persen + "%</span></div></td></tr>";
+      }).join("");
+    }
 
     allPegawaiData = Array.isArray(res.pegawaiList) ? res.pegawaiList : [];
     renderSebaranTugas(allPegawaiData);
@@ -1226,50 +1362,80 @@ function renderPegawaiIdCards(filtered) {
   gridEl.innerHTML = filtered.map(function (p, idx) {
     var stTheme = getStatusCardTheme(p.statusPegawai);
     var initials = getInitials(p.nama);
-    var waUrl = buildWhatsAppUrl(p.noHp, p.nama);
     var unitLabel = getUnitPenempatanLabel(p);
     var asnFlag = isAsnStatus(p.statusPegawai, p.isAsn);
     var nipClean = String(p.nip || "").trim();
+    var pangkatClean = String(p.pangkatGol || "").trim();
+    var pangkatLabel = (pangkatClean && pangkatClean !== "-") ? pangkatClean : (p.jabatan || unitLabel || "Staf Puskesmas");
+    var qrInfo = getIdCardQrUrl(p.idPegawai);
+
     var avatarHtml = p.fotoProfil
       ? '<img src="' + sanitizeUrl(p.fotoProfil) + '" alt="' + escapeHtml(p.nama) + '" class="idcard-oval-photo" onerror="this.outerHTML=\'<div class=\\\'idcard-oval-fallback\\\'>' + escapeHtml(initials) + '</div>\';">'
       : '<div class="idcard-oval-fallback">' + escapeHtml(initials) + "</div>";
-    var nipOrRole = asnFlag
-      ? '<div class="idcard-nip-box"><i class="bi bi-credit-card-2-front me-1"></i>NIP. ' + escapeHtml(nipClean || "Belum Diisi") + "</div>"
-      : '<div class="idcard-non-asn-sub">' + escapeHtml(p.jabatan || p.profesi || unitLabel) + "</div>";
+
+    var nipPillHtml = asnFlag
+      ? '<div class="idcard-nip-box"><i class="bi bi-person-vcard me-1"></i>NIP. ' + escapeHtml(nipClean || "-") + "</div>"
+      : '<div class="idcard-nip-box"><i class="bi bi-upc-scan me-1"></i>ID. ' + escapeHtml(p.idPegawai || "-") + "</div>";
+
     var cssVars = "--status-primary:" + stTheme.primary + ";--status-secondary:" + stTheme.secondary + ";--kalbar-accent-1:" + stTheme.accent1 + ";--kalbar-accent-2:" + stTheme.accent2 + ";--kalbar-gold:" + stTheme.gold + ";";
-    var motifSvg = buildKalbarMotifSvg(stTheme);
+
+    var backRows = [
+      ["bi-person-fill", "Nama", p.nama || "-"],
+      ["bi-award-fill", "Pangkat/Gol.", (pangkatClean && pangkatClean !== "-") ? pangkatClean : "-"],
+      ["bi-person-vcard-fill", "NIP", asnFlag ? (nipClean || "-") : "-"],
+      ["bi-upc-scan", "ID Presensi", p.idPegawai || "-"],
+      ["bi-telephone-fill", "No. HP", p.noHp || "-"],
+      ["bi-building-fill", "Unit Tugas", unitLabel],
+      ["bi-briefcase-fill", "Jabatan", p.jabatan || "-"],
+      ["bi-heart-pulse-fill", "Profesi", p.profesi || "-"],
+      ["bi-people-fill", "Status", p.statusPegawai || "-"]
+    ];
+
+    var backRowsHtml = backRows.map(function (r) {
+      return '<div class="idcard-meta-row"><i class="bi ' + r[0] + ' idcard-meta-ico"></i><span class="idcard-meta-label">' + r[1] + '</span><span>:</span><span class="idcard-meta-val">' + escapeHtml(r[2]) + "</span></div>";
+    }).join("");
 
     return '<div class="idcard-item-wrap">' +
-      '<div class="idcard-scene" style="' + cssVars + '" onclick="this.classList.toggle(\'flipped\')" title="Klik kartu untuk balik">' +
+      '<div class="idcard-scene" style="' + cssVars + '" onclick="this.classList.toggle(\'flipped\')" title="Klik kartu untuk membalik Sisi Depan / Belakang">' +
         '<div class="idcard-inner">' +
-          '<div class="idcard-side-front">' + motifSvg +
+          '<div class="idcard-side-front">' +
             '<div class="idcard-face-body">' +
+              '<div class="idc-corner-top"></div><div class="idc-corner-bl"></div><div class="idc-corner-br"></div>' +
+              '<div class="idc-top-logos">' +
+                '<div class="idc-logo-pair"><img src="' + IDCARD_PEMDA_SVG + '" alt="Pemda"><div class="idc-logo-txt">PEMERINTAH<br>KABUPATEN<br>SINTANG</div></div>' +
+                '<div class="idc-logo-div"></div>' +
+                '<div class="idc-logo-pair"><img src="' + IDCARD_PKM_SVG + '" alt="PKM"><div class="idc-logo-txt">UPTD<br>PUSKESMAS<br>MENSIKU</div></div>' +
+              "</div>" +
               '<div class="idcard-header-banner"><div class="idcard-instansi-title">UPTD PUSKESMAS MENSIKU</div><div class="idcard-instansi-sub">Kabupaten Sintang &bull; Kalimantan Barat</div></div>' +
               '<div class="idcard-oval-stage"><div class="idcard-oval-ring">' + avatarHtml + "</div></div>" +
-              '<div class="idcard-identity-block"><div class="idcard-nama">' + escapeHtml(p.nama || "-") + "</div>" + nipOrRole + "</div>" +
+              '<div class="idcard-identity-block">' +
+                '<div class="idcard-nama">' + escapeHtml(p.nama || "-") + "</div>" +
+                '<div><span class="idcard-pangkat-ribbon">🌿 ' + escapeHtml(pangkatLabel) + " 🌿</span></div>" +
+                nipPillHtml +
+              "</div>" +
+              '<div class="idc-qr-row">' +
+                '<div class="idc-qr-box"><img class="idc-qr-img" src="' + qrInfo.qrImgUrl + '" alt="QR ' + escapeHtml(p.idPegawai) + '" loading="lazy"><img class="idc-qr-center-logo" src="' + IDCARD_PKM_SVG + '" alt=""></div>' +
+                '<div class="idc-qr-div"></div>' +
+                '<div class="idc-qr-info"><div class="idc-qr-pill">SCAN QR CODE</div><div class="idc-qr-caption">Lihat Identitas<br>Pegawai Digital</div></div>' +
+              "</div>" +
               '<div class="idcard-footer-status"><div class="idcard-status-pill">' + escapeHtml(p.statusPegawai || "Pegawai") + "</div></div>" +
             "</div>" +
           "</div>" +
-          '<div class="idcard-side-back">' + motifSvg +
+          '<div class="idcard-side-back">' +
             '<div class="idcard-back-body">' +
-              '<div><div class="fw-bold small text-white text-truncate mb-1">' + escapeHtml(p.nama || "-") + "</div>" +
-              '<div class="mb-2"><span class="badge" style="background:' + stTheme.primary + ';font-size:0.64rem;">' + escapeHtml(p.idPegawai) + " &bull; " + escapeHtml(p.statusPegawai || "Pegawai") + "</span></div>" +
-              (asnFlag ? '<div class="idcard-meta-row"><span class="idcard-meta-label">NIP</span><span class="idcard-meta-val">' + escapeHtml(nipClean || "-") + "</span></div>" : "") +
-              '<div class="idcard-meta-row"><span class="idcard-meta-label">No. HP</span><span class="idcard-meta-val">' + escapeHtml(p.noHp || "-") + "</span></div>" +
-              '<div class="idcard-meta-row"><span class="idcard-meta-label">Unit</span><span class="idcard-meta-val">' + escapeHtml(unitLabel) + "</span></div>" +
-              '<div class="idcard-meta-row"><span class="idcard-meta-label">Jabatan</span><span class="idcard-meta-val">' + escapeHtml(p.jabatan || "-") + "</span></div>" +
-              '<div class="idcard-meta-row"><span class="idcard-meta-label">Profesi</span><span class="idcard-meta-val">' + escapeHtml(p.profesi || "-") + "</span></div>" +
-              '<div class="idcard-meta-row"><span class="idcard-meta-label">TMT Pangkat</span><span class="idcard-meta-val">' + escapeHtml(p.tmtPangkatTerakhir || "-") + "</span></div>" +
-              '<div class="idcard-meta-row"><span class="idcard-meta-label">TMT Berkala</span><span class="idcard-meta-val">' + escapeHtml(p.tmtBerkalaTerakhir || "-") + "</span></div></div>" +
-              '<div class="d-flex justify-content-between align-items-center pt-1"><span style="font-size:0.66rem;color:#94a3b8;"><i class="bi bi-arrow-return-left me-1"></i>Klik balik</span>' +
-              (waUrl ? '<a href="' + sanitizeUrl(waUrl) + '" target="_blank" class="btn btn-success btn-sm py-0 px-2 fw-semibold" style="font-size:0.68rem;" onclick="event.stopPropagation();"><i class="bi bi-whatsapp me-1"></i>WA</a>' : "") + "</div>" +
+              '<div class="idcb-header"><img src="' + IDCARD_PKM_SVG + '" alt=""><div><div class="idcb-title">UPTD PUSKESMAS MENSIKU</div><div class="idcb-sub">Kabupaten Sintang &bull; Kalimantan Barat</div></div></div>' +
+              '<div class="idcb-ribbon">IDENTITAS PEGAWAI</div>' +
+              '<div class="idcb-table">' + backRowsHtml + "</div>" +
+              '<div class="idcb-gedung"><img src="assets/gedung-mensiku.jpg" alt="Gedung Puskesmas Mensiku"></div>' +
+              '<div class="idcb-motto">~ Anda Sehat, Kami Bahagia.</div>' +
             "</div>" +
           "</div>" +
         "</div>" +
       "</div>" +
       '<div class="idcard-actions no-print">' +
-        '<button type="button" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold" style="font-size:0.73rem;" onclick="downloadIdCardPng(' + idx + ')"><i class="bi bi-download me-1"></i>Simpan PNG</button>' +
-        '<button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" style="font-size:0.73rem;" onclick="window.print()" title="Cetak ID Card"><i class="bi bi-printer"></i></button>' +
+        '<button type="button" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold" style="font-size:0.72rem;" onclick="downloadIdCardPng(' + idx + ')"><i class="bi bi-download me-1"></i>Simpan PNG</button>' +
+        '<a href="' + qrInfo.publicUrl + '" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm fw-semibold" style="font-size:0.72rem;" title="Buka Halaman Scan QR"><i class="bi bi-qr-code-scan me-1"></i>QR</a>' +
+        '<button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" style="font-size:0.72rem;" onclick="window.print()" title="Cetak ID Card"><i class="bi bi-printer"></i></button>' +
       "</div></div>";
   }).join("");
 }

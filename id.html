@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Identitas Pegawai Digital — UPTD Puskesmas Mensiku</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <style>
+    :root {
+      --st-primary: #047857;
+      --st-secondary: #064e3b;
+      --st-gold: #e6b843;
+      --st-gold-light: #fef08a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #0f2942 0%, #071423 100%);
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 28px;
+      color: #fff;
+    }
+    .loading-box {
+      text-align: center;
+      padding: 40px 20px;
+      color: #cbd5e1;
+      font-size: 14px;
+    }
+    .id-shell {
+      width: 100%;
+      max-width: 410px;
+      border-radius: 26px;
+      padding: 6px;
+      background: linear-gradient(145deg, var(--st-gold-light) 0%, var(--st-gold) 35%, var(--st-primary) 70%, var(--st-gold) 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+    .id-shell.ready { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    .id-inner {
+      border-radius: 21px;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--st-secondary) 0%, #051c33 24%, #06213d 68%, var(--st-secondary) 100%);
+      border: 1.5px solid rgba(254, 240, 138, 0.55);
+      position: relative;
+    }
+
+    /* TOP HEADER */
+    .id-top {
+      padding: 16px 18px 14px;
+      background: linear-gradient(135deg, var(--st-secondary), var(--st-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(254, 240, 138, 0.35);
+    }
+    .pkm-logo-wrap {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pkm-logo-wrap img { width: 46px; height: 46px; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+    .id-top-text h1 {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      line-height: 1.15;
+      color: #fff;
+    }
+    .id-top-text p {
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-top: 2px;
+    }
+
+    /* GOLD RIBBON TITLE */
+    .ribbon-wrap {
+      display: flex;
+      justify-content: center;
+      margin: -2px 0 0;
+      position: relative;
+      z-index: 3;
+    }
+    .ribbon-gold {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 55%, #b45309 100%);
+      color: #0b192c;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: 0.8px;
+      padding: 7px 34px;
+      border-radius: 0 0 18px 18px;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.35);
+      border: 1px solid #fef9c3;
+      border-top: none;
+    }
+
+    /* MINI PROFILE PHOTO + VERIFIED TAG */
+    .mini-profile-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 18px 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(254, 240, 138, 0.28);
+    }
+    .mini-photo {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      object-position: center top;
+      border: 2.5px solid var(--st-gold);
+      background: var(--st-primary);
+      flex-shrink: 0;
+    }
+    .mini-photo-fb {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid var(--st-gold);
+      background: var(--st-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+    .verified-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .mini-status-txt { font-size: 12px; color: #e2e8f0; font-weight: 600; }
+
+    /* DATA TABLE (PERSIS GAMBAR 2) */
+    .data-panel {
+      margin: 10px 18px 16px;
+      padding: 6px 4px;
+    }
+    .data-row {
+      display: grid;
+      grid-template-columns: 24px 96px 12px 1fr;
+      align-items: start;
+      padding: 7.5px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 13.5px;
+      line-height: 1.35;
+    }
+    .data-row:last-child { border-bottom: none; }
+    .d-ico { color: var(--st-gold-light); font-size: 14px; padding-top: 1px; }
+    .d-lbl { color: #e2e8f0; font-weight: 500; }
+    .d-sep { color: #cbd5e1; font-weight: 700; }
+    .d-val { color: #ffffff; font-weight: 800; word-break: break-word; }
+    .d-val a { color: #7dd3fc; text-decoration: none; }
+
+    /* BUILDING PHOTO + GOLD SWOOSH */
+    .gedung-stage {
+      position: relative;
+      height: 178px;
+      overflow: hidden;
+      border-top: 4px solid var(--st-gold);
+      border-bottom: 4px solid var(--st-gold);
+      background: #0f172a;
+    }
+    .gedung-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    /* MOTTO FOOTER (PERSIS GAMBAR 2) */
+    .motto-footer {
+      padding: 13px 16px 15px;
+      background: linear-gradient(135deg, var(--st-secondary), var(--st-primary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .motto-text {
+      font-family: "Georgia", "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 19px;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    /* BOTTOM ACTIONS (OUTSIDE OFFICIAL CARD) */
+    .action-bar {
+      width: 100%;
+      max-width: 410px;
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+    }
+    .act-btn {
+      flex: 1;
+      text-align: center;
+      padding: 11px 12px;
+      border-radius: 13px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      cursor: pointer;
+    }
+    .act-btn.primary {
+      background: linear-gradient(135deg, #10b981, #047857);
+      border-color: transparent;
+    }
+    .err-card {
+      max-width: 390px;
+      background: #1e293b;
+      border: 1px solid #ef4444;
+      border-radius: 18px;
+      padding: 24px 20px;
+      text-align: center;
+      display: none;
+    }
+    .err-card h2 { font-size: 18px; color: #fca5a5; margin-bottom: 8px; }
+    .err-card p { font-size: 13.5px; color: #cbd5e1; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <div id="loading-box" class="loading-box">
+    <i class="bi bi-shield-check" style="font-size:32px;color:#34d399;display:block;margin-bottom:8px;"></i>
+    Memverifikasi Identitas Pegawai UPTD Puskesmas Mensiku...
+  </div>
+
+  <div id="err-card" class="err-card">
+    <h2>Identitas Tidak Ditemukan</h2>
+    <p id="err-msg">QR Code tidak valid atau data pegawai sudah tidak aktif.</p>
+    <a href="https://simpegmensiku.pages.dev/" class="act-btn primary" style="display:inline-block;padding:10px 20px;">Buka Portal SIMPEG</a>
+  </div>
+
+  <div id="id-shell" class="id-shell">
+    <div class="id-inner">
+      <div class="id-top">
+        <div class="pkm-logo-wrap" id="logo-pkm-wrap"></div>
+        <div class="id-top-text">
+          <h1 id="instansi-nama">UPTD PUSKESMAS MENSIKU</h1>
+          <p>Kabupaten Sintang &bull; Kalimantan Barat</p>
+        </div>
+      </div>
+
+      <div class="ribbon-wrap">
+        <div class="ribbon-gold">IDENTITAS PEGAWAI</div>
+      </div>
+
+      <div class="mini-profile-bar">
+        <div id="mini-photo-slot"></div>
+        <div>
+          <div class="verified-pill"><i class="bi bi-patch-check-fill"></i> Pegawai Aktif Terverifikasi</div>
+          <div id="mini-sub" class="mini-status-txt">-</div>
+        </div>
+      </div>
+
+      <div class="data-panel" id="data-panel"></div>
+
+      <div class="gedung-stage">
+        <img src="assets/gedung-mensiku.jpg" alt="Gedung UPTD Puskesmas Mensiku" />
+      </div>
+
+      <div class="motto-footer">
+        <svg viewBox="0 0 64 26" width="46" height="20" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="2,14 16,14 21,5 28,23 35,9 41,14 62,14" />
+        </svg>
+        <div class="motto-text">Anda Sehat, Kami Bahagia.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="action-bar" class="action-bar" style="display:none;">
+    <a id="btn-wa" href="#" target="_blank" rel="noopener" class="act-btn primary"><i class="bi bi-whatsapp me-1"></i>Hubungi Pegawai</a>
+    <a href="https://simpegmensiku.pages.dev/" class="act-btn"><i class="bi bi-grid-fill me-1"></i>Portal SIMPEG</a>
+  </div>
+
+  <script>
+    (function () {
+      var API_BASE = "https://simpeg-presensi-mensiku-api.bujangyoha.workers.dev";
+      var DEFAULT_PKM_SVG =
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
+            '<polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="#ffffff" stroke="#16a34a" stroke-width="5"/>' +
+            '<rect x="40" y="22" width="20" height="56" rx="4" fill="#16a34a"/>' +
+            '<rect x="22" y="40" width="56" height="20" rx="4" fill="#16a34a"/>' +
+          "</svg>"
+        );
+
+      function getStatusTheme(statusText) {
+        var s = String(statusText || "").toUpperCase();
+        if (s.indexOf("PNS") !== -1) return { primary: "#047857", secondary: "#064e3b", gold: "#e6b843", goldLight: "#fef08a" };
+        if (s.indexOf("PARUH WAKTU") !== -1 || s.indexOf("PW") !== -1) return { primary: "#0e7490", secondary: "#164e63", gold: "#fbbf24", goldLight: "#fef3c7" };
+        if (s.indexOf("PPPK") !== -1) return { primary: "#1d4ed8", secondary: "#1e3a8a", gold: "#f59e0b", goldLight: "#fef08a" };
+        if (s.indexOf("BLUD") !== -1) return { primary: "#6d28d9", secondary: "#4c1d95", gold: "#facc15", goldLight: "#fef9c3" };
+        if (s.indexOf("KONTRAK") !== -1 || s.indexOf("PTT") !== -1 || s.indexOf("DAERAH") !== -1) return { primary: "#c2410c", secondary: "#7c2d12", gold: "#fbbf24", goldLight: "#fde68a" };
+        return { primary: "#0f766e", secondary: "#115e59", gold: "#e6b843", goldLight: "#fef08a" };
+      }
+
+      function esc(t) {
+        return String(t == null ? "" : t)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      var params = new URLSearchParams(window.location.search);
+      var idPeg = (params.get("id") || "").trim();
+      if (!idPeg) {
+        document.getElementById("loading-box").style.display = "none";
+        document.getElementById("err-card").style.display = "block";
+        document.getElementById("err-msg").textContent = "Parameter ID Pegawai tidak ditemukan pada tautan QR.";
+        return;
+      }
+
+      fetch(API_BASE + "/api/public/idcard/" + encodeURIComponent(idPeg))
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          document.getElementById("loading-box").style.display = "none";
+          if (!res || !res.success || !res.pegawai) {
+            document.getElementById("err-card").style.display = "block";
+            document.getElementById("err-msg").textContent = (res && res.message) || "Data pegawai tidak ditemukan.";
+            return;
+          }
+          var p = res.pegawai;
+          var peng = res.pengaturan || {};
+          var th = getStatusTheme(p.statusPegawai);
+          document.documentElement.style.setProperty("--st-primary", th.primary);
+          document.documentElement.style.setProperty("--st-secondary", th.secondary);
+          document.documentElement.style.setProperty("--st-gold", th.gold);
+          document.documentElement.style.setProperty("--st-gold-light", th.goldLight);
+
+          document.title = p.nama + " — Identitas Pegawai UPTD Puskesmas Mensiku";
+          document.getElementById("instansi-nama").textContent = peng.NAMA_INSTANSI || "UPTD PUSKESMAS MENSIKU";
+
+          var logoUrl = peng.LOGO_PUSKESMAS_URL || DEFAULT_PKM_SVG;
+          document.getElementById("logo-pkm-wrap").innerHTML =
+            '<img src="' + esc(logoUrl) + '" alt="Logo" onerror="this.src=\'' + DEFAULT_PKM_SVG + '\'">';
+
+          var init = String(p.nama || "P").trim().slice(0, 2).toUpperCase();
+          document.getElementById("mini-photo-slot").innerHTML = p.fotoProfil
+            ? '<img class="mini-photo" src="' + esc(p.fotoProfil) + '" alt="' + esc(p.nama) + '" onerror="this.outerHTML=\'<div class=mini-photo-fb>' + esc(init) + '</div>\'">'
+            : '<div class="mini-photo-fb">' + esc(init) + "</div>";
+          document.getElementById("mini-sub").textContent = (p.jabatan || "-") + " • " + (p.statusPegawai || "-");
+
+          var rows = [
+            ["bi-person-fill", "Nama", p.nama || "-"],
+            ["bi-award-fill", "Pangkat/Gol.", (p.pangkatGol && p.pangkatGol !== "-") ? p.pangkatGol : "-"],
+            ["bi-person-vcard-fill", "NIP", (p.nip && p.nip !== "-") ? p.nip : "-"],
+            ["bi-upc-scan", "ID Presensi", p.idPegawai || "-"],
+            ["bi-telephone-fill", "No. HP", (p.noHp && p.noHp !== "-") ? p.noHp : "-"],
+            ["bi-building-fill", "Unit Tugas", p.unitPenempatan || "UPTD Puskesmas Mensiku"],
+            ["bi-briefcase-fill", "Jabatan", p.jabatan || "-"],
+            ["bi-heart-pulse-fill", "Profesi", p.profesi || "-"],
+            ["bi-people-fill", "Status", p.statusPegawai || "-"]
+          ];
+          document.getElementById("data-panel").innerHTML = rows.map(function (r) {
+            return '<div class="data-row"><i class="bi ' + r[0] + ' d-ico"></i><span class="d-lbl">' + r[1] + '</span><span class="d-sep">:</span><span class="d-val">' + esc(r[2]) + "</span></div>";
+          }).join("");
+
+          var hpDigits = String(p.noHp || "").replace(/\D/g, "");
+          if (hpDigits.indexOf("0") === 0) hpDigits = "62" + hpDigits.slice(1);
+          var waBtn = document.getElementById("btn-wa");
+          if (hpDigits.length >= 10) {
+            waBtn.href = "https://wa.me/" + hpDigits;
+          } else {
+            waBtn.style.display = "none";
+          }
+
+          document.getElementById("id-shell").classList.add("ready");
+          document.getElementById("action-bar").style.display = "flex";
+        })
+        .catch(function () {
+          document.getElementById("loading-box").style.display = "none";
+          document.getElementById("err-card").style.display = "block";
+        });
+    })();
+  </script>
+</body>
+</html>
