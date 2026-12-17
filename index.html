@@ -704,10 +704,13 @@
           <div class="tab-content">
             <!-- TAB 1: KELOLA ADMIN & PEGAWAI -->
             <div class="tab-pane fade show active" id="adm-tab-users">
+              <div id="adm-non-superadmin-notice" class="alert alert-info py-2 small d-none mb-3">
+                <i class="bi bi-shield-check me-1"></i><strong>Mode Admin:</strong> Anda dapat mengedit data pegawai, shift, lokasi, aplikasi SIMPEG, perangkat HP, dan log presensi. Penambahan &amp; pengaturan akun Admin khusus hak <strong>Super Admin (Pemilik Aplikasi)</strong>.
+              </div>
               <div class="row g-3 mb-3">
-                <div class="col-lg-6">
+                <div class="col-lg-6 super-admin-only-block">
                   <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-person-plus-fill text-danger me-1"></i>Buat Akun Admin Khusus Baru</h6>
+                    <h6 class="fw-bold mb-2"><i class="bi bi-person-plus-fill text-danger me-1"></i>Buat Akun Admin Khusus Baru <span class="badge bg-danger ms-1" style="font-size:0.65rem;">Super Admin</span></h6>
                     <form onsubmit="submitCreateAdminNew(event)" class="row g-2">
                       <div class="col-md-6"><input type="text" id="adm-new-nama" class="form-control form-control-sm" placeholder="Nama Admin (mis. Admin TU)" required></div>
                       <div class="col-md-6"><input type="text" id="adm-new-username" class="form-control form-control-sm" placeholder="Username (mis. admin.tu)" required></div>
@@ -716,7 +719,6 @@
                       <div class="col-md-6">
                         <select id="adm-new-role" class="form-select form-select-sm">
                           <option value="Admin">Admin</option>
-                          <option value="Super Admin">Super Admin</option>
                         </select>
                       </div>
                       <div class="col-md-6"><input type="password" id="adm-new-pass" class="form-control form-control-sm" placeholder="Password (min. 4 kar)" required minlength="4"></div>
@@ -724,15 +726,14 @@
                     </form>
                   </div>
                 </div>
-                <div class="col-lg-6">
-                  <div class="surface-card p-3 mb-3">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-person-up text-primary me-1"></i>Angkat Pegawai Menjadi Admin</h6>
+                <div class="col-lg-6" id="adm-users-right-col">
+                  <div class="surface-card p-3 mb-3 super-admin-only-block">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-person-up text-primary me-1"></i>Angkat Pegawai Menjadi Admin <span class="badge bg-danger ms-1" style="font-size:0.65rem;">Super Admin</span></h6>
                     <form onsubmit="submitPromoteAdmin(event)" class="row g-2">
                       <div class="col-md-7"><select id="adm-promote-pegawai" class="form-select form-select-sm" required></select></div>
                       <div class="col-md-5">
                         <select id="adm-promote-role" class="form-select form-select-sm">
                           <option value="Admin">Admin</option>
-                          <option value="Super Admin">Super Admin</option>
                           <option value="Anggota">Kembalikan ke Anggota</option>
                         </select>
                       </div>
@@ -964,15 +965,17 @@
                 <div class="col-lg-6">
                   <div class="surface-card p-3 h-100">
                     <h6 class="fw-bold mb-2"><i class="bi bi-grid-1x2-fill text-primary me-1"></i>Input Menu Aplikasi (Halaman Utama SIMPEG)</h6>
-                    <form onsubmit="submitAdminAppItem(event, 'menu')" class="row g-2 mb-3">
-                      <div class="col-md-5"><input name="nama_menu" class="form-control form-control-sm" placeholder="Nama Menu Aplikasi" required></div>
-                      <div class="col-md-7"><input name="link_url" type="url" class="form-control form-control-sm" placeholder="https://..." required></div>
-                      <div class="col-md-5"><input name="ikon" class="form-control form-control-sm" placeholder="Ikon (bi-box-arrow-up-right)" value="bi-box-arrow-up-right"></div>
-                      <div class="col-md-3"><input name="urutan" type="number" class="form-control form-control-sm" value="1"></div>
-                      <div class="col-md-4"><button type="submit" class="btn btn-primary-custom btn-sm w-100 fw-semibold">+ Tambah Menu</button></div>
+                    <form id="adm-form-menu" onsubmit="submitAdminAppItem(event, 'menu')" class="row g-2 mb-3">
+                      <input type="hidden" name="id" id="adm-menu-id">
+                      <div class="col-md-5"><input name="nama_menu" id="adm-menu-nama" class="form-control form-control-sm" placeholder="Nama Menu Aplikasi" required></div>
+                      <div class="col-md-7"><input name="link_url" id="adm-menu-url" type="url" class="form-control form-control-sm" placeholder="https://..." required></div>
+                      <div class="col-md-4"><input name="ikon" id="adm-menu-ikon" class="form-control form-control-sm" placeholder="Ikon" value="bi-box-arrow-up-right"></div>
+                      <div class="col-md-2"><input name="urutan" id="adm-menu-urutan" type="number" class="form-control form-control-sm" value="1"></div>
+                      <div class="col-md-4"><button type="submit" id="adm-menu-btn" class="btn btn-primary-custom btn-sm w-100 fw-semibold">+ Tambah Menu</button></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="adminResetAppForm('menu')" title="Batal / Reset"><i class="bi bi-x-lg"></i></button></div>
                     </form>
                     <div class="table-responsive" style="max-height:260px;">
-                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Menu</th><th>URL</th><th>Urut</th><th>Hapus</th></tr></thead><tbody id="adm-menu-tbody"></tbody></table>
+                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Menu</th><th>URL</th><th>Urut</th><th class="text-center">Aksi</th></tr></thead><tbody id="adm-menu-tbody"></tbody></table>
                     </div>
                   </div>
                 </div>
@@ -981,55 +984,95 @@
                 <div class="col-lg-6">
                   <div class="surface-card p-3 h-100">
                     <h6 class="fw-bold mb-2"><i class="bi bi-hospital text-success me-1"></i>Input Aplikasi Pelayanan (Sidebar Submenu)</h6>
-                    <form onsubmit="submitAdminAppItem(event, 'pelayanan')" class="row g-2 mb-3">
-                      <div class="col-md-5"><input name="nama_aplikasi" class="form-control form-control-sm" placeholder="Mis. ePuskesmas / ASIK" required></div>
-                      <div class="col-md-7"><input name="link_url" type="url" class="form-control form-control-sm" placeholder="https://..." required></div>
-                      <div class="col-md-5"><input name="ikon" class="form-control form-control-sm" value="bi-hospital"></div>
-                      <div class="col-md-3"><input name="urutan" type="number" class="form-control form-control-sm" value="1"></div>
-                      <div class="col-md-4"><button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">+ Tambah Pelayanan</button></div>
+                    <form id="adm-form-pelayanan" onsubmit="submitAdminAppItem(event, 'pelayanan')" class="row g-2 mb-3">
+                      <input type="hidden" name="id" id="adm-pelayanan-id">
+                      <div class="col-md-5"><input name="nama_aplikasi" id="adm-pelayanan-nama" class="form-control form-control-sm" placeholder="Mis. ePuskesmas / ASIK" required></div>
+                      <div class="col-md-7"><input name="link_url" id="adm-pelayanan-url" type="url" class="form-control form-control-sm" placeholder="https://..." required></div>
+                      <div class="col-md-4"><input name="ikon" id="adm-pelayanan-ikon" class="form-control form-control-sm" value="bi-hospital"></div>
+                      <div class="col-md-2"><input name="urutan" id="adm-pelayanan-urutan" type="number" class="form-control form-control-sm" value="1"></div>
+                      <div class="col-md-4"><button type="submit" id="adm-pelayanan-btn" class="btn btn-success btn-sm w-100 fw-semibold">+ Tambah Pelayanan</button></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="adminResetAppForm('pelayanan')" title="Batal / Reset"><i class="bi bi-x-lg"></i></button></div>
                     </form>
                     <div class="table-responsive" style="max-height:260px;">
-                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Aplikasi</th><th>URL</th><th>Urut</th><th>Hapus</th></tr></thead><tbody id="adm-pelayanan-tbody"></tbody></table>
+                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Aplikasi</th><th>URL</th><th>Urut</th><th class="text-center">Aksi</th></tr></thead><tbody id="adm-pelayanan-tbody"></tbody></table>
                     </div>
                   </div>
                 </div>
 
-                <!-- Input Info Tim, Jadwal TL, Jadwal Poli, Video YouTube -->
+                <!-- Input & Daftar Papan Info Tim / Video YouTube (Bisa Edit & Hapus) -->
                 <div class="col-lg-6">
-                  <div class="surface-card p-3">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-megaphone-fill text-warning me-1"></i>Tambah Papan Info Tim / Video YouTube</h6>
-                    <form onsubmit="submitAdminAppItem(event, 'info')" class="row g-2 mb-3 pb-3 border-bottom">
-                      <div class="col-md-4"><input name="tag" class="form-control form-control-sm" placeholder="Tag (Pengumuman)" value="Pengumuman"></div>
-                      <div class="col-md-8"><input name="judul" class="form-control form-control-sm" placeholder="Judul Info Tim" required></div>
-                      <div class="col-md-9"><input name="isi" class="form-control form-control-sm" placeholder="Isi pengumuman / motivasi..." required></div>
-                      <div class="col-md-3"><button type="submit" class="btn btn-warning btn-sm text-dark w-100 fw-semibold">+ Info Tim</button></div>
+                  <div class="surface-card p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-megaphone-fill text-warning me-1"></i>Kelola Papan Info Tim &amp; Video YouTube</h6>
+                    <form id="adm-form-info" onsubmit="submitAdminAppItem(event, 'info')" class="row g-2 mb-2">
+                      <input type="hidden" name="id" id="adm-info-id">
+                      <div class="col-md-4"><input name="tag" id="adm-info-tag" class="form-control form-control-sm" placeholder="Tag (Pengumuman)" value="Pengumuman"></div>
+                      <div class="col-md-6"><input name="judul" id="adm-info-judul" class="form-control form-control-sm" placeholder="Judul Info Tim" required></div>
+                      <div class="col-md-2"><input name="warna_hex" id="adm-info-warna" type="color" class="form-control form-control-sm form-control-color w-100" value="#0f766e" title="Warna Badge"></div>
+                      <div class="col-md-7"><input name="isi" id="adm-info-isi" class="form-control form-control-sm" placeholder="Isi pengumuman / motivasi..." required></div>
+                      <div class="col-md-3"><button type="submit" id="adm-info-btn" class="btn btn-warning btn-sm text-dark w-100 fw-semibold">+ Info Tim</button></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="adminResetAppForm('info')" title="Batal / Reset"><i class="bi bi-x-lg"></i></button></div>
                     </form>
-                    <form onsubmit="submitAdminAppItem(event, 'galeri')" class="row g-2">
-                      <div class="col-md-5"><input name="judul_konten" class="form-control form-control-sm" placeholder="Judul Video YouTube" required></div>
-                      <div class="col-md-7"><input name="link_asli" type="url" class="form-control form-control-sm" placeholder="https://www.youtube.com/watch?v=..." required></div>
-                      <div class="col-md-8"><input name="deskripsi_singkat" class="form-control form-control-sm" placeholder="Deskripsi singkat"></div>
-                      <div class="col-md-4"><button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-semibold">+ Video TV</button></div>
+                    <div class="table-responsive mb-3 pb-2 border-bottom" style="max-height:190px;">
+                      <table class="table table-sm table-bordered small mb-0">
+                        <thead class="table-light"><tr><th>Tag &amp; Judul Info</th><th>Isi</th><th class="text-center" style="width:76px;">Aksi</th></tr></thead>
+                        <tbody id="adm-info-tbody"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="small fw-bold text-danger mb-2"><i class="bi bi-youtube me-1"></i>Daftar Video YouTube (TV Mini)</div>
+                    <form id="adm-form-galeri" onsubmit="submitAdminAppItem(event, 'galeri')" class="row g-2 mb-2">
+                      <input type="hidden" name="id" id="adm-galeri-id">
+                      <div class="col-md-5"><input name="judul_konten" id="adm-galeri-judul" class="form-control form-control-sm" placeholder="Judul Video YouTube" required></div>
+                      <div class="col-md-7"><input name="link_asli" id="adm-galeri-url" type="url" class="form-control form-control-sm" placeholder="https://www.youtube.com/watch?v=..." required></div>
+                      <div class="col-md-7"><input name="deskripsi_singkat" id="adm-galeri-desk" class="form-control form-control-sm" placeholder="Deskripsi singkat"></div>
+                      <div class="col-md-3"><button type="submit" id="adm-galeri-btn" class="btn btn-outline-danger btn-sm w-100 fw-semibold">+ Video TV</button></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="adminResetAppForm('galeri')" title="Batal / Reset"><i class="bi bi-x-lg"></i></button></div>
                     </form>
+                    <div class="table-responsive" style="max-height:190px;">
+                      <table class="table table-sm table-bordered small mb-0">
+                        <thead class="table-light"><tr><th>Judul Video</th><th>Link YouTube</th><th class="text-center" style="width:76px;">Aksi</th></tr></thead>
+                        <tbody id="adm-galeri-tbody"></tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
 
+                <!-- Input & Daftar Jadwal TL & Jadwal Jaga Poli (Bisa Edit & Hapus) -->
                 <div class="col-lg-6">
-                  <div class="surface-card p-3">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-calendar-week-fill text-primary me-1"></i>Tambah Jadwal TL &amp; Jadwal Jaga Poli</h6>
-                    <form onsubmit="submitAdminAppItem(event, 'jadwal-tl')" class="row g-2 mb-3 pb-3 border-bottom">
-                      <div class="col-md-4"><input name="tanggal" type="date" class="form-control form-control-sm" required></div>
-                      <div class="col-md-8"><input name="kegiatan_tl" class="form-control form-control-sm" placeholder="Kegiatan Tugas Luar (Posyandu/dll)" required></div>
-                      <div class="col-md-4"><input name="lokasi_unit" class="form-control form-control-sm" placeholder="Lokasi Desa"></div>
-                      <div class="col-md-5"><input name="petugas" class="form-control form-control-sm" placeholder="Nama Petugas"></div>
-                      <div class="col-md-3"><button type="submit" class="btn btn-success btn-sm w-100 fw-semibold">+ Jadwal TL</button></div>
+                  <div class="surface-card p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-calendar-week-fill text-primary me-1"></i>Kelola Jadwal TL &amp; Jadwal Jaga Poli</h6>
+                    <form id="adm-form-jadwal-tl" onsubmit="submitAdminAppItem(event, 'jadwal-tl')" class="row g-2 mb-2">
+                      <input type="hidden" name="id" id="adm-tl-id">
+                      <div class="col-md-4"><input name="tanggal" id="adm-tl-tanggal" type="date" class="form-control form-control-sm" required></div>
+                      <div class="col-md-8"><input name="kegiatan_tl" id="adm-tl-kegiatan" class="form-control form-control-sm" placeholder="Kegiatan Tugas Luar (Posyandu/dll)" required></div>
+                      <div class="col-md-4"><input name="lokasi_unit" id="adm-tl-lokasi" class="form-control form-control-sm" placeholder="Lokasi Desa"></div>
+                      <div class="col-md-4"><input name="petugas" id="adm-tl-petugas" class="form-control form-control-sm" placeholder="Nama Petugas"></div>
+                      <div class="col-md-2"><button type="submit" id="adm-tl-btn" class="btn btn-success btn-sm w-100 fw-semibold">+ TL</button></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="adminResetAppForm('jadwal-tl')" title="Batal / Reset"><i class="bi bi-x-lg"></i></button></div>
                     </form>
-                    <form onsubmit="submitAdminAppItem(event, 'jadwal-poli')" class="row g-2">
-                      <div class="col-md-4"><input name="hari_tanggal" class="form-control form-control-sm" placeholder="Hari (Senin-Sabtu)"></div>
-                      <div class="col-md-4"><input name="poli_pelayanan" class="form-control form-control-sm" placeholder="Nama Poli" required></div>
-                      <div class="col-md-4"><input name="shift_waktu" class="form-control form-control-sm" placeholder="Shift (08:00-13:00)"></div>
-                      <div class="col-md-8"><input name="petugas_jaga" class="form-control form-control-sm" placeholder="Petugas Jaga Poli" required></div>
-                      <div class="col-md-4"><button type="submit" class="btn btn-primary-custom btn-sm w-100 fw-semibold">+ Jadwal Poli</button></div>
+                    <div class="table-responsive mb-3 pb-2 border-bottom" style="max-height:190px;">
+                      <table class="table table-sm table-bordered small mb-0">
+                        <thead class="table-light"><tr><th>Tanggal &amp; Desa</th><th>Kegiatan &amp; Petugas</th><th class="text-center" style="width:76px;">Aksi</th></tr></thead>
+                        <tbody id="adm-tl-tbody"></tbody>
+                      </table>
+                    </div>
+
+                    <div class="small fw-bold text-primary mb-2"><i class="bi bi-clock-history me-1"></i>Daftar Jadwal Jaga Poli</div>
+                    <form id="adm-form-jadwal-poli" onsubmit="submitAdminAppItem(event, 'jadwal-poli')" class="row g-2 mb-2">
+                      <input type="hidden" name="id" id="adm-poli-id">
+                      <div class="col-md-4"><input name="hari_tanggal" id="adm-poli-hari" class="form-control form-control-sm" placeholder="Hari (Senin-Sabtu)"></div>
+                      <div class="col-md-4"><input name="poli_pelayanan" id="adm-poli-nama" class="form-control form-control-sm" placeholder="Nama Poli" required></div>
+                      <div class="col-md-4"><input name="shift_waktu" id="adm-poli-shift" class="form-control form-control-sm" placeholder="Shift (08:00-13:00)"></div>
+                      <div class="col-md-7"><input name="petugas_jaga" id="adm-poli-petugas" class="form-control form-control-sm" placeholder="Petugas Jaga Poli" required></div>
+                      <div class="col-md-3"><button type="submit" id="adm-poli-btn" class="btn btn-primary-custom btn-sm w-100 fw-semibold">+ Poli</button></div>
+                      <div class="col-md-2"><button type="button" class="btn btn-outline-secondary btn-sm w-100" onclick="adminResetAppForm('jadwal-poli')" title="Batal / Reset"><i class="bi bi-x-lg"></i></button></div>
                     </form>
+                    <div class="table-responsive" style="max-height:190px;">
+                      <table class="table table-sm table-bordered small mb-0">
+                        <thead class="table-light"><tr><th>Hari &amp; Poli</th><th>Petugas &amp; Shift</th><th class="text-center" style="width:76px;">Aksi</th></tr></thead>
+                        <tbody id="adm-poli-tbody"></tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
               </div>

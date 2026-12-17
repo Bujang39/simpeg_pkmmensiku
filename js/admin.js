@@ -20,7 +20,33 @@
     setTimeout(function () { el.classList.add("d-none"); }, 6000);
   }
 
+  function isCurrentUserSuperAdmin() {
+    var u = typeof currentUser !== "undefined" ? currentUser : null;
+    if (!u) {
+      try {
+        var raw = localStorage.getItem((window.APP_CONFIG && window.APP_CONFIG.SESSION_KEY) || "simpeg_mensiku_session_v1");
+        if (raw) u = JSON.parse(raw);
+      } catch (e) {}
+    }
+    return Boolean(u && (u.isSuperAdmin || String(u.roleAkses || "").toUpperCase() === "SUPER ADMIN"));
+  }
+
+  function applySuperAdminVisibility() {
+    var isSA = isCurrentUserSuperAdmin();
+    document.querySelectorAll(".super-admin-only-block").forEach(function (el) {
+      el.classList.toggle("d-none", !isSA);
+    });
+    var noticeEl = document.getElementById("adm-non-superadmin-notice");
+    if (noticeEl) noticeEl.classList.toggle("d-none", isSA);
+    var rightCol = document.getElementById("adm-users-right-col");
+    if (rightCol) {
+      rightCol.classList.toggle("col-lg-12", !isSA);
+      rightCol.classList.toggle("col-lg-6", isSA);
+    }
+  }
+
   window.loadAdminPanel = async function () {
+    applySuperAdminVisibility();
     await Promise.all([
       window.loadAdminUsers(),
       window.loadAdminDevices(),
@@ -45,11 +71,12 @@
       var res = await window.ApiClient.get("/api/admin/users");
       adminUsersCache = (res && res.items) || [];
 
+      var isSA = isCurrentUserSuperAdmin();
       if (promoteSel) {
         promoteSel.innerHTML =
           '<option value="">-- Pilih Pegawai --</option>' +
           adminUsersCache
-            .filter(function (u) { return !u.isSystemAccount; })
+            .filter(function (u) { return !u.isSystemAccount && String(u.roleAkses || "").toUpperCase() !== "SUPER ADMIN"; })
             .map(function (u) {
               return '<option value="' + escapeHtml(u.idPegawai) + '">' + escapeHtml(u.idPegawai + " - " + u.nama + " (" + u.roleAkses + ")") + "</option>";
             })
@@ -57,10 +84,24 @@
       }
 
       tbody.innerHTML = adminUsersCache.map(function (u) {
+        var isTargetSA = String(u.roleAkses || "").toUpperCase() === "SUPER ADMIN";
         var roleBadge =
-          u.roleAkses === "Super Admin" ? "bg-danger" :
+          isTargetSA ? "bg-danger" :
           u.roleAkses === "Admin" ? "bg-primary" : "bg-secondary";
         var sysTag = u.isSystemAccount ? '<span class="badge bg-dark ms-1">Akun Khusus</span>' : "";
+        var canManageRow = isSA || !isTargetSA;
+        var roleBtnHtml = (isSA && !isTargetSA)
+          ? '<button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 me-1" onclick="adminQuickToggleRole(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.roleAkses) + '\')" title="Ubah Role Admin/Anggota (Super Admin)"><i class="bi bi-shield-lock"></i></button>'
+          : "";
+        var powerBtnHtml = (canManageRow && !isTargetSA)
+          ? '<button type="button" class="btn btn-outline-' + (u.aktif ? "danger" : "success") + ' btn-sm py-0 px-2" onclick="adminQuickToggleActive(\'' + escapeHtml(u.idPegawai) + '\', ' + (u.aktif ? 0 : 1) + ')" title="Aktif/Nonaktif"><i class="bi bi-power"></i></button>'
+          : "";
+        var actionButtons = canManageRow
+          ? '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 me-1" onclick="adminOpenEditShiftModal(\'' + escapeHtml(u.idPegawai) + '\')" title="Edit Shift R/PSM, Jam & Lokasi"><i class="bi bi-clock-history"></i></button>' +
+            '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminQuickResetPass(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.nama).replace(/'/g, "\\'") + '\')" title="Reset Password"><i class="bi bi-key"></i></button>' +
+            roleBtnHtml + powerBtnHtml
+          : '<span class="badge bg-light text-muted border"><i class="bi bi-lock-fill me-1"></i>Pemilik</span>';
+
         return (
           "<tr>" +
             '<td class="fw-semibold text-nowrap">' + escapeHtml(u.idPegawai) + (u.username ? '<div class="text-muted" style="font-size:0.7rem;">@' + escapeHtml(u.username) + "</div>" : "") + "</td>" +
@@ -68,12 +109,7 @@
             '<td><span class="badge ' + roleBadge + '">' + escapeHtml(u.roleAkses) + "</span></td>" +
             '<td class="small"><span class="badge ' + (u.idShift === "PSM" ? "bg-info text-dark" : "bg-dark") + ' me-1">' + escapeHtml(u.idShift || "R") + "</span>" + escapeHtml(u.jamMasuk) + "-" + escapeHtml(u.jamPulang) + "</td>" +
             '<td><span class="badge ' + (u.aktif ? "bg-success" : "bg-secondary") + '">' + (u.aktif ? "Aktif" : "Nonaktif") + "</span></td>" +
-            '<td class="text-nowrap">' +
-              '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 me-1" onclick="adminOpenEditShiftModal(\'' + escapeHtml(u.idPegawai) + '\')" title="Edit Shift R/PSM, Jam & Lokasi"><i class="bi bi-clock-history"></i></button>' +
-              '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminQuickResetPass(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.nama).replace(/'/g, "\\'") + '\')" title="Reset Password"><i class="bi bi-key"></i></button>' +
-              '<button type="button" class="btn btn-outline-warning btn-sm py-0 px-2 me-1" onclick="adminQuickToggleRole(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.roleAkses) + '\')" title="Ubah Role Admin/Anggota"><i class="bi bi-shield-lock"></i></button>' +
-              '<button type="button" class="btn btn-outline-' + (u.aktif ? "danger" : "success") + ' btn-sm py-0 px-2" onclick="adminQuickToggleActive(\'' + escapeHtml(u.idPegawai) + '\', ' + (u.aktif ? 0 : 1) + ')" title="Aktif/Nonaktif"><i class="bi bi-power"></i></button>' +
-            "</td>" +
+            '<td class="text-nowrap">' + actionButtons + "</td>" +
           "</tr>"
         );
       }).join("");
@@ -139,7 +175,11 @@
   };
 
   window.adminQuickToggleRole = async function (idPegawai, currentRole) {
-    var nextRole = currentRole === "Anggota" ? "Admin" : currentRole === "Admin" ? "Super Admin" : "Anggota";
+    if (!isCurrentUserSuperAdmin()) {
+      showAdminToast("danger", "Hanya Super Admin yang dapat mengubah role Admin/Anggota.");
+      return;
+    }
+    var nextRole = currentRole === "Admin" ? "Anggota" : "Admin";
     if (!confirm("Ubah role akun " + idPegawai + " dari " + currentRole + " menjadi " + nextRole + "?")) return;
     var res = await window.ApiClient.put("/api/admin/users/" + encodeURIComponent(idPegawai), { roleAkses: nextRole });
     showAdminToast(res.success ? "success" : "danger", res.message || "Role diperbarui");
@@ -221,31 +261,55 @@
   };
 
   function renderAdminAppsTables(data) {
-    var renderSimple = function (tbodyId, list, type, colsFn) {
+    var renderSimple = function (tbodyId, list, type, colsFn, colSpanCount) {
       var el = document.getElementById(tbodyId);
       if (!el) return;
       if (!list || !list.length) {
-        el.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-2">Belum ada data.</td></tr>';
+        el.innerHTML = '<tr><td colspan="' + (colSpanCount || 4) + '" class="text-center text-muted py-2">Belum ada data.</td></tr>';
         return;
       }
       el.innerHTML = list.map(function (it) {
         var rowId = it.id !== undefined ? it.id : it.lokasi_id;
         return "<tr>" + colsFn(it) +
-          '<td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeleteAppItem(\'' + type + '\', \'' + escapeHtml(String(rowId)) + '\')"><i class="bi bi-trash"></i></button></td></tr>';
+          '<td class="text-center text-nowrap">' +
+            '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminEditAppItem(\'' + type + '\', \'' + escapeHtml(String(rowId)) + '\')" title="Edit / Ganti"><i class="bi bi-pencil"></i></button>' +
+            '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="adminDeleteAppItem(\'' + type + '\', \'' + escapeHtml(String(rowId)) + '\')" title="Hapus"><i class="bi bi-trash"></i></button>' +
+          "</td></tr>";
       }).join("");
     };
 
     renderSimple("adm-menu-tbody", data.menu, "menu", function (it) {
       return '<td class="fw-semibold"><i class="bi ' + sanitizeIconClass(it.ikon) + ' me-1"></i>' + escapeHtml(it.nama_menu) + '</td>' +
-        '<td class="small text-truncate" style="max-width:260px;"><a href="' + sanitizeUrl(it.link_url) + '" target="_blank">' + escapeHtml(it.link_url) + "</a></td>" +
+        '<td class="small text-truncate" style="max-width:210px;"><a href="' + sanitizeUrl(it.link_url) + '" target="_blank">' + escapeHtml(it.link_url) + "</a></td>" +
         '<td class="text-center">' + it.urutan + "</td>";
-    });
+    }, 4);
 
     renderSimple("adm-pelayanan-tbody", data.pelayanan, "pelayanan", function (it) {
       return '<td class="fw-semibold"><i class="bi ' + sanitizeIconClass(it.ikon) + ' me-1"></i>' + escapeHtml(it.nama_aplikasi) + '</td>' +
-        '<td class="small text-truncate" style="max-width:260px;"><a href="' + sanitizeUrl(it.link_url) + '" target="_blank">' + escapeHtml(it.link_url) + "</a></td>" +
+        '<td class="small text-truncate" style="max-width:210px;"><a href="' + sanitizeUrl(it.link_url) + '" target="_blank">' + escapeHtml(it.link_url) + "</a></td>" +
         '<td class="text-center">' + it.urutan + "</td>";
-    });
+    }, 4);
+
+    renderSimple("adm-info-tbody", data.info, "info", function (it) {
+      var bg = /^#[0-9a-fA-F]{6}$/.test(it.warna_hex || "") ? it.warna_hex : "#0f766e";
+      return '<td><span class="badge me-1" style="background:' + bg + ';">' + escapeHtml(it.tag || "Info") + '</span><div class="fw-semibold mt-1">' + escapeHtml(it.judul) + "</div></td>" +
+        '<td class="small">' + escapeHtml((it.isi || "").slice(0, 120)) + ((it.isi || "").length > 120 ? "..." : "") + "</td>";
+    }, 3);
+
+    renderSimple("adm-galeri-tbody", data.galeri, "galeri", function (it) {
+      return '<td class="fw-semibold">' + escapeHtml(it.judul_konten) + (it.deskripsi_singkat ? '<div class="text-muted fw-normal" style="font-size:0.72rem;">' + escapeHtml(it.deskripsi_singkat) + "</div>" : "") + "</td>" +
+        '<td class="small text-truncate" style="max-width:200px;"><a href="' + sanitizeUrl(it.link_asli) + '" target="_blank" rel="noopener">' + escapeHtml(it.link_asli) + "</a></td>";
+    }, 3);
+
+    renderSimple("adm-tl-tbody", data.jadwalTl, "jadwal-tl", function (it) {
+      return '<td class="text-nowrap"><div class="fw-semibold text-success">' + escapeHtml(it.tanggal || "-") + '</div><div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(it.lokasi_unit || "-") + "</div></td>" +
+        '<td><div class="fw-semibold">' + escapeHtml(it.kegiatan_tl) + '</div><div class="text-muted" style="font-size:0.72rem;">Petugas: ' + escapeHtml(it.petugas || "-") + "</div></td>";
+    }, 3);
+
+    renderSimple("adm-poli-tbody", data.jadwalPoli, "jadwal-poli", function (it) {
+      return '<td><div class="fw-semibold text-primary">' + escapeHtml(it.hari_tanggal || "-") + '</div><span class="badge bg-info text-dark">' + escapeHtml(it.poli_pelayanan) + "</span></td>" +
+        '<td><div class="fw-semibold">' + escapeHtml(it.petugas_jaga || "-") + '</div><div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(it.shift_waktu || "-") + "</div></td>";
+    }, 3);
 
     var lokTbody = document.getElementById("adm-lokasi-tbody");
     if (lokTbody) {
@@ -323,6 +387,75 @@
     showAdminToast(res.success ? "success" : "danger", res.message || "Pengaturan Kop & Logo disimpan!");
   };
 
+  window.adminResetAppForm = function (type) {
+    var form = document.getElementById("adm-form-" + type);
+    if (form) form.reset();
+    var idMap = {
+      menu: ["adm-menu-id", "adm-menu-btn", "+ Tambah Menu"],
+      pelayanan: ["adm-pelayanan-id", "adm-pelayanan-btn", "+ Tambah Pelayanan"],
+      info: ["adm-info-id", "adm-info-btn", "+ Info Tim"],
+      galeri: ["adm-galeri-id", "adm-galeri-btn", "+ Video TV"],
+      "jadwal-tl": ["adm-tl-id", "adm-tl-btn", "+ TL"],
+      "jadwal-poli": ["adm-poli-id", "adm-poli-btn", "+ Poli"]
+    };
+    var cfg = idMap[type];
+    if (cfg) {
+      var idEl = document.getElementById(cfg[0]);
+      if (idEl) idEl.value = "";
+      var btnEl = document.getElementById(cfg[1]);
+      if (btnEl) btnEl.textContent = cfg[2];
+    }
+  };
+
+  window.adminEditAppItem = function (type, id) {
+    if (!adminAppsCache) return;
+    var listMap = {
+      menu: adminAppsCache.menu,
+      pelayanan: adminAppsCache.pelayanan,
+      info: adminAppsCache.info,
+      galeri: adminAppsCache.galeri,
+      "jadwal-tl": adminAppsCache.jadwalTl,
+      "jadwal-poli": adminAppsCache.jadwalPoli
+    };
+    var list = listMap[type] || [];
+    var it = list.find(function (x) { return String(x.id) === String(id); });
+    if (!it) return;
+
+    var setV = function (elId, val) { var el = document.getElementById(elId); if (el) el.value = val == null ? "" : String(val); };
+    if (type === "menu") {
+      setV("adm-menu-id", it.id); setV("adm-menu-nama", it.nama_menu); setV("adm-menu-url", it.link_url);
+      setV("adm-menu-ikon", it.ikon); setV("adm-menu-urutan", it.urutan);
+      document.getElementById("adm-menu-btn").textContent = "Update Menu";
+      document.getElementById("adm-menu-nama").focus();
+    } else if (type === "pelayanan") {
+      setV("adm-pelayanan-id", it.id); setV("adm-pelayanan-nama", it.nama_aplikasi); setV("adm-pelayanan-url", it.link_url);
+      setV("adm-pelayanan-ikon", it.ikon); setV("adm-pelayanan-urutan", it.urutan);
+      document.getElementById("adm-pelayanan-btn").textContent = "Update Pelayanan";
+      document.getElementById("adm-pelayanan-nama").focus();
+    } else if (type === "info") {
+      setV("adm-info-id", it.id); setV("adm-info-tag", it.tag); setV("adm-info-judul", it.judul);
+      setV("adm-info-isi", it.isi);
+      setV("adm-info-warna", /^#[0-9a-fA-F]{6}$/.test(it.warna_hex || "") ? it.warna_hex : "#0f766e");
+      document.getElementById("adm-info-btn").textContent = "Update Info";
+      document.getElementById("adm-info-judul").focus();
+    } else if (type === "galeri") {
+      setV("adm-galeri-id", it.id); setV("adm-galeri-judul", it.judul_konten);
+      setV("adm-galeri-url", it.link_asli); setV("adm-galeri-desk", it.deskripsi_singkat);
+      document.getElementById("adm-galeri-btn").textContent = "Update Video";
+      document.getElementById("adm-galeri-judul").focus();
+    } else if (type === "jadwal-tl") {
+      setV("adm-tl-id", it.id); setV("adm-tl-tanggal", it.tanggal); setV("adm-tl-kegiatan", it.kegiatan_tl);
+      setV("adm-tl-lokasi", it.lokasi_unit); setV("adm-tl-petugas", it.petugas);
+      document.getElementById("adm-tl-btn").textContent = "Update TL";
+      document.getElementById("adm-tl-kegiatan").focus();
+    } else if (type === "jadwal-poli") {
+      setV("adm-poli-id", it.id); setV("adm-poli-hari", it.hari_tanggal); setV("adm-poli-nama", it.poli_pelayanan);
+      setV("adm-poli-shift", it.shift_waktu); setV("adm-poli-petugas", it.petugas_jaga);
+      document.getElementById("adm-poli-btn").textContent = "Update Poli";
+      document.getElementById("adm-poli-nama").focus();
+    }
+  };
+
   window.submitAdminAppItem = async function (e, type) {
     e.preventDefault();
     var form = e.target;
@@ -330,13 +463,21 @@
     var payload = {};
     fd.forEach(function (v, k) { payload[k] = v; });
 
-    var res = await window.ApiClient.post("/api/admin/apps/" + type, payload);
+    var editId = String(payload.id || "").trim();
+    delete payload.id;
+    var res = (editId && type !== "lokasi" && type !== "libur")
+      ? await window.ApiClient.put("/api/admin/apps/" + type + "/" + encodeURIComponent(editId), payload)
+      : await window.ApiClient.post("/api/admin/apps/" + type, payload);
     showAdminToast(res.success ? "success" : "danger", res.message || "Tersimpan");
     if (res.success) {
-      form.reset();
       if (type === "lokasi") {
+        form.reset();
         var idEl = document.getElementById("adm-lok-id");
         if (idEl) idEl.value = "";
+      } else if (type === "libur") {
+        form.reset();
+      } else {
+        window.adminResetAppForm(type);
       }
       await window.loadAdminApps();
       if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
@@ -354,6 +495,8 @@
       await window.loadAdminApps();
       if (type === "menu" && typeof loadMenuAplikasi === "function") loadMenuAplikasi();
       if (type === "pelayanan" && typeof loadAplikasiPelayanan === "function") loadAplikasiPelayanan(true);
+      if ((type === "info" || type === "jadwal-tl" || type === "jadwal-poli") && typeof loadPapanDanJadwal === "function") loadPapanDanJadwal(true);
+      if (type === "galeri" && typeof loadGaleriMedia === "function") loadGaleriMedia(true);
     }
   };
 
