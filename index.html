@@ -695,6 +695,7 @@
 
           <ul class="nav nav-pills admin-nav-pills gap-2 mb-3" role="tablist">
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#adm-tab-users" type="button"><i class="bi bi-people-fill me-1"></i>Admin &amp; Pegawai</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-devices" type="button" onclick="loadAdminDevices()"><i class="bi bi-phone-fill me-1"></i>Perangkat HP <span id="adm-dev-pending-badge" class="badge bg-danger ms-1 d-none">0</span></button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-lokasi" type="button"><i class="bi bi-geo-alt-fill me-1"></i>Pengaturan Absen &amp; Libur</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-apps" type="button"><i class="bi bi-app-indicator me-1"></i>Aplikasi SIMPEG</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-errors" type="button"><i class="bi bi-bug-fill me-1"></i>Log Error Absen</button></li>
@@ -767,6 +768,47 @@
                   <table class="table table-bordered align-middle small pegawai-table mb-0">
                     <thead class="table-light"><tr><th>ID / Username</th><th>Nama &amp; Jabatan</th><th>Role</th><th>Shift</th><th>Status</th><th>Aksi</th></tr></thead>
                     <tbody id="admin-users-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB KHUSUS: PERSETUJUAN PERANGKAT HP (ANTI-TITIP HP & ANTI LOGIN/LOGOUT AKUN TEMAN) -->
+            <div class="tab-pane fade" id="adm-tab-devices">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-shield-lock-fill text-success me-1"></i>Persetujuan Kode Unik Perangkat (Anti-Titip HP)</h6>
+                    <small class="text-muted">1 Perangkat = 1 Pegawai. HP baru wajib disetujui Admin sebelum bisa absen &amp; tidak bisa dipakai login/logout akun teman.</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="form-check form-switch mb-0 me-2">
+                      <input class="form-check-input" type="checkbox" id="adm-dev-wajib-toggle" checked onchange="toggleWajibApprovalPerangkat(this.checked)">
+                      <label class="form-check-label small fw-semibold" for="adm-dev-wajib-toggle">Wajib Approval HP</label>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadAdminDevices()">
+                      <i class="bi bi-arrow-clockwise me-1"></i>Segarkan
+                    </button>
+                  </div>
+                </div>
+
+                <div id="adm-dev-summary" class="row g-2 mb-3"></div>
+
+                <div class="table-responsive">
+                  <table class="table table-bordered align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th>Pegawai &amp; Unit</th>
+                        <th>No. HP / WA</th>
+                        <th>Kode Unik Perangkat</th>
+                        <th class="text-center">Status</th>
+                        <th>Waktu</th>
+                        <th class="text-center">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="adm-devices-tbody">
+                      <tr><td colspan="6" class="text-center text-muted py-4">Memuat data perangkat terdaftar...</td></tr>
+                    </tbody>
                   </table>
                 </div>
               </div>

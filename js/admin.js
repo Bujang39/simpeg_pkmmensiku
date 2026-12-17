@@ -23,6 +23,7 @@
   window.loadAdminPanel = async function () {
     await Promise.all([
       window.loadAdminUsers(),
+      window.loadAdminDevices(),
       window.loadAdminApps(),
       window.loadAdminErrorLogs(),
       window.loadAdminKendala(),
@@ -457,6 +458,96 @@
     var res = await window.ApiClient.post("/api/admin/kendala/" + id + "/proses", { keputusan: keputusan });
     showAdminToast(res.success ? "success" : "danger", res.message || "Diproses");
     if (res.success) window.loadAdminKendala();
+  };
+
+  // --------------------------------------------------------------------------
+  // TAB KHUSUS: PERSETUJUAN PERANGKAT HP (ANTI-TITIP HP)
+  // --------------------------------------------------------------------------
+
+  window.loadAdminDevices = async function () {
+    var tbody = document.getElementById("adm-devices-tbody");
+    var sumEl = document.getElementById("adm-dev-summary");
+    var badgeEl = document.getElementById("adm-dev-pending-badge");
+    var toggleEl = document.getElementById("adm-dev-wajib-toggle");
+    if (!tbody) return;
+    try {
+      var res = await window.ApiClient.get("/api/admin/devices");
+      if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat perangkat");
+      var items = res.items || [];
+      var s = res.summary || { total: 0, pending: 0, approved: 0, rejected: 0 };
+
+      if (toggleEl) toggleEl.checked = res.wajibApproval !== false;
+      if (badgeEl) {
+        badgeEl.textContent = String(s.pending || 0);
+        badgeEl.classList.toggle("d-none", !(s.pending > 0));
+      }
+      if (sumEl) {
+        sumEl.innerHTML =
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-light text-center"><div class="small text-muted">Total HP</div><div class="fw-bold fs-5">' + s.total + "</div></div></div>" +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-warning-subtle text-center"><div class="small text-warning-emphasis">Menunggu Approval</div><div class="fw-bold fs-5 text-warning-emphasis">' + s.pending + "</div></div></div>" +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-success-subtle text-center"><div class="small text-success-emphasis">Disetujui</div><div class="fw-bold fs-5 text-success">' + s.approved + "</div></div></div>" +
+          '<div class="col-6 col-md-3"><div class="p-2 rounded border bg-danger-subtle text-center"><div class="small text-danger-emphasis">Ditolak</div><div class="fw-bold fs-5 text-danger">' + s.rejected + "</div></div></div>";
+      }
+
+      if (!items.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Belum ada perangkat HP yang mendaftar. Saat pegawai login di APK v3.0 atau PWA iPhone, kode perangkatnya akan muncul di sini.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = items.map(function (d) {
+        var stCls = d.status === "APPROVED" ? "bg-success" : d.status === "REJECTED" ? "bg-danger" : "bg-warning text-dark";
+        var stLbl = d.status === "APPROVED" ? "Disetujui" : d.status === "REJECTED" ? "Ditolak" : "Menunggu";
+        var hpDigits = String(d.noHp || "").replace(/[^0-9]/g, "");
+        if (hpDigits.indexOf("0") === 0) hpDigits = "62" + hpDigits.slice(1);
+        var waLink = hpDigits.length >= 10
+          ? '<a href="https://wa.me/' + hpDigits + '" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm py-0 px-2 mt-1"><i class="bi bi-whatsapp me-1"></i>' + escapeHtml(d.noHp) + "</a>"
+          : '<span class="text-muted">' + escapeHtml(d.noHp || "-") + "</span>";
+
+        return (
+          "<tr>" +
+            '<td><div class="fw-bold">' + escapeHtml(d.namaPegawai) + ' <span class="badge bg-light text-dark border">' + escapeHtml(d.idPegawai) + "</span></div>" +
+            '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(d.jabatan) + " &bull; " + escapeHtml(d.unitPenempatan) + "</div></td>" +
+            '<td>' + waLink + "</td>" +
+            '<td><div class="font-monospace fw-bold text-primary">' + escapeHtml(d.deviceId) + '</div><div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(d.platform) + " &bull; " + escapeHtml(d.deviceName) + "</div></td>" +
+            '<td class="text-center"><span class="badge ' + stCls + '">' + stLbl + "</span>" + (d.approvedBy ? '<div class="text-muted" style="font-size:0.68rem;">oleh ' + escapeHtml(d.approvedBy) + "</div>" : "") + "</td>" +
+            '<td class="small text-muted">Ajuan: ' + escapeHtml((d.requestedAt || "").replace("T", " ").slice(0, 16)) + '<br>Aktif: ' + escapeHtml((d.lastSeenAt || "").replace("T", " ").slice(0, 16)) + "</td>" +
+            '<td class="text-center text-nowrap">' +
+              (d.status !== "APPROVED" ? '<button type="button" class="btn btn-success btn-sm py-0 px-2 me-1" onclick="adminSetDeviceStatus(\'' + escapeHtml(d.idPegawai) + '\', \'APPROVED\')" title="Setujui HP ini"><i class="bi bi-check-lg"></i> Setujui</button>' : "") +
+              (d.status !== "REJECTED" ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 me-1" onclick="adminSetDeviceStatus(\'' + escapeHtml(d.idPegawai) + '\', \'REJECTED\')" title="Tolak / Blokir HP"><i class="bi bi-x-lg"></i></button>' : "") +
+              '<button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" onclick="adminResetDevice(\'' + escapeHtml(d.idPegawai) + '\', \'' + escapeHtml(d.namaPegawai).replace(/'/g, "\\'") + '\')" title="Reset / Lepas Ikatan HP (untuk ganti HP baru)"><i class="bi bi-arrow-repeat"></i></button>' +
+            "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    } catch (err) {
+      tbody.innerHTML = '<tr><td colspan="6" class="text-danger text-center py-3">' + escapeHtml(err.message) + "</td></tr>";
+    }
+  };
+
+  window.adminSetDeviceStatus = async function (idPegawai, status) {
+    var catatan = "";
+    if (status === "REJECTED") {
+      catatan = prompt("Alasan penolakan perangkat (opsional):") || "";
+    }
+    var res = await window.ApiClient.post("/api/admin/devices/" + encodeURIComponent(idPegawai) + "/status", {
+      status: status,
+      catatanAdmin: catatan
+    });
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) window.loadAdminDevices();
+  };
+
+  window.adminResetDevice = async function (idPegawai, nama) {
+    if (!confirm("Reset ikatan perangkat milik " + nama + "? Pegawai bisa mendaftarkan HP baru setelah di-reset.")) return;
+    var res = await window.ApiClient.del("/api/admin/devices/" + encodeURIComponent(idPegawai));
+    showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+    if (res.success) window.loadAdminDevices();
+  };
+
+  window.toggleWajibApprovalPerangkat = async function (checked) {
+    var val = checked ? "YA" : "TIDAK";
+    var res = await window.ApiClient.put("/api/admin/pengaturan", { WAJIB_APPROVAL_PERANGKAT: val });
+    showAdminToast(res.success ? "success" : "danger", checked ? "Mode Wajib Persetujuan Perangkat HP DIAKTIFKAN (Anti-Titip HP)." : "Mode Wajib Persetujuan Perangkat HP DINONAKTIFKAN.");
   };
 
   // --------------------------------------------------------------------------
