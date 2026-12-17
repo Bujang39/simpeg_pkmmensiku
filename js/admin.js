@@ -225,6 +225,25 @@
     document.getElementById("adm-lok-nama").focus();
   };
 
+  window.adminCaptureMyGpsToForm = function () {
+    if (!navigator.geolocation) {
+      showAdminToast("danger", "Browser tidak mendukung Geolocation GPS.");
+      return;
+    }
+    showAdminToast("info", "Mengambil titik GPS lokasi Anda sekarang...");
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        document.getElementById("adm-lok-lat").value = Number(pos.coords.latitude.toFixed(7));
+        document.getElementById("adm-lok-lng").value = Number(pos.coords.longitude.toFixed(7));
+        showAdminToast("success", "Koordinat GPS terisi otomatis (Akurasi ±" + Math.round(pos.coords.accuracy) + " m)!");
+      },
+      function (err) {
+        showAdminToast("danger", "Gagal mengambil GPS: " + (err.message || "Izin ditolak"));
+      },
+      { enableHighAccuracy: true, timeout: 15000 }
+    );
+  };
+
   window.submitAdminPengaturanLogo = async function (e) {
     e.preventDefault();
     var items = [

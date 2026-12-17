@@ -1358,6 +1358,48 @@
   margin: 0 auto;
 }
 
+.kpi-solid-card {
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.10);
+}
+
+.kpi-solid-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0.92;
+  text-transform: uppercase;
+}
+
+.kpi-solid-val {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin-top: 4px;
+}
+
+.rincian-stat-box {
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: center;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.pill-telat-mnt {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  font-weight: 700;
+  font-size: 0.74rem;
+  white-space: nowrap;
+}
+
 @media print {
   .no-print,
   .byoh-badge-ui,
@@ -1368,16 +1410,20 @@
     display: none !important;
   }
 
-  body.print-mode-ringkasan * {
+  body.print-mode-ringkasan *,
+  body.print-mode-rincian * {
     visibility: hidden !important;
   }
 
   body.print-mode-ringkasan #ringkasan-print-area,
-  body.print-mode-ringkasan #ringkasan-print-area * {
+  body.print-mode-ringkasan #ringkasan-print-area *,
+  body.print-mode-rincian #rincian-pdf-print-area,
+  body.print-mode-rincian #rincian-pdf-print-area * {
     visibility: visible !important;
   }
 
-  body.print-mode-ringkasan #ringkasan-print-area {
+  body.print-mode-ringkasan #ringkasan-print-area,
+  body.print-mode-rincian #rincian-pdf-print-area {
     position: absolute !important;
     left: 0 !important;
     top: 0 !important;
@@ -1387,19 +1433,23 @@
     padding: 0 !important;
     border: none !important;
     box-shadow: none !important;
-  }
-
-  body.print-mode-ringkasan .print-only-resmi {
     display: block !important;
   }
 
-  body.print-mode-ringkasan table {
+  body.print-mode-ringkasan .print-only-resmi,
+  body.print-mode-rincian .print-only-resmi {
+    display: block !important;
+  }
+
+  body.print-mode-ringkasan table,
+  body.print-mode-rincian table {
     font-size: 9pt !important;
     width: 100% !important;
     border-collapse: collapse !important;
   }
 
-  body.print-mode-ringkasan thead th {
+  body.print-mode-ringkasan thead th,
+  body.print-mode-rincian thead th {
     background: #0c4a6e !important;
     color: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
@@ -1407,7 +1457,9 @@
   }
 
   body.print-mode-ringkasan th,
-  body.print-mode-ringkasan td {
+  body.print-mode-ringkasan td,
+  body.print-mode-rincian th,
+  body.print-mode-rincian td {
     border: 1px solid #cbd5e1 !important;
     padding: 5px 6px !important;
   }

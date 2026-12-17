@@ -28,12 +28,13 @@
         <div id="login-alert" class="alert alert-danger d-none py-2 small" role="alert"></div>
         <form id="login-form">
           <div class="mb-3">
-            <label for="username" class="form-label fw-semibold small">ID Pegawai / Username / NIK / NIP</label>
-            <input type="text" class="form-control" id="username" placeholder="Contoh: PEG-0023 / NIK / NIP / admin.mensiku" required autocomplete="username">
+            <label for="username" class="form-label fw-semibold small">ID Pegawai (PEG-xxxx) / Username Admin</label>
+            <input type="text" class="form-control" id="username" placeholder="Contoh: PEG-0023 atau admin.mensiku" required autocomplete="username">
           </div>
           <div class="mb-3">
-            <label for="password" class="form-label fw-semibold small">Password</label>
-            <input type="password" class="form-control" id="password" placeholder="Masukkan password" required autocomplete="current-password">
+            <label for="password" class="form-label fw-semibold small">Password (Default: NIK)</label>
+            <input type="password" class="form-control" id="password" placeholder="Masukkan NIK / Password Anda" required autocomplete="current-password">
+            <div class="form-text" style="font-size:0.72rem;">Akun seragam untuk SIMPEG &amp; APK Presensi. Ganti password kapan saja di menu Profil Saya.</div>
           </div>
           <button type="submit" id="btn-login" class="btn btn-primary-custom w-100 py-2 fw-semibold">
             <span id="login-spinner" class="spinner-border spinner-border-sm d-none me-1"></span>
@@ -426,62 +427,97 @@
               </div>
             </div>
 
-            <!-- TAB 4: ANALISIS KEDISIPLINAN -->
+            <!-- TAB 4: MONITORING KEDISIPLINAN & KETERLAMBATAN (+ RINCIAN PER PEGAWAI & PDF) -->
             <div class="tab-pane fade" id="tab-prs-kedisiplinan">
-              <div class="surface-card p-3 mb-3 no-print">
-                <div class="d-flex flex-wrap gap-2 align-items-center">
-                  <input type="month" id="analisis-bulan" class="form-control form-control-sm" style="width:160px;" onchange="loadAnalisisKedisiplinan()">
-                  <select id="analisis-unit" class="form-select form-select-sm" style="width:210px;" onchange="loadAnalisisKedisiplinan()">
-                    <option value="">Semua Unit Penempatan</option>
-                  </select>
-                  <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadAnalisisKedisiplinan()">
-                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh Analisis
-                  </button>
-                  <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="exportAnalisisCsv()">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i>Export CSV
-                  </button>
-                  <button type="button" class="btn btn-dark btn-sm fw-semibold" onclick="printLaporanResmiDinas()">
-                    <i class="bi bi-printer-fill me-1"></i>Cetak Analisis
-                  </button>
+              <div class="surface-card p-3 p-md-4 mb-3 no-print">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-stopwatch-fill text-warning me-1"></i>Monitoring Kedisiplinan &amp; Keterlambatan</h6>
+                    <small class="text-muted">Patokan Jam Masuk Reguler: <strong>08:00 WIB</strong> &bull; Transparansi &amp; refleksi kedisiplinan bersama</small>
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <span class="badge bg-success-subtle text-success-emphasis border px-2 py-1"><i class="bi bi-circle-fill me-1" style="font-size:0.55rem;"></i>Realtime Aktif</span>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadAnalisisKedisiplinan()">
+                      <i class="bi bi-arrow-clockwise me-1"></i>Segarkan
+                    </button>
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-end">
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Filter Cepat Bulan</label>
+                    <select id="dis-bulan-cepat" class="form-select form-select-sm" onchange="onFilterCepatBulanDisiplin()">
+                      <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+                      <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+                      <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+                      <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Dari Tanggal</label>
+                    <input type="date" id="dis-dari" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Sampai Tanggal</label>
+                    <input type="date" id="dis-sampai" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6 col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Cari Nama / Unit / Shift</label>
+                    <input type="text" id="dis-search" class="form-control form-control-sm" placeholder="Ketik nama pegawai atau unit..." oninput="renderKedisiplinanTable()">
+                  </div>
+                  <div class="col-12 col-md-3 d-flex gap-1 flex-wrap">
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold flex-grow-1" onclick="loadAnalisisKedisiplinan()">
+                      <i class="bi bi-funnel-fill me-1"></i>Tampilkan
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="setDisiplinHariIni()">Hari Ini</button>
+                    <button type="button" class="btn btn-success btn-sm" onclick="exportAnalisisCsv()" title="Export Excel CSV"><i class="bi bi-file-earmark-excel-fill"></i></button>
+                    <button type="button" class="btn btn-danger btn-sm" onclick="printLaporanResmiDinas()" title="Cetak PDF Resmi"><i class="bi bi-file-earmark-pdf-fill"></i></button>
+                  </div>
                 </div>
               </div>
 
-              <div id="analisis-kpi-row" class="row g-3 mb-3 no-print"></div>
+              <!-- 6 KPI SOLID WARNA-WARNI -->
+              <div id="analisis-kpi-row" class="row g-2 mb-3 no-print"></div>
 
-              <div class="row g-3 mb-3 no-print">
-                <div class="col-lg-4">
-                  <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-trophy-fill text-warning me-1"></i>Top 5 Pegawai Paling Disiplin</h6>
-                    <div id="analisis-top-disiplin"></div>
-                  </div>
-                </div>
-                <div class="col-lg-4">
-                  <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>Perlu Pembinaan / Evaluasi</h6>
-                    <div id="analisis-perlu-pembinaan"></div>
-                  </div>
-                </div>
-                <div class="col-lg-4">
-                  <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-building-check text-primary me-1"></i>Skor Kedisiplinan per Unit</h6>
-                    <div id="analisis-unit-bars"></div>
-                  </div>
-                </div>
-              </div>
-
-              <div id="analisis-print-area" class="surface-card p-4">
+              <!-- TABEL REKAP KETERLAMBATAN PER PEGAWAI (+ PRINT AREA) -->
+              <div id="analisis-print-area" class="surface-card p-3 p-md-4">
                 <div id="print-kop-resmi" class="print-only-resmi"></div>
-                <h6 class="fw-bold mb-3 no-print">Rincian Analisis Kedisiplinan per Pegawai</h6>
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 no-print">
+                  <div>
+                    <h6 class="fw-bold mb-0">Rekapitulasi Kehadiran &amp; Keterlambatan Per Pegawai</h6>
+                    <small id="dis-periode-meta" class="text-muted">Periode: -</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted">Urutkan:</span>
+                    <select id="dis-sort" class="form-select form-select-sm" style="width:190px;" onchange="renderKedisiplinanTable()">
+                      <option value="telat_desc">Menit Telat Terbanyak</option>
+                      <option value="alpa_desc">Alpa Terbanyak</option>
+                      <option value="tepat_desc">Tepat Waktu Terbanyak</option>
+                      <option value="nama_asc">Nama A - Z</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="table-responsive">
                   <table class="table table-bordered align-middle small pegawai-table mb-0">
                     <thead class="table-light">
                       <tr>
-                        <th>No</th><th>Nama Pegawai</th><th>Unit Tugas</th><th>Hadir</th><th>Tepat</th>
-                        <th>Telat</th><th>Rata Masuk</th><th>Tdk Pulang</th><th>TL</th><th>DL</th><th>I/S/C</th>
-                        <th>Alpa</th><th>Skor</th><th>Kategori</th>
+                        <th>Nama Pegawai</th>
+                        <th class="text-center">Shift</th>
+                        <th class="text-center">Tepat Waktu</th>
+                        <th class="text-center">Terlambat (Kali)</th>
+                        <th class="text-center">Total Telat (Menit)</th>
+                        <th class="text-center">Rata-rata Telat</th>
+                        <th class="text-center">Alpa</th>
+                        <th class="text-center">Izin</th>
+                        <th class="text-center">Sakit</th>
+                        <th class="text-center">Cuti</th>
+                        <th class="text-center">TL / DL</th>
+                        <th class="text-center no-print">Detail</th>
                       </tr>
                     </thead>
-                    <tbody id="analisis-table-tbody"></tbody>
+                    <tbody id="analisis-table-tbody">
+                      <tr><td colspan="12" class="text-center text-muted py-4">Memuat data kedisiplinan...</td></tr>
+                    </tbody>
                   </table>
                 </div>
                 <div id="print-ttd-resmi" class="print-only-resmi"></div>
@@ -652,7 +688,8 @@
 
           <ul class="nav nav-pills admin-nav-pills gap-2 mb-3" role="tablist">
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#adm-tab-users" type="button"><i class="bi bi-people-fill me-1"></i>Admin &amp; Pegawai</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-apps" type="button"><i class="bi bi-app-indicator me-1"></i>Aplikasi Lain &amp; Konten SIMPEG</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-lokasi" type="button"><i class="bi bi-geo-alt-fill me-1"></i>Lokasi GPS &amp; Kop Logo</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-apps" type="button"><i class="bi bi-app-indicator me-1"></i>Aplikasi SIMPEG</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-errors" type="button"><i class="bi bi-bug-fill me-1"></i>Log Error Absen</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-kendala" type="button"><i class="bi bi-check2-square me-1"></i>Verifikasi Kendala</button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-tab-audit" type="button"><i class="bi bi-journal-check me-1"></i>Audit Log</button></li>
@@ -728,6 +765,61 @@
               </div>
             </div>
 
+            <!-- TAB KHUSUS: KELOLA KOORDINAT LOKASI GPS & KOP SURAT/LOGO (SUPER ADMIN & ADMIN) -->
+            <div class="tab-pane fade" id="adm-tab-lokasi">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Kelola Titik Koordinat Lokasi Absensi (Sinkron ke APK Android)</h6>
+                    <small class="text-muted">Khusus Super Admin &amp; Admin &bull; Anggota hanya bisa absen sesuai lokasi tugas masternya</small>
+                  </div>
+                  <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="adminCaptureMyGpsToForm()">
+                    <i class="bi bi-crosshair me-1"></i>Ambil GPS Saya Sekarang
+                  </button>
+                </div>
+                <form id="adm-lokasi-form" onsubmit="submitAdminAppItem(event, 'lokasi')" class="row g-2 mb-3">
+                  <input type="hidden" name="lokasi_id" id="adm-lok-id">
+                  <div class="col-md-4"><input name="nama_lokasi" id="adm-lok-nama" class="form-control form-control-sm" placeholder="Nama Puskesmas / Pustu / Poskesdes" required></div>
+                  <div class="col-md-2"><input name="latitude" id="adm-lok-lat" type="number" step="any" class="form-control form-control-sm" placeholder="Latitude" required></div>
+                  <div class="col-md-2"><input name="longitude" id="adm-lok-lng" type="number" step="any" class="form-control form-control-sm" placeholder="Longitude" required></div>
+                  <div class="col-md-2"><input name="radius_meter" id="adm-lok-rad" type="number" class="form-control form-control-sm" value="200" placeholder="Radius (m)"></div>
+                  <div class="col-md-2"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold"><i class="bi bi-save me-1"></i>Simpan</button></div>
+                </form>
+                <div class="table-responsive" style="max-height:320px;">
+                  <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Lokasi</th><th>Koordinat (Lat, Lng)</th><th>Radius</th><th>Aksi</th></tr></thead><tbody id="adm-lokasi-tbody"></tbody></table>
+                </div>
+              </div>
+
+              <div class="surface-card p-3 p-md-4">
+                <h6 class="fw-bold mb-2"><i class="bi bi-image-fill text-primary me-1"></i>Pengaturan Kop Surat, Logo Pemda &amp; Logo Puskesmas (Cetak PDF Resmi)</h6>
+                <form onsubmit="submitAdminPengaturanLogo(event)" class="row g-2">
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">URL / Link Drive Logo Pemda Kab. Sintang (Kiri Kop)</label>
+                    <input id="cfg-logo-pemda" class="form-control form-control-sm" placeholder="Tempel URL gambar atau Link/ID Google Drive">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">URL / Link Drive Logo Puskesmas (Kanan Kop)</label>
+                    <input id="cfg-logo-pkm" class="form-control form-control-sm" placeholder="Tempel URL gambar atau Link/ID Google Drive">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Nama Kepala Puskesmas</label>
+                    <input id="cfg-nama-pimpinan" class="form-control form-control-sm" placeholder="MARYONO, A. Md. Kep">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Pangkat / Golongan</label>
+                    <input id="cfg-pangkat-pimpinan" class="form-control form-control-sm" placeholder="Penata Tk I / IIIc">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">NIP Pimpinan</label>
+                    <input id="cfg-nip-pimpinan" class="form-control form-control-sm" placeholder="NIP. 19821115 200604 1 009">
+                  </div>
+                  <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Pengaturan Kop &amp; Logo</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
             <!-- TAB 2: INPUT & KELOLA APLIKASI LAIN (SEPERTI DI SIMPEG) -->
             <div class="tab-pane fade" id="adm-tab-apps">
               <div class="row g-3">
@@ -762,56 +854,6 @@
                     <div class="table-responsive" style="max-height:260px;">
                       <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Aplikasi</th><th>URL</th><th>Urut</th><th>Hapus</th></tr></thead><tbody id="adm-pelayanan-tbody"></tbody></table>
                     </div>
-                  </div>
-                </div>
-
-                <!-- Master Lokasi GPS -->
-                <div class="col-lg-12">
-                  <div class="surface-card p-3 h-100">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i>Kelola Titik Lokasi GPS Presensi (Sinkron Otomatis ke APK Android)</h6>
-                    <form id="adm-lokasi-form" onsubmit="submitAdminAppItem(event, 'lokasi')" class="row g-2 mb-3">
-                      <input type="hidden" name="lokasi_id" id="adm-lok-id">
-                      <div class="col-md-4"><input name="nama_lokasi" id="adm-lok-nama" class="form-control form-control-sm" placeholder="Nama Puskesmas / Pustu / Poskesdes" required></div>
-                      <div class="col-md-2"><input name="latitude" id="adm-lok-lat" type="number" step="any" class="form-control form-control-sm" placeholder="Latitude" required></div>
-                      <div class="col-md-2"><input name="longitude" id="adm-lok-lng" type="number" step="any" class="form-control form-control-sm" placeholder="Longitude" required></div>
-                      <div class="col-md-2"><input name="radius_meter" id="adm-lok-rad" type="number" class="form-control form-control-sm" value="200" placeholder="Radius (m)"></div>
-                      <div class="col-md-2"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold"><i class="bi bi-save me-1"></i>Simpan</button></div>
-                    </form>
-                    <div class="table-responsive" style="max-height:240px;">
-                      <table class="table table-sm table-bordered small mb-0"><thead class="table-light"><tr><th>Lokasi</th><th>Koordinat</th><th>Radius</th><th>Aksi</th></tr></thead><tbody id="adm-lokasi-tbody"></tbody></table>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Pengaturan Kop Surat & Logo Pemda / Puskesmas -->
-                <div class="col-lg-12">
-                  <div class="surface-card p-3">
-                    <h6 class="fw-bold mb-2"><i class="bi bi-image-fill text-primary me-1"></i>Pengaturan Kop Surat, Logo Pemda &amp; Logo Puskesmas (Cetak PDF Resmi)</h6>
-                    <form onsubmit="submitAdminPengaturanLogo(event)" class="row g-2">
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold mb-1">URL / Link Drive Logo Pemda Kab. Sintang (Kiri Kop)</label>
-                        <input id="cfg-logo-pemda" class="form-control form-control-sm" placeholder="Tempel URL gambar atau Link/ID Google Drive">
-                      </div>
-                      <div class="col-md-6">
-                        <label class="form-label small fw-semibold mb-1">URL / Link Drive Logo Puskesmas (Kanan Kop)</label>
-                        <input id="cfg-logo-pkm" class="form-control form-control-sm" placeholder="Tempel URL gambar atau Link/ID Google Drive">
-                      </div>
-                      <div class="col-md-4">
-                        <label class="form-label small fw-semibold mb-1">Nama Kepala Puskesmas</label>
-                        <input id="cfg-nama-pimpinan" class="form-control form-control-sm" placeholder="MARYONO, A. Md. Kep">
-                      </div>
-                      <div class="col-md-4">
-                        <label class="form-label small fw-semibold mb-1">Pangkat / Golongan</label>
-                        <input id="cfg-pangkat-pimpinan" class="form-control form-control-sm" placeholder="Penata Tk I / IIIc">
-                      </div>
-                      <div class="col-md-4">
-                        <label class="form-label small fw-semibold mb-1">NIP Pimpinan</label>
-                        <input id="cfg-nip-pimpinan" class="form-control form-control-sm" placeholder="NIP. 19821115 200604 1 009">
-                      </div>
-                      <div class="col-12 text-end">
-                        <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Pengaturan Kop &amp; Logo</button>
-                      </div>
-                    </form>
                   </div>
                 </div>
 
@@ -935,6 +977,41 @@
       </main>
     </div>
   </div>
+
+  <!-- MODAL RINCIAN DETAIL KEDISIPLINAN PER PEGAWAI (+ CETAK PDF RESMI) -->
+  <div class="modal fade no-print" id="rincianPegawaiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content overflow-hidden">
+        <div class="modal-header text-white py-3" style="background: linear-gradient(135deg, #0f766e, #0c4a6e);">
+          <div>
+            <h6 class="modal-title fw-bold mb-0" id="rincian-modal-nama">-</h6>
+            <div class="small opacity-75" id="rincian-modal-sub">-</div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="rincian-modal-stats" class="row g-2 mb-3"></div>
+          <div class="table-responsive">
+            <table class="table table-bordered align-middle small mb-0">
+              <thead class="table-light">
+                <tr><th>Tanggal</th><th class="text-center">Jam Masuk</th><th class="text-center">Jam Pulang</th><th class="text-center">Terlambat</th><th class="text-center">Status</th><th>Keterangan</th></tr>
+              </thead>
+              <tbody id="rincian-modal-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="printRincianPegawaiPdf()">
+            <i class="bi bi-file-earmark-pdf-fill me-1"></i>Cetak PDF Pegawai Ini
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm fw-semibold" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AREA CETAK PDF KHUSUS RINCIAN 1 PEGAWAI (BERSIH TANPA BYOH TM) -->
+  <div id="rincian-pdf-print-area" class="print-only-resmi"></div>
 
   <!-- MODAL PREVIEW FOTO SELFIE MONITORING REALTIME -->
   <div class="modal fade no-print" id="selfiePreviewModal" tabindex="-1" aria-hidden="true">

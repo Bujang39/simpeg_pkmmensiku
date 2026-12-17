@@ -109,8 +109,15 @@
     var rtTgl = document.getElementById("rt-tanggal");
     if (rtTgl && !rtTgl.value) rtTgl.value = yyyy + "-" + mm + "-" + dd;
 
-    var anBulan = document.getElementById("analisis-bulan");
-    if (anBulan && !anBulan.value) anBulan.value = yyyy + "-" + mm;
+    var anDari = document.getElementById("dis-dari");
+    var anSampai = document.getElementById("dis-sampai");
+    var anBulanCepat = document.getElementById("dis-bulan-cepat");
+    if (anBulanCepat && !anBulanCepat.dataset.init) { anBulanCepat.value = mm; anBulanCepat.dataset.init = "1"; }
+    if (anDari && !anDari.value) anDari.value = yyyy + "-" + mm + "-01";
+    if (anSampai && !anSampai.value) {
+      var lastDay = new Date(yyyy, now.getMonth() + 1, 0).getDate();
+      anSampai.value = yyyy + "-" + mm + "-" + String(lastDay).padStart(2, "0");
+    }
   }
 
   // Dipanggil saat sidebar "Analisis Presensi" dibuka
@@ -374,20 +381,49 @@
   };
 
   // ==========================================================================
-  // TAB 4: ANALISIS KEDISIPLINAN
+  // TAB 4: MONITORING KEDISIPLINAN & KETERLAMBATAN (+ RINCIAN PER PEGAWAI & PDF)
   // ==========================================================================
+
+  var selectedRincianPegawai = null;
+
+  function formatMenitJam(menit) {
+    var m = Number(menit) || 0;
+    if (m <= 0) return "0 mnt";
+    if (m < 60) return m + " mnt";
+    var j = Math.floor(m / 60);
+    var sisa = m % 60;
+    return m + " mnt (" + j + "j " + sisa + "m)";
+  }
+
+  window.onFilterCepatBulanDisiplin = function () {
+    var mo = document.getElementById("dis-bulan-cepat").value;
+    var yr = (document.getElementById("dis-dari").value || "2026").slice(0, 4) || "2026";
+    var lastDay = new Date(Number(yr), Number(mo), 0).getDate();
+    document.getElementById("dis-dari").value = yr + "-" + mo + "-01";
+    document.getElementById("dis-sampai").value = yr + "-" + mo + "-" + String(lastDay).padStart(2, "0");
+    window.loadAnalisisKedisiplinan();
+  };
+
+  window.setDisiplinHariIni = function () {
+    var now = new Date();
+    var iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    document.getElementById("dis-dari").value = iso;
+    document.getElementById("dis-sampai").value = iso;
+    window.loadAnalisisKedisiplinan();
+  };
 
   window.loadAnalisisKedisiplinan = async function () {
     initDefaultDates();
-    var bulan = (document.getElementById("analisis-bulan") && document.getElementById("analisis-bulan").value) || "";
-    var unit = (document.getElementById("analisis-unit") && document.getElementById("analisis-unit").value) || "";
+    var dari = (document.getElementById("dis-dari") && document.getElementById("dis-dari").value) || "";
+    var sampai = (document.getElementById("dis-sampai") && document.getElementById("dis-sampai").value) || "";
     var kpiEl = document.getElementById("analisis-kpi-row");
     var tbody = document.getElementById("analisis-table-tbody");
     if (kpiEl) kpiEl.innerHTML = '<div class="col-12 text-muted small">Menganalisis kedisiplinan pegawai...</div>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-4">Memuat data kedisiplinan...</td></tr>';
 
     try {
       var res = await window.ApiClient.get(
-        "/api/presensi/analisis?bulan=" + encodeURIComponent(bulan) + "&unit=" + encodeURIComponent(unit)
+        "/api/presensi/analisis?dari=" + encodeURIComponent(dari) + "&sampai=" + encodeURIComponent(sampai)
       );
       if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat analisis");
       lastAnalisisData = res;
@@ -402,88 +438,171 @@
     var r = data.ringkasan || {};
     var kpiEl = document.getElementById("analisis-kpi-row");
     var kpis = [
-      { label: "Hari Kerja Reguler", val: data.hariKerjaEfektif + " hr", color: "#0f766e" },
-      { label: "Rata-rata Kehadiran", val: r.rataRataKehadiran + "%", color: "#0284c7" },
-      { label: "Skor Disiplin Tim", val: r.rataRataSkor + "/100", color: "#15803d" },
-      { label: "Total Terlambat", val: r.totalTerlambat + "x", color: "#d97706" },
-      { label: "TL / DL / Izin-Sakit", val: (r.totalTugasLuar || 0) + " / " + (r.totalDinasLuar || 0) + " / " + (r.totalIzinSakitCuti || 0), color: "#7c3aed" },
-      { label: "Kendala / Error Absen", val: r.totalKendala + " / " + r.totalErrorAbsen, color: "#dc2626" }
+      { label: "TOTAL PEGAWAI", val: String(r.totalStaf || 0), bg: "linear-gradient(135deg,#0284c7,#0369a1)" },
+      { label: "TOTAL HARI HADIR", val: String(r.totalHadir || 0), bg: "linear-gradient(135deg,#16a34a,#15803d)" },
+      { label: "KEJADIAN TERLAMBAT", val: String(r.totalTerlambat || 0), bg: "linear-gradient(135deg,#f59e0b,#d97706)" },
+      { label: "TOTAL MENIT TELAT", val: (r.totalMenitTelat || 0) + " mnt", bg: "linear-gradient(135deg,#ea580c,#c2410c)" },
+      { label: "TOTAL ALPA", val: String(r.totalAlpa || 0), bg: "linear-gradient(135deg,#dc2626,#b91c1c)" },
+      { label: "IZIN / SAKIT / CUTI", val: String(r.totalIzinSakitCuti || 0), bg: "linear-gradient(135deg,#9333ea,#6b21a8)" }
     ];
 
     if (kpiEl) {
       kpiEl.innerHTML = kpis.map(function (k) {
-        return '<div class="col-6 col-md-4 col-xl-2"><div class="stat-card h-100" style="border-left:4px solid ' + k.color + ';">' +
-          '<div class="text-muted" style="font-size:0.72rem;font-weight:600;">' + escapeHtml(k.label) + "</div>" +
-          '<div class="fs-5 fw-bold mt-1" style="color:' + k.color + ';">' + escapeHtml(k.val) + "</div></div></div>";
+        return '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-solid-card h-100" style="background:' + k.bg + ';">' +
+          '<div class="kpi-solid-label">' + escapeHtml(k.label) + "</div>" +
+          '<div class="kpi-solid-val">' + escapeHtml(k.val) + "</div></div></div>";
       }).join("");
     }
 
-    var unitSel = document.getElementById("analisis-unit");
-    if (unitSel && unitSel.options.length <= 1 && Array.isArray(data.analisisUnit)) {
-      data.analisisUnit.forEach(function (u) {
-        var opt = document.createElement("option");
-        opt.value = u.unit;
-        opt.textContent = u.unit + " (" + u.jumlahStaf + ")";
-        unitSel.appendChild(opt);
-      });
-    }
-
-    var topEl = document.getElementById("analisis-top-disiplin");
-    if (topEl) {
-      topEl.innerHTML = (data.topDisiplin || []).map(function (p, i) {
-        return '<div class="d-flex justify-content-between align-items-center py-2 border-bottom small">' +
-          '<div><span class="badge bg-success me-2">#' + (i + 1) + "</span><strong>" + escapeHtml(p.nama) + "</strong>" +
-          '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(p.unitPenempatan) + " &bull; Shift " + escapeHtml(p.idShift) + "</div></div>" +
-          '<span class="badge bg-success-subtle text-success-emphasis border fw-bold">Skor ' + p.skorDisiplin + "</span></div>";
-      }).join("") || '<div class="text-muted small">Belum ada data.</div>';
-    }
-
-    var binEl = document.getElementById("analisis-perlu-pembinaan");
-    if (binEl) {
-      binEl.innerHTML = (data.perluPembinaan || []).map(function (p) {
-        return '<div class="d-flex justify-content-between align-items-center py-2 border-bottom small">' +
-          '<div><strong>' + escapeHtml(p.nama) + '</strong><div class="text-muted" style="font-size:0.72rem;">Telat: ' + p.terlambat + "x &bull; Alpa: " + p.alpa + " hr</div></div>" +
-          '<span class="badge bg-danger">' + escapeHtml(p.kategori) + " (" + p.skorDisiplin + ")</span></div>";
-      }).join("") || '<div class="text-success small">Semua pegawai dalam kategori baik.</div>';
-    }
-
-    var unitBox = document.getElementById("analisis-unit-bars");
-    if (unitBox) {
-      unitBox.innerHTML = (data.analisisUnit || []).map(function (u) {
-        var col = u.rataSkor >= 85 ? "#0f766e" : u.rataSkor >= 70 ? "#0284c7" : "#ea580c";
-        return '<div class="mb-2"><div class="d-flex justify-content-between small mb-1"><span class="fw-semibold text-truncate">' + escapeHtml(u.unit) + " (" + u.jumlahStaf + ')</span><span class="fw-bold" style="color:' + col + ';">' + u.rataSkor + '/100</span></div>' +
-          '<div class="progress" style="height:8px;"><div class="progress-bar" style="width:' + u.rataSkor + "%;background:" + col + ';"></div></div></div>';
-      }).join("");
-    }
+    var metaEl = document.getElementById("dis-periode-meta");
+    if (metaEl) metaEl.textContent = "Periode: " + data.dari + " s/d " + data.sampai + " • Update: " + (data.updateWib || "-") + " WIB";
 
     var kopEl = document.getElementById("print-kop-resmi");
-    if (kopEl) kopEl.innerHTML = buildKopSuratHtml(data.pengaturan, "LAPORAN ANALISIS KEDISIPLINAN PEGAWAI", "Periode Bulan: " + data.bulan);
+    if (kopEl) kopEl.innerHTML = buildKopSuratHtml(data.pengaturan, "REKAPITULASI KEHADIRAN & KETERLAMBATAN PEGAWAI", "Periode: " + data.dari + " s/d " + data.sampai);
     var ttdEl = document.getElementById("print-ttd-resmi");
     if (ttdEl) ttdEl.innerHTML = buildTtdHtml(data.pengaturan);
 
-    var tbody = document.getElementById("analisis-table-tbody");
-    if (tbody) {
-      tbody.innerHTML = (data.perPegawai || []).map(function (row, idx) {
-        var katBadge = row.kategori === "Sangat Baik" ? "bg-success" : row.kategori === "Baik" ? "bg-primary" : row.kategori === "Perlu Pembinaan" ? "bg-warning text-dark" : "bg-danger";
-        return "<tr>" +
-          '<td class="text-center">' + (idx + 1) + "</td>" +
-          '<td class="fw-semibold">' + escapeHtml(row.nama) + '<div class="text-muted" style="font-size:0.7rem;">' + escapeHtml(row.idPegawai) + " &bull; Shift " + escapeHtml(row.idShift) + "</div></td>" +
-          '<td class="small">' + escapeHtml(row.unitPenempatan) + "</td>" +
-          '<td class="text-center fw-bold text-success">' + row.hadir + "</td>" +
-          '<td class="text-center">' + row.tepatWaktu + "</td>" +
-          '<td class="text-center ' + (row.terlambat > 0 ? "text-danger fw-bold" : "") + '">' + row.terlambat + "</td>" +
-          '<td class="text-center text-nowrap">' + escapeHtml(row.rataRataMasuk) + "</td>" +
-          '<td class="text-center">' + row.tidakAbsenPulang + "</td>" +
-          '<td class="text-center">' + (row.tugasLuar || 0) + "</td>" +
-          '<td class="text-center">' + row.dinasLuar + "</td>" +
-          '<td class="text-center">' + (row.izin + row.sakit + row.cuti) + "</td>" +
-          '<td class="text-center text-danger fw-semibold">' + row.alpa + "</td>" +
-          '<td class="text-center fw-bold">' + row.skorDisiplin + "</td>" +
-          '<td class="text-center"><span class="badge ' + katBadge + '">' + escapeHtml(row.kategori) + "</span></td>" +
-          "</tr>";
-      }).join("");
-    }
+    window.renderKedisiplinanTable();
   }
+
+  window.renderKedisiplinanTable = function () {
+    var tbody = document.getElementById("analisis-table-tbody");
+    if (!tbody || !lastAnalisisData) return;
+
+    var q = ((document.getElementById("dis-search") && document.getElementById("dis-search").value) || "").toLowerCase().trim();
+    var sortKey = (document.getElementById("dis-sort") && document.getElementById("dis-sort").value) || "telat_desc";
+    var myId = (typeof currentUser !== "undefined" && currentUser && currentUser.idPegawai) ? currentUser.idPegawai : "";
+
+    var list = (lastAnalisisData.perPegawai || []).filter(function (row) {
+      if (!q) return true;
+      return (row.nama + " " + row.idPegawai + " " + row.unitPenempatan + " " + row.idShift).toLowerCase().indexOf(q) !== -1;
+    }).slice();
+
+    list.sort(function (a, b) {
+      if (sortKey === "alpa_desc") return b.alpa - a.alpa || b.totalMenitTelat - a.totalMenitTelat;
+      if (sortKey === "tepat_desc") return b.tepatWaktu - a.tepatWaktu || a.alpa - b.alpa;
+      if (sortKey === "nama_asc") return a.nama.localeCompare(b.nama);
+      return b.totalMenitTelat - a.totalMenitTelat || b.terlambat - a.terlambat || b.alpa - a.alpa;
+    });
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="12" class="text-center text-muted py-4">Tidak ada pegawai yang cocok.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(function (row) {
+      var isMe = row.idPegawai === myId;
+      var shiftHtml = row.idShift === "PSM" ? '<span class="shift-badge-psm">PSM</span>' : '<span class="shift-badge-r">R</span>';
+      var telatKaliHtml = row.terlambat > 0
+        ? '<span class="badge bg-warning text-dark">' + row.terlambat + "x</span>"
+        : '<span class="text-muted">0</span>';
+      var telatMntHtml = row.totalMenitTelat > 0
+        ? '<span class="pill-telat-mnt">' + formatMenitJam(row.totalMenitTelat) + "</span>"
+        : '<span class="text-muted">0 mnt</span>';
+      var alpaHtml = row.alpa > 0
+        ? '<span class="badge rounded-pill bg-danger">' + row.alpa + "</span>"
+        : '<span class="text-muted">0</span>';
+
+      return "<tr>" +
+        '<td><div class="d-flex align-items-center gap-2">' + renderMiniAvatar(row.fotoProfil, row.nama) +
+          '<div><div class="fw-bold">' + escapeHtml(row.nama) + (isMe ? ' <span class="badge bg-primary ms-1" style="font-size:0.65rem;">Anda</span>' : "") + "</div>" +
+          '<div class="text-muted" style="font-size:0.71rem;">' + escapeHtml(row.jabatan) + ' <span class="badge bg-dark ms-1" style="font-size:0.62rem;">' + escapeHtml(row.unitPenempatan) + "</span></div></div></div></td>" +
+        '<td class="text-center">' + shiftHtml + "</td>" +
+        '<td class="text-center fw-bold text-success">' + row.tepatWaktu + "</td>" +
+        '<td class="text-center">' + telatKaliHtml + "</td>" +
+        '<td class="text-center">' + telatMntHtml + "</td>" +
+        '<td class="text-center text-danger fw-semibold">' + (row.rataRataTelat > 0 ? row.rataRataTelat + " mnt" : "-") + "</td>" +
+        '<td class="text-center">' + alpaHtml + "</td>" +
+        '<td class="text-center">' + row.izin + "</td>" +
+        '<td class="text-center">' + row.sakit + "</td>" +
+        '<td class="text-center">' + row.cuti + "</td>" +
+        '<td class="text-center fw-semibold">' + (row.tlDlTotal || 0) + "</td>" +
+        '<td class="text-center no-print"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 fw-semibold" onclick="openRincianPegawaiModal(\'' + escapeHtml(row.idPegawai) + '\')"><i class="bi bi-eye me-1"></i>Rincian</button></td>' +
+        "</tr>";
+    }).join("");
+  };
+
+  window.openRincianPegawaiModal = function (idPegawai) {
+    if (!lastAnalisisData) return;
+    var row = (lastAnalisisData.perPegawai || []).find(function (p) { return p.idPegawai === idPegawai; });
+    if (!row) return;
+    selectedRincianPegawai = row;
+
+    document.getElementById("rincian-modal-nama").textContent = row.nama + " (" + row.idPegawai + ")";
+    document.getElementById("rincian-modal-sub").textContent =
+      row.jabatan + " | Lokasi: " + row.unitPenempatan + " | Shift: " + row.idShift + " | Periode: " + lastAnalisisData.dari + " s/d " + lastAnalisisData.sampai;
+
+    var isc = (row.izin || 0) + (row.sakit || 0) + (row.cuti || 0);
+    document.getElementById("rincian-modal-stats").innerHTML =
+      '<div class="col-6 col-md-3"><div class="rincian-stat-box" style="border-color:#16a34a;background:#f0fdf4;"><div class="small text-success fw-semibold">Tepat Waktu</div><div class="fs-5 fw-bold text-success">' + row.tepatWaktu + "</div></div></div>" +
+      '<div class="col-6 col-md-3"><div class="rincian-stat-box" style="border-color:#eab308;background:#fefce8;"><div class="small text-warning-emphasis fw-semibold">Terlambat</div><div class="fs-6 fw-bold text-warning-emphasis">' + row.terlambat + "x (" + row.totalMenitTelat + " mnt)</div></div></div>" +
+      '<div class="col-6 col-md-3"><div class="rincian-stat-box" style="border-color:#ef4444;background:#fef2f2;"><div class="small text-danger fw-semibold">Alpa</div><div class="fs-5 fw-bold text-danger">' + row.alpa + "</div></div></div>" +
+      '<div class="col-6 col-md-3"><div class="rincian-stat-box" style="border-color:#3b82f6;background:#eff6ff;"><div class="small text-primary fw-semibold">Izin/Sakit/Cuti</div><div class="fs-5 fw-bold text-primary">' + isc + "</div></div></div>";
+
+    var details = row.dailyDetails || [];
+    document.getElementById("rincian-modal-tbody").innerHTML = details.length
+      ? details.map(function (d) {
+          var badgeCls =
+            d.statusColor === "green" ? "bg-success" :
+            d.statusColor === "warning" ? "bg-warning text-dark" :
+            d.statusColor === "blue" ? "bg-primary" :
+            d.statusColor === "orange" ? "bg-info text-dark" : "bg-danger";
+          return "<tr>" +
+            '<td class="text-nowrap fw-semibold">' + escapeHtml(d.tanggal) + "</td>" +
+            '<td class="text-center text-nowrap">' + escapeHtml(d.jamMasuk) + "</td>" +
+            '<td class="text-center text-nowrap">' + escapeHtml(d.jamPulang) + "</td>" +
+            '<td class="text-center text-danger fw-semibold">' + (d.telatMenit > 0 ? "+" + d.telatMenit + " menit" : "-") + "</td>" +
+            '<td class="text-center"><span class="badge ' + badgeCls + '">' + escapeHtml(d.statusLabel) + "</span></td>" +
+            '<td class="small">' + escapeHtml(d.keterangan || "-") + "</td>" +
+            "</tr>";
+        }).join("")
+      : '<tr><td colspan="6" class="text-center text-muted py-3">Tidak ada hari kerja dalam rentang tanggal ini.</td></tr>';
+
+    var modalEl = document.getElementById("rincianPegawaiModal");
+    if (modalEl && window.bootstrap) {
+      new window.bootstrap.Modal(modalEl).show();
+    }
+  };
+
+  window.printRincianPegawaiPdf = function () {
+    if (!selectedRincianPegawai || !lastAnalisisData) return;
+    var row = selectedRincianPegawai;
+    var isc = (row.izin || 0) + (row.sakit || 0) + (row.cuti || 0);
+    var printBox = document.getElementById("rincian-pdf-print-area");
+    if (!printBox) return;
+
+    var rowsHtml = (row.dailyDetails || []).map(function (d, i) {
+      return "<tr>" +
+        '<td style="text-align:center;">' + (i + 1) + "</td>" +
+        "<td>" + escapeHtml(d.tanggal) + "</td>" +
+        '<td style="text-align:center;">' + escapeHtml(d.jamMasuk) + "</td>" +
+        '<td style="text-align:center;">' + escapeHtml(d.jamPulang) + "</td>" +
+        '<td style="text-align:center;">' + (d.telatMenit > 0 ? "+" + d.telatMenit + " mnt" : "-") + "</td>" +
+        '<td style="text-align:center;font-weight:700;">' + escapeHtml(d.statusLabel) + "</td>" +
+        "<td>" + escapeHtml(d.keterangan || "-") + "</td>" +
+        "</tr>";
+    }).join("");
+
+    printBox.innerHTML =
+      buildKopSuratHtml(
+        lastAnalisisData.pengaturan,
+        "RINCIAN KEHADIRAN & KEDISIPLINAN PEGAWAI",
+        "Periode: " + lastAnalisisData.dari + " s/d " + lastAnalisisData.sampai
+      ) +
+      '<div style="margin-bottom:10px;font-size:9.5pt;">' +
+        "<strong>Nama:</strong> " + escapeHtml(row.nama) + " (" + escapeHtml(row.idPegawai) + ") &nbsp;|&nbsp; " +
+        "<strong>Jabatan:</strong> " + escapeHtml(row.jabatan) + "<br>" +
+        "<strong>Unit Tugas:</strong> " + escapeHtml(row.unitPenempatan) + " &nbsp;|&nbsp; <strong>Shift:</strong> " + escapeHtml(row.idShift) + "<br>" +
+        "<strong>Ringkasan:</strong> Tepat Waktu: " + row.tepatWaktu + " | Terlambat: " + row.terlambat + "x (" + row.totalMenitTelat + " mnt) | TL/DL: " + (row.tlDlTotal || 0) + " | Izin/Sakit/Cuti: " + isc + " | Alpa: " + row.alpa +
+      "</div>" +
+      '<table><thead><tr><th>No</th><th>Tanggal</th><th>Jam Masuk</th><th>Jam Pulang</th><th>Terlambat</th><th>Status</th><th>Keterangan</th></tr></thead><tbody>' +
+      rowsHtml + "</tbody></table>" +
+      buildTtdHtml(lastAnalisisData.pengaturan);
+
+    document.body.classList.add("print-mode-rincian");
+    window.print();
+    setTimeout(function () { document.body.classList.remove("print-mode-rincian"); }, 500);
+  };
 
   window.printLaporanResmiDinas = function () {
     document.body.classList.add("print-mode-analisis");
@@ -493,16 +612,16 @@
 
   window.exportAnalisisCsv = function () {
     if (!lastAnalisisData || !Array.isArray(lastAnalisisData.perPegawai)) return;
-    var headers = ["No", "ID Pegawai", "Nama", "Shift", "Unit", "Hadir", "Tepat", "Telat", "Rata Masuk", "TL", "DL", "Izin", "Sakit", "Cuti", "Alpa", "Skor", "Kategori"];
+    var headers = ["No", "ID Pegawai", "Nama", "Shift", "Unit", "Tepat Waktu", "Terlambat (Kali)", "Total Telat (Menit)", "Rata-rata Telat (Menit)", "Alpa", "Izin", "Sakit", "Cuti", "TL/DL"];
     var esc = function (v) { return '"' + String(v === undefined || v === null ? "" : v).replace(/"/g, '""') + '"'; };
     var lines = [headers.map(esc).join(",")];
     lastAnalisisData.perPegawai.forEach(function (r, idx) {
-      lines.push([idx + 1, r.idPegawai, r.nama, r.idShift, r.unitPenempatan, r.hadir, r.tepatWaktu, r.terlambat, r.rataRataMasuk, r.tugasLuar || 0, r.dinasLuar, r.izin, r.sakit, r.cuti, r.alpa, r.skorDisiplin, r.kategori].map(esc).join(","));
+      lines.push([idx + 1, r.idPegawai, r.nama, r.idShift, r.unitPenempatan, r.tepatWaktu, r.terlambat, r.totalMenitTelat, r.rataRataTelat, r.alpa, r.izin, r.sakit, r.cuti, r.tlDlTotal || 0].map(esc).join(","));
     });
     var blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "Analisis_Kedisiplinan_" + (lastAnalisisData.bulan || "Mensiku") + ".csv";
+    a.download = "Kedisiplinan_Pegawai_" + lastAnalisisData.dari + "_sd_" + lastAnalisisData.sampai + ".csv";
     a.click();
   };
 })();
