@@ -120,10 +120,10 @@
     }
   }
 
-  // Dipanggil saat sidebar "Analisis Presensi" dibuka
+  // Dipanggil saat sidebar "Analisis Presensi" dibuka (default tab: Dashboard Realtime)
   window.loadAnalisisAbsen = function () {
     initDefaultDates();
-    window.loadMatriksBulanan();
+    window.loadMonitoringRealtime();
   };
 
   // ==========================================================================
@@ -312,7 +312,7 @@
     initDefaultDates();
     var tgl = (document.getElementById("rt-tanggal") && document.getElementById("rt-tanggal").value) || "";
     var tbody = document.getElementById("realtime-tbody");
-    if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Memuat monitoring realtime...</td></tr>';
+    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Memuat dashboard realtime...</td></tr>';
 
     try {
       var res = await window.ApiClient.get("/api/presensi/monitoring-realtime?tanggal=" + encodeURIComponent(tgl));
@@ -340,7 +340,7 @@
 
       window.renderMonitoringRealtimeFiltered();
     } catch (err) {
-      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="text-center text-danger py-3">' + escapeHtml(err.message) + "</td></tr>";
+      if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center text-danger py-3">' + escapeHtml(err.message) + "</td></tr>";
     }
   };
 
@@ -350,11 +350,11 @@
     var q = ((document.getElementById("rt-search") && document.getElementById("rt-search").value) || "").toLowerCase().trim();
     var list = lastRealtimeItems.filter(function (it) {
       if (!q) return true;
-      return (it.nama + " " + it.jabatan + " " + it.unitPenempatan + " " + it.status).toLowerCase().indexOf(q) !== -1;
+      return (it.nama + " " + it.jabatan + " " + it.unitPenempatan + " " + it.status + " " + (it.detail || "")).toLowerCase().indexOf(q) !== -1;
     });
 
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Tidak ada pegawai yang cocok.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Tidak ada pegawai yang cocok.</td></tr>';
       return;
     }
 
@@ -365,11 +365,29 @@
         it.color === "blue" ? "bg-info text-dark" :
         it.color === "gray" ? "bg-secondary" : "bg-danger";
 
+      var jarakHtml = it.jarakMasuk
+        ? '<span class="fw-bold text-primary">' + escapeHtml(String(it.jarakMasuk)) + " m</span>"
+        : '<span class="text-muted">-</span>';
+
+      var rawKoord = String(it.koordinatGps || "").trim();
+      var koordHtml = '<span class="text-muted">-</span>';
+      if (rawKoord && rawKoord !== "-" && rawKoord.indexOf(",") !== -1) {
+        var mapsUrl = "https://www.google.com/maps?q=" + encodeURIComponent(rawKoord.replace(/\s+/g, ""));
+        koordHtml = '<a href="' + mapsUrl + '" target="_blank" rel="noopener" class="text-decoration-none small font-monospace" title="Buka titik lokasi di Google Maps">' +
+          '<i class="bi bi-geo-alt-fill text-danger me-1"></i>' + escapeHtml(rawKoord) + "</a>";
+      }
+
+      var detText = String(it.detail || "-");
+      var isGpsAlert = detText.toLowerCase().indexOf("keluar radius") !== -1 || detText.toLowerCase().indexOf("gps mati") !== -1;
+      var detailHtml = isGpsAlert
+        ? '<span class="text-danger fw-semibold"><i class="bi bi-exclamation-triangle-fill me-1"></i>' + escapeHtml(detText) + "</span>"
+        : escapeHtml(detText);
+
       var selfieBtn = it.selfieUrl
         ? '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 fw-semibold" onclick="openSelfieModal(\'' +
           escapeHtml(it.selfieUrl).replace(/'/g, "\\'") + '\', \'' +
           escapeHtml(it.nama).replace(/'/g, "\\'") + '\', \'' +
-          escapeHtml(it.detail || "").replace(/'/g, "\\'") + '\')"><i class="bi bi-image me-1"></i>Lihat</button>'
+          escapeHtml(detText).replace(/'/g, "\\'") + '\')"><i class="bi bi-image me-1"></i>Lihat</button>'
         : '<span class="text-muted">-</span>';
 
       return (
@@ -380,10 +398,11 @@
             '<div><div class="fw-bold">' + escapeHtml(it.nama) + ' <span class="badge bg-light text-dark border" style="font-size:0.65rem;">' + escapeHtml(it.idShift) + "</span></div>" +
             '<div class="text-muted" style="font-size:0.71rem;">' + escapeHtml(it.jabatan) + ' <span class="badge bg-dark ms-1" style="font-size:0.62rem;">' + escapeHtml(it.unitPenempatan) + "</span></div></div></div></td>" +
           '<td class="text-center text-nowrap fw-semibold">' + escapeHtml(it.datang || "-") + "</td>" +
-          '<td class="text-center small">' + (it.jarakMasuk ? it.jarakMasuk + " m" : "-") + "</td>" +
+          '<td class="text-center text-nowrap">' + jarakHtml + "</td>" +
+          '<td class="text-center text-nowrap">' + koordHtml + "</td>" +
           '<td class="text-center text-nowrap fw-semibold">' + escapeHtml(it.pulang || "-") + "</td>" +
           '<td class="text-center"><span class="badge ' + badgeCls + ' px-2 py-1">' + escapeHtml(it.status) + "</span></td>" +
-          '<td class="small">' + escapeHtml(it.detail || "-") + "</td>" +
+          '<td class="small">' + detailHtml + "</td>" +
           '<td class="text-center">' + selfieBtn + "</td>" +
         "</tr>"
       );
@@ -647,4 +666,17 @@
     a.download = "Kedisiplinan_Pegawai_" + lastAnalisisData.dari + "_sd_" + lastAnalisisData.sampai + ".csv";
     a.click();
   };
+
+  // Auto-refresh Dashboard Realtime setiap 60 detik saat tab aktif
+  setInterval(function () {
+    var pageEl = document.getElementById("page-analisis");
+    var rtTab = document.getElementById("tab-prs-realtime");
+    if (
+      document.visibilityState === "visible" &&
+      pageEl && !pageEl.classList.contains("d-none") &&
+      rtTab && rtTab.classList.contains("active")
+    ) {
+      window.loadMonitoringRealtime();
+    }
+  }, 60000);
 })();
