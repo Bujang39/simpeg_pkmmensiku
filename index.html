@@ -109,6 +109,24 @@
           <span>Panel Admin</span>
         </button>
 
+        <div class="sidebar-label">Layanan Internal (Sheets)</div>
+        <button type="button" class="side-link" data-page="gas-spt-lapangan" onclick="openInternalGasApp('spt-lapangan', this)">
+          <i class="bi bi-file-earmark-medical-fill menu-main-icon text-info"></i>
+          <span>SPT &amp; SPD Lapangan</span>
+        </button>
+        <button type="button" class="side-link" data-page="gas-spt-undangan" onclick="openInternalGasApp('spt-undangan', this)">
+          <i class="bi bi-envelope-paper-fill menu-main-icon text-success"></i>
+          <span>SPT &amp; SPD Undangan</span>
+        </button>
+        <button type="button" class="side-link" data-page="gas-e-agenda" onclick="openInternalGasApp('e-agenda', this)">
+          <i class="bi bi-archive-fill menu-main-icon text-warning"></i>
+          <span>E-Agenda Surat &amp; SKD</span>
+        </button>
+        <button type="button" class="side-link" data-page="gas-upload-kegiatan" onclick="openInternalGasApp('upload-kegiatan', this)">
+          <i class="bi bi-cloud-upload-fill menu-main-icon text-primary"></i>
+          <span>Upload Kegiatan &amp; BOK</span>
+        </button>
+
         <div class="sidebar-label">Layanan Eksternal</div>
 
         <button type="button"
@@ -1229,6 +1247,25 @@
                     <input id="cfg-ekin-bridge-url" class="form-control form-control-sm" placeholder="https://script.google.com/macros/s/.../exec">
                     <div class="form-text" style="font-size:0.72rem;">Opsional: tempel URL Web App dari script <code>GAS_DRIVE_BRIDGE_EKINERJA.gs</code> agar upload foto/file di menu Eviden Kinerja otomatis tersimpan ke folder Google Drive Puskesmas Mensiku.</div>
                   </div>
+                  <div class="col-12 mt-2 pt-2 border-top">
+                    <div class="fw-bold small text-primary mb-1"><i class="bi bi-diagram-2-fill me-1"></i>URL Web App GAS Bridge — 4 Layanan Internal di Sidebar (Database Tetap di Spreadsheet &amp; Drive)</div>
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">1. URL GAS SPT &amp; SPD Lapangan</label>
+                    <input id="cfg-gas-spt-lapangan" class="form-control form-control-sm" placeholder="https://script.google.com/macros/s/.../exec">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">2. URL GAS SPT &amp; SPD Undangan</label>
+                    <input id="cfg-gas-spt-undangan" class="form-control form-control-sm" placeholder="https://script.google.com/macros/s/.../exec">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">3. URL GAS E-Agenda Surat, Dokumen &amp; SKD</label>
+                    <input id="cfg-gas-e-agenda" class="form-control form-control-sm" placeholder="https://script.google.com/macros/s/.../exec">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">4. URL GAS Upload Dokumentasi Kegiatan &amp; BOK</label>
+                    <input id="cfg-gas-upload-kegiatan" class="form-control form-control-sm" placeholder="https://script.google.com/macros/s/.../exec">
+                  </div>
                   <div class="col-12 text-end">
                     <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Pengaturan Kop, SKP &amp; Drive</button>
                   </div>
@@ -1607,6 +1644,56 @@
                 </div>
               </div>
             </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 7: LAYANAN INTERNAL TERPADU (SPT, E-AGENDA, UPLOAD KEGIATAN)
+             =============================================================== -->
+        <section id="page-internal-app" class="page-view d-none">
+          <div class="surface-card p-2 p-md-3 mb-2 no-print">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div class="d-flex align-items-center gap-1 flex-wrap">
+                <button type="button" data-gas-tab="spt-lapangan" class="btn btn-outline-primary btn-sm fw-semibold" onclick="openInternalGasApp('spt-lapangan')">
+                  <i class="bi bi-file-earmark-medical-fill me-1"></i>SPT Lapangan
+                </button>
+                <button type="button" data-gas-tab="spt-undangan" class="btn btn-outline-primary btn-sm fw-semibold" onclick="openInternalGasApp('spt-undangan')">
+                  <i class="bi bi-envelope-paper-fill me-1"></i>SPT Undangan
+                </button>
+                <button type="button" data-gas-tab="e-agenda" class="btn btn-outline-primary btn-sm fw-semibold" onclick="openInternalGasApp('e-agenda')">
+                  <i class="bi bi-archive-fill me-1"></i>E-Agenda &amp; SKD
+                </button>
+                <button type="button" data-gas-tab="upload-kegiatan" class="btn btn-outline-primary btn-sm fw-semibold" onclick="openInternalGasApp('upload-kegiatan')">
+                  <i class="bi bi-cloud-upload-fill me-1"></i>Upload Kegiatan
+                </button>
+              </div>
+              <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span id="gas-bridge-status-badge" class="badge bg-primary-subtle text-primary-emphasis border px-2 py-1">Menghubungkan...</span>
+                <button type="button" id="btn-gas-show-dopost" class="btn btn-warning btn-sm text-dark fw-semibold d-none" onclick="openGasDoPostModal()" title="Salin kode doPost(e) untuk dipasang di Apps Script">
+                  <i class="bi bi-code-slash me-1"></i>Kode doPost(e) GAS
+                </button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="reloadInternalGasApp()" title="Muat ulang data dari Google Sheets">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+                <button type="button" class="btn btn-outline-dark btn-sm" onclick="toggleInternalAppFullscreen()" title="Tampilan Layar Penuh">
+                  <i class="bi bi-arrows-fullscreen"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="gas-needs-update-banner" class="alert alert-warning d-none mt-2 mb-0 py-2 px-3 small d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <strong><i class="bi bi-plug-fill me-1"></i>Satu Langkah Aktivasi Bridge Google Sheets:</strong>
+                <span id="gas-needs-update-msg">Pasang fungsi <code>doPost(e)</code> di bagian paling bawah <code>Kode.gs</code> lalu Deploy Versi Baru di Google Apps Script agar data Spreadsheet tampil otomatis di sini.</span>
+              </div>
+              <button type="button" class="btn btn-dark btn-sm fw-semibold flex-shrink-0" onclick="openGasDoPostModal()">
+                <i class="bi bi-code-square me-1"></i>Lihat &amp; Salin Kode doPost(e)
+              </button>
+            </div>
+          </div>
+
+          <div id="internal-app-frame-wrap" class="internal-app-frame-wrap">
+            <iframe id="internal-app-frame" src="about:blank" title="Layanan Internal UPTD Puskesmas Mensiku"></iframe>
           </div>
         </section>
 
@@ -2514,6 +2601,38 @@
     </div>
   </div>
 
+  <!-- MODAL KODE doPost(e) GAS BRIDGE (SIAP COPAS) -->
+  <div class="modal fade no-print" id="gasDoPostModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-dark text-white">
+          <div>
+            <h6 class="modal-title fw-bold mb-0" id="gas-dopost-modal-title">Kode doPost(e) Bridge GAS</h6>
+            <small class="text-info" style="font-size:0.74rem;">Spreadsheet: <span id="gas-dopost-sheet-name">-</span></small>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small">
+          <div class="alert alert-info py-2 mb-2">
+            <strong>Cara Pasang Sekali Saja (30 Detik &bull; Kode Lama 100% Aman):</strong>
+            <ol class="mb-0 ps-3 mt-1">
+              <li>Buka Google Spreadsheet tersebut &rarr; klik <strong>Ekstensi &rarr; Apps Script</strong>.</li>
+              <li>Scroll ke baris paling bawah <code>Kode.gs</code>, lalu <strong>tempel (paste)</strong> kode di bawah ini &amp; klik <strong>Simpan (Ctrl+S)</strong>.</li>
+              <li>Klik <strong>Terapkan (Deploy) &rarr; Kelola deployment &rarr; klik ikon Pensil (Edit) &rarr; pilih Versi: Versi baru &rarr; Terapkan</strong>. <em>(URL tidak berubah, otomatis langsung konek ke SIMPEG!)</em></li>
+            </ol>
+          </div>
+          <textarea id="gas-dopost-code-area" rows="16" class="form-control form-control-sm font-monospace bg-light" readonly style="font-size:0.74rem;"></textarea>
+        </div>
+        <div class="modal-footer py-2">
+          <button type="button" id="btn-copy-gas-dopost" class="btn btn-primary btn-sm fw-semibold">
+            <i class="bi bi-clipboard-check me-1"></i>Salin Kode doPost(e)
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="./config.js"></script>
   <script src="./js/api.js"></script>
@@ -2524,6 +2643,7 @@
   <script src="./js/sotk.js"></script>
   <script src="./js/ekinerja.js"></script>
   <script src="./js/tugas-pegawai.js"></script>
+  <script src="./js/internal-apps.js"></script>
   <script src="./js/admin.js"></script>
 </body>
 </html>

@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="../config.js"></script>
+  <script src="./gas-bridge.js" data-gas-app="spt-lapangan"></script>
+  <meta charset="UTF-8">
+  <title>E-SPT & SPD UPTD Puskesmas Mensiku - BYOH TM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @page {
+      size: auto;
+      margin: 8mm;
+    }
+    @media print {
+      * {
+        box-sizing: border-box !important;
+      }
+      html, body {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+      }
+      header, footer, main, #modalAdminAuth, .no-print {
+        display: none !important;
+      }
+      #printModal {
+        display: block !important;
+        position: static !important;
+        inset: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #fff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+        max-height: none !important;
+      }
+      #printModal > div {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      #printModal > div > div:nth-child(2) {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #fff !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      #printArea {
+        display: block !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        font-family: 'Times New Roman', Times, serif;
+      }
+    }
+  </style>
+</head>
+<body class="bg-rose-50/40 text-slate-800 antialiased font-sans min-h-screen flex flex-col">
+
+  <!-- NAVBAR UTAMA (TEMA MERAH - PINK) -->
+  <header class="no-print bg-gradient-to-r from-red-700 via-rose-600 to-pink-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap justify-between items-center py-2.5 min-h-16 gap-2">
+
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-lg bg-white/20 backdrop-blur-sm flex items-center justify-center font-bold text-xl text-white shadow-inner border border-white/20">
+          <i class="fa-solid fa-hospital-user"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <h1 class="text-lg font-extrabold leading-none tracking-wide text-white drop-shadow-sm">E-SURAT TUGAS & SPD</h1>
+            <span class="px-2 py-0.5 text-[10px] font-black tracking-wider uppercase rounded bg-amber-300 text-rose-950 shadow-xs">
+              BYOH TM
+            </span>
+          </div>
+          <p class="text-xs text-pink-100 mt-0.5 font-medium">UPTD Puskesmas Mensiku - Kab. Sintang</p>
+        </div>
+      </div>
+
+      <!-- STATUS & NAVIGASI -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <div id="userBadge" class="flex items-center space-x-1.5 px-3 py-1 bg-rose-950/50 rounded-full border border-pink-300/40 text-xs">
+          <i class="fa-solid fa-circle-check text-pink-300" id="badgeIcon"></i>
+          <span id="badgeRoleText" class="font-medium text-pink-50">Memeriksa Izin...</span>
+          <button onclick="openAdminAuthModal()" id="btnSwitchAdmin" title="Buka Kunci Akses Admin" class="ml-1 text-pink-200 hover:text-white transition">
+            <i class="fa-solid fa-key"></i>
+          </button>
+        </div>
+
+        <nav class="flex space-x-2">
+          <button onclick="switchTab('dashboard')" id="btnTabDashboard" class="px-4 py-2 rounded-lg text-sm font-semibold transition bg-rose-950 text-white shadow">
+            <i class="fa-solid fa-chart-line mr-1.5"></i> Dashboard
+          </button>
+
+          <button onclick="bukaFormBaru()" id="btnTabForm" class="hidden px-4 py-2 rounded-lg text-sm font-semibold transition text-white hover:bg-rose-800 bg-rose-800/70 shadow border border-pink-300/30">
+            <i class="fa-solid fa-plus-circle mr-1.5"></i> + Buat SPT / SPD
+          </button>
+        </nav>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full">
+
+    <!-- TAB DASHBOARD -->
+    <div id="tabDashboard" class="space-y-6">
+
+      <!-- STATISTIK RINGKAS -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-xl border border-rose-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total SPT Terbit</p>
+            <h3 id="statTotalSpt" class="text-2xl font-black text-rose-700 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-lg flex items-center justify-center text-xl">
+            <i class="fa-solid fa-file-signature"></i>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-pink-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Personel / SPD</p>
+            <h3 id="statTotalSpd" class="text-2xl font-black text-pink-700 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-pink-50 text-pink-600 rounded-lg flex items-center justify-center text-xl">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-amber-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Kegiatan BOK</p>
+            <h3 id="statBok" class="text-2xl font-black text-amber-700 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-lg flex items-center justify-center text-xl">
+            <i class="fa-solid fa-hand-holding-dollar"></i>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-xl border border-purple-100 shadow-sm flex items-center justify-between">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500">Kegiatan BLUD</p>
+            <h3 id="statBlud" class="text-2xl font-black text-purple-700 mt-1">0</h3>
+          </div>
+          <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-lg flex items-center justify-center text-xl">
+            <i class="fa-solid fa-building-columns"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- FILTER PENCARIAN (PER BULAN, PER NAMA, PER KEGIATAN + TANGGAL) -->
+      <div class="bg-white p-5 rounded-xl border border-rose-100 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-rose-100">
+          <h2 class="font-bold text-rose-700 flex items-center">
+            <i class="fa-solid fa-filter text-pink-600 mr-2"></i> Filter Rekap (Per Bulan, Per Nama, Per Kegiatan)
+          </h2>
+          <button onclick="resetFilter()" class="text-xs font-semibold text-slate-500 hover:text-rose-600">
+            <i class="fa-solid fa-rotate-left mr-1"></i> Reset Semua Filter
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Per Bulan (SPT)</label>
+            <select id="filterBulan" onchange="applyFilters()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+              <option value="">Semua Bulan</option>
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Per Nama Pegawai</label>
+            <select id="filterNama" onchange="applyFilters()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+              <option value="">Semua Nama Pegawai</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Filter Per Kegiatan</label>
+            <select id="filterKegiatan" onchange="applyFilters()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 focus:ring-2 focus:ring-rose-500 outline-none bg-white">
+              <option value="">Semua Kegiatan</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Rentang Tanggal Kegiatan</label>
+            <div class="flex items-center space-x-1.5">
+              <input type="date" id="filterTglMulai" onchange="applyFilters()" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-rose-500 outline-none">
+              <span class="text-xs text-slate-400">s/d</span>
+              <input type="date" id="filterTglSampai" onchange="applyFilters()" class="w-1/2 text-xs border border-slate-300 rounded-lg p-2 focus:ring-2 focus:ring-rose-500 outline-none">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANEL TOMBOL REKAP BERDASARKAN PARAMETER -->
+      <div class="bg-white p-4 sm:p-5 rounded-xl border border-rose-200 shadow-sm space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-extrabold text-rose-800 text-sm uppercase tracking-wide flex items-center">
+              <i class="fa-solid fa-table-cells-large text-pink-600 mr-2"></i> Mode Rekapitulasi Data
+            </h3>
+            <p class="text-xs text-slate-500">Pilih rekap berdasarkan kategori di bawah atau cetak rekap yang sedang tampil.</p>
+          </div>
+          <button onclick="previewRekapCetak()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg text-xs font-bold shadow-sm transition flex items-center">
+            <i class="fa-solid fa-print mr-1.5"></i> Cetak Rekap Tampilan
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button type="button" onclick="setRekapMode('no_urut')" id="btnRekapNoUrut" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-600 text-white shadow-xs">
+            <i class="fa-solid fa-list-ol mr-1.5"></i> Rekap No. Urut
+          </button>
+          <button type="button" onclick="setRekapMode('nama')" id="btnRekapNama" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+            <i class="fa-solid fa-user-check mr-1.5"></i> Rekap Nama
+          </button>
+          <button type="button" onclick="setRekapMode('kegiatan')" id="btnRekapKegiatan" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+            <i class="fa-solid fa-briefcase-medical mr-1.5"></i> Rekap Kegiatan
+          </button>
+          <button type="button" onclick="setRekapMode('tanggal')" id="btnRekapTanggal" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+            <i class="fa-solid fa-calendar-days mr-1.5"></i> Rekap Tanggal Kegiatan
+          </button>
+          <button type="button" onclick="setRekapMode('tujuan')" id="btnRekapTujuan" class="px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+            <i class="fa-solid fa-location-dot mr-1.5"></i> Rekap Tujuan Kegiatan
+          </button>
+        </div>
+      </div>
+
+      <!-- TABEL REKAP REGISTER / RINGKASAN REKAP -->
+      <div class="bg-white rounded-xl border border-rose-200 shadow-sm overflow-hidden">
+        <div class="p-4 bg-gradient-to-r from-rose-50 to-pink-50 border-b border-rose-200 flex flex-wrap justify-between items-center gap-2">
+          <h3 id="rekapTableTitle" class="font-extrabold text-rose-700 text-base flex items-center">
+            <i class="fa-solid fa-list-check text-pink-600 mr-2"></i> Daftar Register SPT & SPD (Berdasarkan No. Urut)
+          </h3>
+          <span id="labelTotalData" class="text-xs font-bold bg-rose-600 text-white px-3 py-1 rounded-full shadow-sm">0 Data</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-slate-600">
+            <thead id="tableHead" class="bg-rose-100/70 text-xs uppercase text-rose-900 font-bold border-b border-rose-200">
+              <tr>
+                <th class="px-4 py-3">No.</th>
+                <th class="px-4 py-3">No. SPT</th>
+                <th class="px-4 py-3">Tgl SPT & Pelaksanaan</th>
+                <th class="px-4 py-3">Kegiatan & Tujuan</th>
+                <th class="px-4 py-3">Petugas</th>
+                <th class="px-4 py-3">Dana</th>
+                <th class="px-4 py-3 text-center">Aksi / Dokumen</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y divide-slate-200/80">
+              <tr>
+                <td colspan="7" class="px-4 py-8 text-center text-slate-400">
+                  <i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-rose-600"></i>
+                  <p>Memuat data dari Google Sheets...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB INPUT FORM SPT/SPD (KHUSUS ADMIN) -->
+    <div id="tabForm" class="hidden max-w-4xl mx-auto space-y-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-rose-200 shadow-sm space-y-6">
+        <div class="border-b border-rose-100 pb-4 flex justify-between items-center">
+          <div>
+            <h2 id="formJudulUtama" class="text-xl font-black text-rose-700">Formulir Penerbitan SPT & SPD</h2>
+            <p class="text-xs text-slate-500 mt-1">Lengkapi parameter kegiatan, data lokasi tujuan, dan nama petugas pelaksana.</p>
+          </div>
+          <span class="text-xs font-semibold px-3 py-1 bg-pink-50 text-rose-700 rounded-full border border-pink-200">
+            Mode Administrator (2026)
+          </span>
+        </div>
+
+        <form id="formSuratTugas" onsubmit="handleFormSubmit(event)" class="space-y-6">
+          <div class="bg-rose-50/40 p-4 rounded-xl border border-rose-100 space-y-4">
+            <h3 class="font-bold text-sm text-rose-700 uppercase tracking-wider flex items-center">
+              <i class="fa-solid fa-map-location-dot mr-2 text-pink-600"></i> 1. Parameter Kegiatan & Lokasi Kunjungan
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Nama Kegiatan <span class="text-red-500">*</span></label>
+                <select id="inputKegiatan" onchange="onKegiatanChange()" required class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+                  <option value="">-- Pilih Kegiatan --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tempat / Lokasi Kegiatan <span class="text-red-500">*</span></label>
+                <select id="inputTempat" onchange="onTempatChange()" required disabled class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none disabled:bg-slate-100">
+                  <option value="">-- Pilih Kegiatan Dahulu --</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-rose-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Desa Lokasi Tujuan (Terhubung Otomatis)</label>
+                <input type="text" id="inputDesa" readonly class="w-full text-sm border border-slate-200 rounded-lg p-2.5 bg-slate-100 font-semibold text-slate-700" placeholder="Otomatis terisi...">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Pejabat yang Dikunjungi (Untuk Visum SPD)</label>
+                <input type="text" id="inputPejabat" readonly class="w-full text-sm border border-slate-200 rounded-lg p-2.5 bg-slate-100 font-semibold text-slate-700" placeholder="Otomatis terisi...">
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-rose-50/40 p-4 rounded-xl border border-rose-100 space-y-4">
+            <h3 class="font-bold text-sm text-rose-700 uppercase tracking-wider flex items-center">
+              <i class="fa-solid fa-calendar-check mr-2 text-pink-600"></i> 2. Penjadwalan & Sumber Dana
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Surat Tugas (SPT) <span class="text-red-500">*</span></label>
+                <input type="date" id="inputTglSpt" required onchange="generateNomorPreview()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Berangkat (SPD) <span class="text-red-500">*</span></label>
+                <input type="date" id="inputTglBerangkat" required class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kembali (SPD) <span class="text-red-500">*</span></label>
+                <input type="date" id="inputTglKembali" required class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Sumber Dana</label>
+                <select id="inputSumberDana" onchange="generateNomorPreview()" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+                  <option value="BOK">Bantuan Operasional Kesehatan (BOK) - DAK Non Fisik</option>
+                  <option value="BLUD">Badan Layanan Umum Daerah (BLUD)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Dasar / Pertimbangan Tugas</label>
+                <select id="inputDasar" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 bg-white focus:ring-2 focus:ring-rose-500 outline-none">
+                </select>
+              </div>
+            </div>
+            <div class="p-3 bg-pink-50 rounded-lg border border-pink-200 text-xs space-y-1">
+              <p class="font-bold text-rose-900">Perkiraan Format Nomor Surat (Nomor Urut Tertinggi + 1):</p>
+              <p class="text-rose-800">SPT: <span id="previewNoSpt" class="font-mono font-bold">-</span></p>
+              <p class="text-rose-800">SPD: <span id="previewNoSpd" class="font-mono font-bold">-</span></p>
+            </div>
+          </div>
+
+          <div class="bg-rose-50/40 p-4 rounded-xl border border-rose-100 space-y-4">
+            <h3 class="font-bold text-sm text-rose-700 uppercase tracking-wider flex items-center">
+              <i class="fa-solid fa-user-group mr-2 text-pink-600"></i> 3. Personel yang Ditugaskan (Maks. 6 Petugas)
+            </h3>
+            <span class="text-xs text-slate-500 italic">*Petugas 1 wajib terisi (Penanggung Jawab / Ketua)</span>
+            <div class="space-y-3" id="petugasContainer"></div>
+          </div>
+
+          <div class="flex justify-end space-x-3 pt-4 border-t border-slate-200">
+            <button type="button" onclick="batalForm()" class="px-5 py-2.5 border border-slate-300 rounded-xl text-slate-600 font-semibold hover:bg-slate-100 transition">
+              Batal
+            </button>
+            <button type="submit" id="btnSubmitForm" class="px-7 py-2.5 bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white rounded-xl font-bold shadow-md transition flex items-center">
+              <i class="fa-solid fa-floppy-disk mr-2"></i> Terbitkan & Simpan Surat
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- FOOTER APLIKASI (HANYA TAMPIL DI LAYAR / TIDAK TERCETAK) -->
+  <footer class="no-print bg-white border-t border-rose-100 py-3 px-4 sm:px-6 lg:px-8 mt-auto">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+      <div>
+        <span class="font-bold text-rose-700">BYOH TM</span> &bull; Sistem Administrasi E-SPT & SPD UPTD Puskesmas Mensiku
+      </div>
+      <div>
+        Kecamatan Binjai Hulu, Kabupaten Sintang
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL BUKA KUNCI AKSES ADMIN -->
+  <div id="modalAdminAuth" class="no-print hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl p-6 space-y-4">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h3 class="font-bold text-rose-700 text-base flex items-center">
+          <i class="fa-solid fa-shield-halved text-pink-600 mr-2"></i> Buka Akses Administrator
+        </h3>
+        <button onclick="closeAdminAuthModal()" class="text-slate-400 hover:text-slate-600">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Hanya 3 email admin resmi yang berwenang menerbitkan atau menghapus data SPT/SPD. Jika sistem belum mendeteksi email Anda otomatis, pilih email Anda di bawah:
+      </p>
+      <div class="space-y-2">
+        <label class="block text-xs font-bold text-slate-700">Pilih Akun Admin Anda:</label>
+        <select id="selectAdminEmail" class="w-full text-sm border border-slate-300 rounded-lg p-2.5 outline-none focus:ring-2 focus:ring-rose-500 bg-white">
+          <option value="">-- Pilih Email Admin --</option>
+        </select>
+      </div>
+      <div class="flex justify-end space-x-2 pt-2">
+        <button onclick="closeAdminAuthModal()" class="px-4 py-2 border rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50">Tutup</button>
+        <button onclick="applyAdminManual()" class="px-5 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold">Buka Akses Input & Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CETAK / PREVIEW SPT, SPD & REKAP -->
+  <div id="printModal" class="no-print hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl overflow-hidden my-6 flex flex-col max-h-[94vh]">
+      <div class="p-4 bg-gradient-to-r from-red-700 to-pink-600 text-white flex justify-between items-center no-print">
+        <h3 id="modalTitle" class="font-bold text-lg">Pratinjau Dokumen (Ukuran Kertas F4)</h3>
+        <div class="flex items-center space-x-2">
+          <button onclick="window.print()" class="px-4 py-1.5 bg-white text-rose-800 font-bold rounded-lg hover:bg-rose-50 text-sm flex items-center">
+            <i class="fa-solid fa-print mr-1.5"></i> Cetak / Unduh PDF
+          </button>
+          <button onclick="closeModal()" class="w-8 h-8 rounded-lg bg-rose-950/40 hover:bg-rose-950/70 flex items-center justify-center text-white">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div class="p-6 overflow-y-auto flex-1 bg-slate-100 flex justify-center">
+        <div id="printArea" class="bg-white p-8 w-[215mm] min-h-[330mm] shadow-md border border-slate-200"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // SUMBER LOGO DARI GOOGLE DRIVE & CAP TTD
+    // ==========================================
+    const LOGO_SINTANG_URL = "https://drive.google.com/thumbnail?id=1MMyYiqmaJeUzWpU3dzAIk_EqDmSlqDuJ&sz=w1000";
+    const LOGO_PUSKESMAS_URL = "https://drive.google.com/thumbnail?id=1yyqfPXkwpG8QMqOmwyYv7c7jRulJEzcr&sz=w1000";
+    const CAP_TTD_BASE64 = "";
+
+    const ROW_COLOR_THEMES = [
+      { rowBg: 'bg-rose-50/75 hover:bg-rose-100/80', borderL: 'border-l-4 border-l-rose-500', noColor: 'text-rose-800', badgeBg: 'bg-rose-100/90 text-rose-800 border-rose-200' },
+      { rowBg: 'bg-sky-50/75 hover:bg-sky-100/80', borderL: 'border-l-4 border-l-sky-500', noColor: 'text-sky-800', badgeBg: 'bg-sky-100/90 text-sky-800 border-sky-200' },
+      { rowBg: 'bg-amber-50/75 hover:bg-amber-100/80', borderL: 'border-l-4 border-l-amber-500', noColor: 'text-amber-800', badgeBg: 'bg-amber-100/90 text-amber-800 border-amber-200' },
+      { rowBg: 'bg-emerald-50/75 hover:bg-emerald-100/80', borderL: 'border-l-4 border-l-emerald-500', noColor: 'text-emerald-800', badgeBg: 'bg-emerald-100/90 text-emerald-800 border-emerald-200' },
+      { rowBg: 'bg-violet-50/75 hover:bg-violet-100/80', borderL: 'border-l-4 border-l-violet-500', noColor: 'text-violet-800', badgeBg: 'bg-violet-100/90 text-violet-800 border-violet-200' },
+      { rowBg: 'bg-cyan-50/75 hover:bg-cyan-100/80', borderL: 'border-l-4 border-l-cyan-500', noColor: 'text-cyan-800', badgeBg: 'bg-cyan-100/90 text-cyan-800 border-cyan-200' }
+    ];
+
+    let APP_DATA = {
+      pegawai: [],
+      kegiatan: {},
+      pejabatDesa: {},
+      dasarPertimbangan: [],
+      rekapData: [],
+      nextSptNo: 1,
+      nextSpdNo: 1,
+      imgCapTtd: '',
+      imgLogoSintang: '',
+      imgLogoPuskesmas: '',
+      isAdmin: false,
+      currentUserEmail: '',
+      adminList: []
+    };
+
+    window.isEditMode = false;
+    window.currentEditId = null;
+    window.currentRekapMode = 'no_urut';
+    window.currentFilteredList = [];
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('inputTglSpt').value = today;
+      document.getElementById('inputTglBerangkat').value = today;
+      document.getElementById('inputTglKembali').value = today;
+      renderPetugasSlots();
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onDataLoaded)
+          .withFailureHandler(err => {
+            alert('Gagal memuat data dari Spreadsheet: ' + (err.message || err));
+          })
+          .getInitialData();
+      }
+    });
+
+    function onDataLoaded(res) {
+      if (!res || !res.success) {
+        alert('Terjadi kesalahan data di Spreadsheet: ' + (res ? res.error : 'Respon kosong'));
+        return;
+      }
+      APP_DATA = res;
+
+      updateUserRoleUI();
+      initFormDropdowns();
+      initFilterNamaDropdown();
+      renderDashboard();
+      generateNomorPreview();
+    }
+
+    function initFilterNamaDropdown() {
+      const selNama = document.getElementById('filterNama');
+      const currentVal = selNama.value;
+      const nameSet = new Set();
+
+      (APP_DATA.pegawai || []).forEach(p => {
+        if (p && p.nama) nameSet.add(p.nama.trim());
+      });
+      (APP_DATA.rekapData || []).forEach(r => {
+        (r.petugas || []).forEach(p => {
+          if (p && p.nama) nameSet.add(p.nama.trim());
+        });
+      });
+
+      const sortedNames = Array.from(nameSet).sort((a, b) => a.localeCompare(b, 'id'));
+      selNama.innerHTML = '<option value="">Semua Nama Pegawai</option>';
+      sortedNames.forEach(nm => {
+        selNama.innerHTML += `<option value="${escapeHtml(nm)}">${escapeHtml(nm)}</option>`;
+      });
+
+      if (currentVal) selNama.value = currentVal;
+    }
+
+    function escapeHtml(str) {
+      return (str || '').toString()
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function updateUserRoleUI() {
+      const badgeIcon = document.getElementById('badgeIcon');
+      const badgeText = document.getElementById('badgeRoleText');
+      const btnTabForm = document.getElementById('btnTabForm');
+
+      if (APP_DATA.isAdmin) {
+        badgeIcon.className = "fa-solid fa-user-shield text-amber-300";
+        badgeText.innerText = "Admin: " + (APP_DATA.currentUserEmail || 'Aktif');
+        btnTabForm.classList.remove('hidden');
+      } else {
+        badgeIcon.className = "fa-solid fa-eye text-pink-200";
+        badgeText.innerText = "Mode: Staf / Viewer";
+        btnTabForm.classList.add('hidden');
+      }
+
+      const selAdmin = document.getElementById('selectAdminEmail');
+      selAdmin.innerHTML = '<option value="">-- Pilih Email Admin Anda --</option>';
+      (APP_DATA.adminList || []).forEach(em => {
+        selAdmin.innerHTML += `<option value="${em}">${em}</option>`;
+      });
+
+      renderRekapView(window.currentFilteredList && window.currentFilteredList.length >= 0 ? window.currentFilteredList : (APP_DATA.rekapData || []));
+    }
+
+    function openAdminAuthModal() {
+      document.getElementById('modalAdminAuth').classList.remove('hidden');
+    }
+
+    function closeAdminAuthModal() {
+      document.getElementById('modalAdminAuth').classList.add('hidden');
+    }
+
+    function applyAdminManual() {
+      const sel = document.getElementById('selectAdminEmail').value;
+      if (!sel) {
+        alert('Silakan pilih salah satu email admin resmi!');
+        return;
+      }
+      APP_DATA.isAdmin = true;
+      APP_DATA.currentUserEmail = sel;
+      updateUserRoleUI();
+      closeAdminAuthModal();
+      alert('Akses Admin Aktif! Tombol input, edit, dan hapus surat telah dibuka.');
+    }
+
+    function bukaFormBaru() {
+      window.isEditMode = false;
+      window.currentEditId = null;
+      document.getElementById('formJudulUtama').innerText = 'Formulir Penerbitan SPT & SPD';
+      document.getElementById('btnSubmitForm').innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i> Terbitkan & Simpan Surat';
+      document.getElementById('formSuratTugas').reset();
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('inputTglSpt').value = today;
+      document.getElementById('inputTglBerangkat').value = today;
+      document.getElementById('inputTglKembali').value = today;
+      document.getElementById('inputTempat').disabled = true;
+      document.getElementById('inputTempat').innerHTML = '<option value="">-- Pilih Kegiatan Dahulu --</option>';
+      for (let i = 1; i <= 6; i++) {
+        document.getElementById(`petugas_nip_${i}`).value = '';
+        document.getElementById(`petugas_gol_${i}`).value = '';
+      }
+      generateNomorPreview();
+      switchTab('form');
+    }
+
+    function batalForm() {
+      window.isEditMode = false;
+      window.currentEditId = null;
+      switchTab('dashboard');
+    }
+
+    function switchTab(tab) {
+      if (tab === 'form' && !APP_DATA.isAdmin) {
+        alert('Akses Terbatas: Hanya 3 Admin resmi yang dapat menginput/mengedit dan menerbitkan SPT/SPD!');
+        return;
+      }
+
+      if (tab === 'dashboard') {
+        document.getElementById('tabDashboard').classList.remove('hidden');
+        document.getElementById('tabForm').classList.add('hidden');
+        document.getElementById('btnTabDashboard').className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-rose-950 text-white shadow';
+        document.getElementById('btnTabForm').className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-white hover:bg-rose-800 bg-rose-800/70 shadow border border-pink-300/30';
+      } else {
+        document.getElementById('tabDashboard').classList.add('hidden');
+        document.getElementById('tabForm').classList.remove('hidden');
+        document.getElementById('btnTabDashboard').className = 'px-4 py-2 rounded-lg text-sm font-semibold transition text-pink-100 hover:bg-rose-800';
+        document.getElementById('btnTabForm').className = 'px-4 py-2 rounded-lg text-sm font-semibold transition bg-rose-950 text-white shadow';
+      }
+    }
+
+    function initFormDropdowns() {
+      const selKeg = document.getElementById('inputKegiatan');
+      const filterKeg = document.getElementById('filterKegiatan');
+      selKeg.innerHTML = '<option value="">-- Pilih Kegiatan --</option>';
+      filterKeg.innerHTML = '<option value="">Semua Kegiatan</option>';
+
+      const kegNames = Object.keys(APP_DATA.kegiatan || {}).sort();
+      kegNames.forEach(k => {
+        selKeg.innerHTML += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
+        filterKeg.innerHTML += `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`;
+      });
+
+      const selDasar = document.getElementById('inputDasar');
+      selDasar.innerHTML = '';
+      (APP_DATA.dasarPertimbangan || []).forEach(dp => {
+        selDasar.innerHTML += `<option value="${escapeHtml(dp)}">${escapeHtml(dp)}</option>`;
+      });
+
+      for (let i = 1; i <= 6; i++) {
+        const selPeg = document.getElementById(`petugas_nama_${i}`);
+        if (selPeg) {
+          selPeg.innerHTML = '<option value="">-- Pilih Pegawai --</option>';
+          (APP_DATA.pegawai || []).forEach(p => {
+            selPeg.innerHTML += `<option value="${escapeHtml(p.id)}">${escapeHtml(p.nama)} (${escapeHtml(p.jabatan)})</option>`;
+          });
+        }
+      }
+    }
+
+    function renderPetugasSlots() {
+      const container = document.getElementById('petugasContainer');
+      container.innerHTML = '';
+      for (let i = 1; i <= 6; i++) {
+        container.innerHTML += `
+          <div class="bg-white p-3 rounded-lg border border-rose-100">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-0.5">Petugas ${i} ${i === 1 ? '<span class="text-red-500">*</span>' : '(Opsional)'}</label>
+                <select id="petugas_nama_${i}" onchange="onPegawaiSelected(${i})" class="w-full text-xs border border-slate-300 rounded-lg p-2 focus:ring-1 focus:ring-rose-500 outline-none">
+                  <option value="">-- Pilih Pegawai --</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">NIP / NIK</label>
+                <input type="text" id="petugas_nip_${i}" readonly class="w-full text-xs bg-slate-50 border border-slate-200 rounded p-1.5 text-slate-600" placeholder="-">
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500">Pangkat / Golongan</label>
+                <input type="text" id="petugas_gol_${i}" readonly class="w-full text-xs bg-slate-50 border border-slate-200 rounded p-1.5 text-slate-600" placeholder="-">
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function onPegawaiSelected(slotIndex) {
+      const sel = document.getElementById(`petugas_nama_${slotIndex}`);
+      const nipInput = document.getElementById(`petugas_nip_${slotIndex}`);
+      const golInput = document.getElementById(`petugas_gol_${slotIndex}`);
+      const peg = (APP_DATA.pegawai || []).find(p => p.id === sel.value);
+      if (peg) {
+        nipInput.value = peg.nip;
+        golInput.value = peg.pangkat;
+      } else {
+        nipInput.value = '';
+        golInput.value = '';
+      }
+    }
+
+    function onKegiatanChange() {
+      const kName = document.getElementById('inputKegiatan').value;
+      const tSelect = document.getElementById('inputTempat');
+      const dInput = document.getElementById('inputDesa');
+      const pInput = document.getElementById('inputPejabat');
+
+      dInput.value = '';
+      pInput.value = '';
+
+      if (!kName || !APP_DATA.kegiatan[kName]) {
+        tSelect.innerHTML = '<option value="">-- Pilih Kegiatan Dahulu --</option>';
+        tSelect.disabled = true;
+        return;
+      }
+
+      tSelect.disabled = false;
+      tSelect.innerHTML = '<option value="">-- Pilih Tempat Kegiatan --</option>';
+      APP_DATA.kegiatan[kName].forEach(item => {
+        tSelect.innerHTML += `<option value="${escapeHtml(item.tempat)}" data-desa="${escapeHtml(item.desa)}">${escapeHtml(item.tempat)} (${escapeHtml(item.desa)})</option>`;
+      });
+    }
+
+    function onTempatChange() {
+      const tSelect = document.getElementById('inputTempat');
+      const dInput = document.getElementById('inputDesa');
+      const pInput = document.getElementById('inputPejabat');
+
+      const opt = tSelect.options[tSelect.selectedIndex];
+      if (!opt) return;
+      const desaName = opt.getAttribute('data-desa') || '';
+      dInput.value = desaName;
+
+      const pejadatObj = getSmartPejabatInfo(desaName, opt.value, '');
+      if (pejadatObj && pejadatObj.nama) {
+        pInput.value = `${pejadatObj.nama} (${pejadatObj.jabatan})`;
+      } else {
+        pInput.value = `Kepala Desa ${desaName}`;
+      }
+    }
+
+    function getSmartPejabatInfo(desaRaw, tempatRaw, pejabatKunjunganRaw) {
+      let dClean = (desaRaw || '').toLowerCase().replace(/^di\s+desa\s+/i, '').replace(/^desa\s+/i, '').replace(/^di\s+/i, '').trim();
+      let tClean = (tempatRaw || '').toLowerCase().trim();
+
+      let pFound = null;
+      if (APP_DATA.pejabatDesa) {
+        if (APP_DATA.pejabatDesa[dClean]) {
+          pFound = APP_DATA.pejabatDesa[dClean];
+        } else {
+          for (let key in APP_DATA.pejabatDesa) {
+            if (dClean.includes(key) || key.includes(dClean)) {
+              pFound = APP_DATA.pejabatDesa[key];
+              break;
+            }
+          }
+        }
+
+        if ((!pFound || !pFound.pejabat || pFound.pejabat === '-') && APP_DATA.pejabatDesa[tClean]) {
+          if (APP_DATA.pejabatDesa[tClean].pejabat && APP_DATA.pejabatDesa[tClean].pejabat !== '-') {
+            pFound = APP_DATA.pejabatDesa[tClean];
+          }
+        }
+      }
+
+      let nama = (pFound && pFound.pejabat && pFound.pejabat !== '-') ? pFound.pejabat : '';
+      let jabatan = (pFound && pFound.jabatan && pFound.jabatan !== '-') ? pFound.jabatan : `Kepala Desa ${desaRaw || ''}`;
+      let nip = (pFound && pFound.nip) ? pFound.nip : '-';
+
+      if (!nama && pejabatKunjunganRaw) {
+        let pk = pejabatKunjunganRaw.trim();
+        if (pk.includes('(') && pk.includes(')')) {
+          let parts = pk.split('(');
+          let cNama = parts[0].trim();
+          let cJab = parts[1].replace(')', '').trim();
+          if (cNama && !cNama.toLowerCase().startsWith('kepala desa')) {
+            nama = cNama;
+            jabatan = cJab;
+          }
+        } else if (!pk.toLowerCase().startsWith('kepala desa')) {
+          nama = pk;
+        }
+      }
+
+      if (!nama && dClean.includes('binjai hulu')) {
+        nama = 'Serin';
+        jabatan = 'Kepala Desa Binjai Hulu';
+      }
+
+      return { nama: nama, jabatan: jabatan, nip: nip };
+    }
+
+    function generateNomorPreview() {
+      const tglVal = document.getElementById('inputTglSpt').value;
+      const tgl = tglVal ? new Date(tglVal) : new Date();
+      const thn = tgl.getFullYear();
+      const romawiList = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+      const rom = romawiList[tgl.getMonth()];
+      const dana = document.getElementById('inputSumberDana').value;
+
+      if (window.isEditMode && window.currentEditData) {
+        document.getElementById('previewNoSpt').innerText = window.currentEditData.noSpt;
+        const firstSpd = (window.currentEditData.petugas && window.currentEditData.petugas[0]) ? window.currentEditData.petugas[0].noSpd : '-';
+        document.getElementById('previewNoSpd').innerText = firstSpd + ' dst.';
+        return;
+      }
+
+      const sptNo = `800.1.11.1/${APP_DATA.nextSptNo}/SPT-${dana}/PKM-MSK/${rom}/${thn}`;
+      const spdNo = `000.1.2.3/${APP_DATA.nextSpdNo}/SPD-${dana}/PKM-MSK/${rom}/${thn} dst.`;
+
+      document.getElementById('previewNoSpt').innerText = sptNo;
+      document.getElementById('previewNoSpd').innerText = spdNo;
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      if (!APP_DATA.isAdmin) {
+        alert('Akses Ditolak: Anda tidak memiliki wewenang untuk menyimpan data!');
+        return;
+      }
+
+      const btn = document.getElementById('btnSubmitForm');
+      const p1 = document.getElementById('petugas_nama_1').value;
+      if (!p1) {
+        alert('Mohon pilih Petugas 1 sebagai penanggung jawab utama!');
+        return;
+      }
+
+      const petugasList = [];
+      let currentSpdCounter = APP_DATA.nextSpdNo;
+      const tglVal = document.getElementById('inputTglSpt').value;
+      const tgl = new Date(tglVal);
+      const thn = tgl.getFullYear();
+      const romawiList = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+      const rom = romawiList[tgl.getMonth()];
+      const dana = document.getElementById('inputSumberDana').value;
+
+      const oldPetugas = (window.isEditMode && window.currentEditData && window.currentEditData.petugas) ? window.currentEditData.petugas : [];
+
+      for (let i = 1; i <= 6; i++) {
+        const pId = document.getElementById(`petugas_nama_${i}`).value;
+        if (pId) {
+          const peg = APP_DATA.pegawai.find(p => p.id === pId);
+          let assignedNoSpd = `000.1.2.3/${currentSpdCounter}/SPD-${dana}/PKM-MSK/${rom}/${thn}`;
+          if (window.isEditMode && oldPetugas[i - 1] && oldPetugas[i - 1].noSpd) {
+            assignedNoSpd = oldPetugas[i - 1].noSpd;
+          } else {
+            currentSpdCounter++;
+          }
+
+          petugasList.push({
+            id: peg.id,
+            nama: peg.nama,
+            nip: peg.nip,
+            pangkat: peg.pangkat,
+            jabatan: peg.jabatan,
+            noSpd: assignedNoSpd
+          });
+        }
+      }
+
+      const noSptFinal = (window.isEditMode && window.currentEditData)
+        ? window.currentEditData.noSpt
+        : `800.1.11.1/${APP_DATA.nextSptNo}/SPT-${dana}/PKM-MSK/${rom}/${thn}`;
+
+      const payload = {
+        idTrans: window.currentEditId,
+        noSpt: noSptFinal,
+        tglSpt: document.getElementById('inputTglSpt').value,
+        tglBerangkat: document.getElementById('inputTglBerangkat').value,
+        tglKembali: document.getElementById('inputTglKembali').value,
+        kegiatan: document.getElementById('inputKegiatan').value,
+        tempat: document.getElementById('inputTempat').value,
+        desa: document.getElementById('inputDesa').value,
+        pejabatKunjungan: document.getElementById('inputPejabat').value,
+        sumberDana: dana,
+        dasar: document.getElementById('inputDasar').value,
+        petugas: petugasList,
+        selectedAdmin: APP_DATA.currentUserEmail
+      };
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Menyimpan...';
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const onSuccess = res => {
+          alert(res.message);
+          google.script.run.withSuccessHandler(onDataLoaded).getInitialData();
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i> Terbitkan & Simpan Surat';
+          window.isEditMode = false;
+          window.currentEditId = null;
+          window.currentEditData = null;
+          document.getElementById('formSuratTugas').reset();
+          const today = new Date().toISOString().split('T')[0];
+          document.getElementById('inputTglSpt').value = today;
+          document.getElementById('inputTglBerangkat').value = today;
+          document.getElementById('inputTglKembali').value = today;
+          for (let i = 1; i <= 6; i++) {
+            document.getElementById(`petugas_nip_${i}`).value = '';
+            document.getElementById(`petugas_gol_${i}`).value = '';
+          }
+          switchTab('dashboard');
+        };
+
+        const onFailure = err => {
+          alert('Gagal menyimpan: ' + (err.message || err));
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i> Terbitkan & Simpan Surat';
+        };
+
+        if (window.isEditMode && window.currentEditId) {
+          google.script.run
+            .withSuccessHandler(onSuccess)
+            .withFailureHandler(onFailure)
+            .updateDataSPT(payload, APP_DATA.currentUserEmail);
+        } else {
+          google.script.run
+            .withSuccessHandler(onSuccess)
+            .withFailureHandler(onFailure)
+            .simpanSuratTugas(payload);
+        }
+      }
+    }
+
+    function konfirmasiHapus(idTrans, noSpt) {
+      if (!APP_DATA.isAdmin) {
+        alert('Akses Ditolak: Hanya Admin yang dapat menghapus data!');
+        return;
+      }
+
+      const yakin = confirm(`Apakah Anda yakin ingin menghapus data surat:\n${noSpt}?\n\nData yang dihapus tidak dapat dikembalikan.`);
+      if (!yakin) return;
+
+      const tbody = document.getElementById('tableBody');
+      tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin text-2xl mb-2 text-red-500"></i><p>Menghapus data dari spreadsheet...</p></td></tr>`;
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(res => {
+            alert(res.message);
+            google.script.run.withSuccessHandler(onDataLoaded).getInitialData();
+          })
+          .withFailureHandler(err => {
+            alert('Gagal menghapus: ' + (err.message || err));
+            google.script.run.withSuccessHandler(onDataLoaded).getInitialData();
+          })
+          .hapusSuratTugas(idTrans, APP_DATA.currentUserEmail);
+      }
+    }
+
+    function renderDashboard() {
+      const data = APP_DATA.rekapData || [];
+      document.getElementById('statTotalSpt').innerText = data.length;
+      let totalSpd = 0, totalBok = 0, totalBlud = 0;
+      data.forEach(d => {
+        totalSpd += (d.petugas || []).length;
+        if (d.sumberDana === 'BOK') totalBok++;
+        if (d.sumberDana === 'BLUD') totalBlud++;
+      });
+      document.getElementById('statTotalSpd').innerText = totalSpd;
+      document.getElementById('statBok').innerText = totalBok;
+      document.getElementById('statBlud').innerText = totalBlud;
+
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const bln = document.getElementById('filterBulan').value;
+      const namaFilter = (document.getElementById('filterNama').value || '').trim().toLowerCase();
+      const keg = document.getElementById('filterKegiatan').value;
+      const tglMulai = document.getElementById('filterTglMulai').value;
+      const tglSampai = document.getElementById('filterTglSampai').value;
+
+      const filtered = (APP_DATA.rekapData || []).filter(d => {
+        if (bln && d.tglSpt && d.tglSpt.substring(5, 7) !== bln) return false;
+        if (keg && d.kegiatan !== keg) return false;
+        if (tglMulai && d.tglBerangkat < tglMulai) return false;
+        if (tglSampai && d.tglBerangkat > tglSampai) return false;
+        if (namaFilter) {
+          const hasPetugas = (d.petugas || []).some(p => (p.nama || '').toLowerCase().includes(namaFilter));
+          if (!hasPetugas) return false;
+        }
+        return true;
+      });
+
+      window.currentFilteredList = filtered;
+      renderRekapView(filtered);
+    }
+
+    function resetFilter() {
+      document.getElementById('filterBulan').value = '';
+      document.getElementById('filterNama').value = '';
+      document.getElementById('filterKegiatan').value = '';
+      document.getElementById('filterTglMulai').value = '';
+      document.getElementById('filterTglSampai').value = '';
+      applyFilters();
+    }
+
+    function setRekapMode(mode) {
+      window.currentRekapMode = mode;
+
+      const buttons = {
+        no_urut: document.getElementById('btnRekapNoUrut'),
+        nama: document.getElementById('btnRekapNama'),
+        kegiatan: document.getElementById('btnRekapKegiatan'),
+        tanggal: document.getElementById('btnRekapTanggal'),
+        tujuan: document.getElementById('btnRekapTujuan')
+      };
+
+      Object.keys(buttons).forEach(key => {
+        if (!buttons[key]) return;
+        if (key === mode) {
+          buttons[key].className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-600 text-white shadow-xs';
+        } else {
+          buttons[key].className = 'px-3.5 py-2 rounded-lg text-xs font-bold transition bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100';
+        }
+      });
+
+      renderRekapView(window.currentFilteredList || APP_DATA.rekapData || []);
+    }
+
+    function extractUrutNum(noSpt) {
+      const parts = (noSpt || '').split('/');
+      if (parts.length >= 2) {
+        const n = parseInt(parts[1].replace(/\D/g, ''), 10);
+        if (!isNaN(n)) return n;
+      }
+      return 999999;
+    }
+
+    function renderRekapView(dataList) {
+      const mode = window.currentRekapMode || 'no_urut';
+      const titleEl = document.getElementById('rekapTableTitle');
+      const theadEl = document.getElementById('tableHead');
+      const tbodyEl = document.getElementById('tableBody');
+      const labelTotalEl = document.getElementById('labelTotalData');
+
+      if (mode === 'no_urut') {
+        titleEl.innerHTML = '<i class="fa-solid fa-list-ol text-pink-600 mr-2"></i> Rekap Berdasarkan No. Urut SPT';
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">No.</th>
+            <th class="px-4 py-3">No. SPT</th>
+            <th class="px-4 py-3">Tgl SPT & Pelaksanaan</th>
+            <th class="px-4 py-3">Kegiatan & Tujuan</th>
+            <th class="px-4 py-3">Petugas</th>
+            <th class="px-4 py-3">Dana</th>
+            <th class="px-4 py-3 text-center">Aksi / Dokumen</th>
+          </tr>
+        `;
+
+        const sortedByUrut = [...dataList].sort((a, b) => extractUrutNum(a.noSpt) - extractUrutNum(b.noSpt));
+        labelTotalEl.innerText = `${sortedByUrut.length} SPT`;
+        renderRegisterRows(sortedByUrut, tbodyEl);
+        return;
+      }
+
+      if (mode === 'nama') {
+        titleEl.innerHTML = '<i class="fa-solid fa-user-check text-pink-600 mr-2"></i> Rekap Berdasarkan Nama Pegawai';
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">No.</th>
+            <th class="px-4 py-3">Nama Pegawai & NIP</th>
+            <th class="px-4 py-3">Jabatan / Pangkat</th>
+            <th class="px-4 py-3 text-center">Frekuensi Tugas / SPD</th>
+            <th class="px-4 py-3">Rincian Kegiatan & Tanggal</th>
+          </tr>
+        `;
+
+        const mapNama = new Map();
+        dataList.forEach(row => {
+          (row.petugas || []).forEach(p => {
+            const key = (p.nama || '').trim();
+            if (!key) return;
+            if (!mapNama.has(key)) {
+              mapNama.set(key, {
+                nama: key,
+                nip: p.nip || '-',
+                jabatan: p.jabatan || '-',
+                pangkat: p.pangkat || '-',
+                count: 0,
+                items: []
+              });
+            }
+            const entry = mapNama.get(key);
+            entry.count += 1;
+            entry.items.push(`${formatTglIndo(row.tglBerangkat)} - ${row.kegiatan} (${row.tempat || row.desa})`);
+          });
+        });
+
+        const listNama = Array.from(mapNama.values()).sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+        labelTotalEl.innerText = `${listNama.length} Pegawai`;
+
+        if (listNama.length === 0) {
+          tbodyEl.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data rekap nama untuk filter ini.</td></tr>`;
+          return;
+        }
+
+        tbodyEl.innerHTML = listNama.map((item, idx) => {
+          const theme = ROW_COLOR_THEMES[idx % ROW_COLOR_THEMES.length];
+          return `
+            <tr class="${theme.rowBg} ${theme.borderL} transition">
+              <td class="px-4 py-3 font-bold text-xs">${idx + 1}</td>
+              <td class="px-4 py-3 text-xs">
+                <div class="font-bold text-slate-800">${escapeHtml(item.nama)}</div>
+                <div class="text-slate-500 font-mono">NIP. ${escapeHtml(item.nip)}</div>
+              </td>
+              <td class="px-4 py-3 text-xs">
+                <div>${escapeHtml(item.jabatan)}</div>
+                <div class="text-slate-500">${escapeHtml(item.pangkat)}</div>
+              </td>
+              <td class="px-4 py-3 text-center">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${theme.badgeBg}">${item.count}x Tugas</span>
+              </td>
+              <td class="px-4 py-3 text-xs text-slate-700">${item.items.map(x => `<div>&bull; ${escapeHtml(x)}</div>`).join('')}</td>
+            </tr>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (mode === 'kegiatan') {
+        titleEl.innerHTML = '<i class="fa-solid fa-briefcase-medical text-pink-600 mr-2"></i> Rekap Berdasarkan Jenis Kegiatan';
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">No.</th>
+            <th class="px-4 py-3">Nama Kegiatan</th>
+            <th class="px-4 py-3 text-center">Jumlah SPT</th>
+            <th class="px-4 py-3 text-center">Total Personel</th>
+            <th class="px-4 py-3">Sumber Dana & Lokasi</th>
+          </tr>
+        `;
+
+        const mapKeg = new Map();
+        dataList.forEach(row => {
+          const key = (row.kegiatan || '-').trim();
+          if (!mapKeg.has(key)) {
+            mapKeg.set(key, {
+              kegiatan: key,
+              sptCount: 0,
+              petugasCount: 0,
+              danaSet: new Set(),
+              lokasiSet: new Set()
+            });
+          }
+          const entry = mapKeg.get(key);
+          entry.sptCount += 1;
+          entry.petugasCount += (row.petugas || []).length;
+          if (row.sumberDana) entry.danaSet.add(row.sumberDana);
+          if (row.tempat || row.desa) entry.lokasiSet.add(`${row.tempat || ''}${row.desa ? ` (Desa ${row.desa})` : ''}`);
+        });
+
+        const listKeg = Array.from(mapKeg.values()).sort((a, b) => b.sptCount - a.sptCount);
+        labelTotalEl.innerText = `${listKeg.length} Kegiatan`;
+
+        if (listKeg.length === 0) {
+          tbodyEl.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data rekap kegiatan untuk filter ini.</td></tr>`;
+          return;
+        }
+
+        tbodyEl.innerHTML = listKeg.map((item, idx) => {
+          const theme = ROW_COLOR_THEMES[idx % ROW_COLOR_THEMES.length];
+          return `
+            <tr class="${theme.rowBg} ${theme.borderL} transition">
+              <td class="px-4 py-3 font-bold text-xs">${idx + 1}</td>
+              <td class="px-4 py-3 font-bold text-xs text-slate-800">${escapeHtml(item.kegiatan)}</td>
+              <td class="px-4 py-3 text-center text-xs font-extrabold">${item.sptCount} SPT</td>
+              <td class="px-4 py-3 text-center text-xs font-extrabold">${item.petugasCount} Orang</td>
+              <td class="px-4 py-3 text-xs">
+                <div class="font-semibold text-rose-700">Dana: ${escapeHtml(Array.from(item.danaSet).join(', ') || '-')}</div>
+                <div class="text-slate-600">Lokasi: ${escapeHtml(Array.from(item.lokasiSet).join('; ') || '-')}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (mode === 'tanggal') {
+        titleEl.innerHTML = '<i class="fa-solid fa-calendar-days text-pink-600 mr-2"></i> Rekap Berdasarkan Tanggal Kegiatan';
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">No.</th>
+            <th class="px-4 py-3">Tanggal Pelaksanaan</th>
+            <th class="px-4 py-3 text-center">Jumlah SPT</th>
+            <th class="px-4 py-3 text-center">Jumlah Petugas</th>
+            <th class="px-4 py-3">Daftar No. SPT & Kegiatan</th>
+          </tr>
+        `;
+
+        const mapTgl = new Map();
+        dataList.forEach(row => {
+          const key = row.tglBerangkat || '-';
+          if (!mapTgl.has(key)) {
+            mapTgl.set(key, {
+              tgl: key,
+              sptCount: 0,
+              petugasCount: 0,
+              rincian: []
+            });
+          }
+          const entry = mapTgl.get(key);
+          entry.sptCount += 1;
+          entry.petugasCount += (row.petugas || []).length;
+          entry.rincian.push(`${row.noSpt} — ${row.kegiatan} (${row.tempat || row.desa})`);
+        });
+
+        const listTgl = Array.from(mapTgl.values()).sort((a, b) => (a.tgl || '').localeCompare(b.tgl || ''));
+        labelTotalEl.innerText = `${listTgl.length} Tanggal`;
+
+        if (listTgl.length === 0) {
+          tbodyEl.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data rekap tanggal untuk filter ini.</td></tr>`;
+          return;
+        }
+
+        tbodyEl.innerHTML = listTgl.map((item, idx) => {
+          const theme = ROW_COLOR_THEMES[idx % ROW_COLOR_THEMES.length];
+          return `
+            <tr class="${theme.rowBg} ${theme.borderL} transition">
+              <td class="px-4 py-3 font-bold text-xs">${idx + 1}</td>
+              <td class="px-4 py-3 font-bold text-xs ${theme.noColor}">${formatTglIndo(item.tgl)}</td>
+              <td class="px-4 py-3 text-center text-xs font-extrabold">${item.sptCount} SPT</td>
+              <td class="px-4 py-3 text-center text-xs font-extrabold">${item.petugasCount} Orang</td>
+              <td class="px-4 py-3 text-xs text-slate-700">${item.rincian.map(r => `<div>&bull; ${escapeHtml(r)}</div>`).join('')}</td>
+            </tr>
+          `;
+        }).join('');
+        return;
+      }
+
+      if (mode === 'tujuan') {
+        titleEl.innerHTML = '<i class="fa-solid fa-location-dot text-pink-600 mr-2"></i> Rekap Berdasarkan Tujuan Kegiatan';
+        theadEl.innerHTML = `
+          <tr>
+            <th class="px-4 py-3">No.</th>
+            <th class="px-4 py-3">Tempat & Desa Tujuan</th>
+            <th class="px-4 py-3 text-center">Jumlah Kunjungan / SPT</th>
+            <th class="px-4 py-3 text-center">Total Personel</th>
+            <th class="px-4 py-3">Kegiatan yang Dilaksanakan</th>
+          </tr>
+        `;
+
+        const mapTujuan = new Map();
+        dataList.forEach(row => {
+          const tempatStr = (row.tempat || '').trim();
+          const desaStr = (row.desa || '').trim();
+          const labelTujuan = `${tempatStr || '-'}${desaStr ? ` — Desa ${desaStr}` : ''}`;
+          const key = labelTujuan.toLowerCase();
+
+          if (!mapTujuan.has(key)) {
+            mapTujuan.set(key, {
+              tujuan: labelTujuan,
+              sptCount: 0,
+              petugasCount: 0,
+              kegSet: new Set()
+            });
+          }
+          const entry = mapTujuan.get(key);
+          entry.sptCount += 1;
+          entry.petugasCount += (row.petugas || []).length;
+          if (row.kegiatan) entry.kegSet.add(row.kegiatan);
+        });
+
+        const listTujuan = Array.from(mapTujuan.values()).sort((a, b) => a.tujuan.localeCompare(b.tujuan, 'id'));
+        labelTotalEl.innerText = `${listTujuan.length} Tujuan`;
+
+        if (listTujuan.length === 0) {
+          tbodyEl.innerHTML = `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Tidak ada data rekap tujuan untuk filter ini.</td></tr>`;
+          return;
+        }
+
+        tbodyEl.innerHTML = listTujuan.map((item, idx) => {
+          const theme = ROW_COLOR_THEMES[idx % ROW_COLOR_THEMES.length];
+          return `
+            <tr class="${theme.rowBg} ${theme.borderL} transition">
+              <td class="px-4 py-3 font-bold text-xs">${idx + 1}</td>
+              <td class="px-4 py-3 font-bold text-xs text-slate-800">${escapeHtml(item.tujuan)}</td>
+              <td class="px-4 py-3 text-center text-xs font-extrabold">${item.sptCount} SPT</td>
+              <td class="px-4 py-3 text-center text-xs font-extrabold">${item.petugasCount} Orang</td>
+              <td class="px-4 py-3 text-xs text-slate-700">${Array.from(item.kegSet).map(k => `<div>&bull; ${escapeHtml(k)}</div>`).join('')}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderRegisterRows(dataList, tbody) {
+      tbody.innerHTML = '';
+
+      if (!dataList || dataList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">Belum ada data surat tugas yang terdaftar.</td></tr>`;
+        return;
+      }
+
+      dataList.forEach((row, index) => {
+        const theme = ROW_COLOR_THEMES[index % ROW_COLOR_THEMES.length];
+
+        const petugasBadges = (row.petugas || []).map(p => `
+          <span class="inline-block bg-white/90 text-slate-700 text-[11px] font-medium px-2 py-0.5 rounded mr-1 mb-1 border border-slate-200 shadow-2xs">
+            ${escapeHtml(p.nama)}
+          </span>
+        `).join('');
+
+        let btnHapusHtml = '';
+        if (APP_DATA.isAdmin) {
+          btnHapusHtml = `
+            <button onclick="konfirmasiHapus('${escapeHtml(row.idTrans)}', '${escapeHtml(row.noSpt)}')" title="Hapus Data (Khusus Admin)" class="px-2.5 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded font-medium shadow-sm transition">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          `;
+        }
+
+        let btnEditHtml = '';
+        if (APP_DATA.isAdmin) {
+          btnEditHtml = `
+            <button onclick="editData('${escapeHtml(row.idTrans)}')" title="Edit Data" class="px-2.5 py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded font-medium shadow-sm transition">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </button>
+          `;
+        }
+
+        tbody.innerHTML += `
+          <tr class="${theme.rowBg} ${theme.borderL} transition">
+            <td class="px-4 py-3 font-bold text-xs text-slate-700">${index + 1}</td>
+            <td class="px-4 py-3 font-mono font-bold text-xs ${theme.noColor}">${escapeHtml(row.noSpt)}</td>
+            <td class="px-4 py-3 text-xs">
+              <span class="text-slate-500">SPT:</span> <b>${formatTglIndo(row.tglSpt)}</b><br>
+              <span class="text-slate-500">Pelaks:</span> ${formatTglIndo(row.tglBerangkat)}
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <p class="font-bold text-slate-800">${escapeHtml(row.kegiatan)}</p>
+              <p class="text-slate-600">${escapeHtml(row.tempat)} ${row.desa ? `(Desa ${escapeHtml(row.desa)})` : ''}</p>
+            </td>
+            <td class="px-4 py-3 text-xs">
+              <div class="max-w-xs">${petugasBadges}</div>
+            </td>
+            <td class="px-4 py-3 text-xs font-semibold">
+              <span class="px-2.5 py-1 rounded-md border ${row.sumberDana === 'BOK' ? 'bg-amber-100 text-amber-800 border-amber-300' : 'bg-pink-100 text-pink-800 border-pink-300'}">
+                ${escapeHtml(row.sumberDana)}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-xs text-center space-x-1 whitespace-nowrap">
+              <button onclick="previewSpt('${escapeHtml(row.idTrans)}')" title="Cetak Format SPT" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium shadow-sm transition">
+                <i class="fa-solid fa-file-lines mr-1"></i> SPT
+              </button>
+              <button onclick="previewSpd('${escapeHtml(row.idTrans)}')" title="Cetak Format SPD" class="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded font-medium shadow-sm transition">
+                <i class="fa-solid fa-route mr-1"></i> SPD
+              </button>
+              ${btnEditHtml}
+              ${btnHapusHtml}
+            </td>
+          </tr>
+        `;
+      });
+    }
+
+    function previewRekapCetak() {
+      const list = window.currentFilteredList && window.currentFilteredList.length >= 0
+        ? window.currentFilteredList
+        : (APP_DATA.rekapData || []);
+
+      const mode = window.currentRekapMode || 'no_urut';
+      const modeLabels = {
+        no_urut: 'BERDASARKAN NO. URUT',
+        nama: 'BERDASARKAN NAMA PEGAWAI',
+        kegiatan: 'BERDASARKAN KEGIATAN',
+        tanggal: 'BERDASARKAN TANGGAL KEGIATAN',
+        tujuan: 'BERDASARKAN TUJUAN KEGIATAN'
+      };
+
+      document.getElementById('modalTitle').innerText = `Pratinjau Rekapitulasi (${modeLabels[mode] || 'REKAP'})`;
+
+      let bodyRowsHtml = '';
+      if (mode === 'nama') {
+        const mapNama = new Map();
+        list.forEach(row => {
+          (row.petugas || []).forEach(p => {
+            const key = (p.nama || '').trim();
+            if (!key) return;
+            if (!mapNama.has(key)) {
+              mapNama.set(key, { nama: key, nip: p.nip || '-', count: 0, kegiatanList: [] });
+            }
+            const item = mapNama.get(key);
+            item.count += 1;
+            item.kegiatanList.push(`${formatTglIndo(row.tglBerangkat)}: ${row.kegiatan} (${row.tempat || row.desa})`);
+          });
+        });
+        const arr = Array.from(mapNama.values()).sort((a, b) => a.nama.localeCompare(b.nama, 'id'));
+        bodyRowsHtml = arr.map((it, i) => `
+          <tr>
+            <td style="border: 1px solid #000; padding: 4px; text-align: center;">${i + 1}</td>
+            <td style="border: 1px solid #000; padding: 4px;"><b>${escapeHtml(it.nama)}</b><br><span style="font-size: 8pt;">NIP. ${escapeHtml(it.nip)}</span></td>
+            <td style="border: 1px solid #000; padding: 4px; text-align: center;">${it.count}x</td>
+            <td style="border: 1px solid #000; padding: 4px;">${it.kegiatanList.map(k => `<div>&bull; ${escapeHtml(k)}</div>`).join('')}</td>
+          </tr>
+        `).join('');
+      } else {
+        const sorted = mode === 'no_urut'
+          ? [...list].sort((a, b) => extractUrutNum(a.noSpt) - extractUrutNum(b.noSpt))
+          : [...list];
+
+        bodyRowsHtml = sorted.map((row, i) => {
+          const namaPetugas = (row.petugas || []).map(p => p.nama).join(', ');
+          return `
+            <tr>
+              <td style="border: 1px solid #000; padding: 4px; text-align: center;">${i + 1}</td>
+              <td style="border: 1px solid #000; padding: 4px; font-family: monospace; font-size: 8pt;">${escapeHtml(row.noSpt)}</td>
+              <td style="border: 1px solid #000; padding: 4px;">${formatTglIndo(row.tglBerangkat)}</td>
+              <td style="border: 1px solid #000; padding: 4px;"><b>${escapeHtml(row.kegiatan)}</b><br><span style="font-size: 8pt;">${escapeHtml(row.tempat)} ${row.desa ? `(Desa ${escapeHtml(row.desa)})` : ''}</span></td>
+              <td style="border: 1px solid #000; padding: 4px;">${escapeHtml(namaPetugas)}</td>
+              <td style="border: 1px solid #000; padding: 4px; text-align: center;">${escapeHtml(row.sumberDana)}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const tableHeaderHtml = mode === 'nama'
+        ? `
+          <tr style="background-color: #f1f5f9;">
+            <th style="border: 1px solid #000; padding: 5px; width: 5%;">No.</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 28%;">Nama / NIP</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 12%;">Jumlah</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 55%;">Rincian Kegiatan</th>
+          </tr>
+        `
+        : `
+          <tr style="background-color: #f1f5f9;">
+            <th style="border: 1px solid #000; padding: 5px; width: 5%;">No.</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 22%;">No. SPT</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 14%;">Tgl Tugas</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 28%;">Kegiatan & Tujuan</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 21%;">Petugas</th>
+            <th style="border: 1px solid #000; padding: 5px; width: 10%;">Dana</th>
+          </tr>
+        `;
+
+      const rekapHtml = `
+        <div style="font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; color: #000;">
+          ${getKopSuratHtml()}
+          <div style="text-align: center; margin: 10px 0 12px 0;">
+            <p style="font-size: 11.5pt; font-weight: bold; margin: 0; text-decoration: underline;">REKAPITULASI SURAT PERINTAH TUGAS & SPD</p>
+            <p style="font-size: 9pt; margin: 3px 0 0 0;">${modeLabels[mode] || 'REKAPITULASI DATA'}</p>
+          </div>
+          <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
+            <thead>${tableHeaderHtml}</thead>
+            <tbody>
+              ${bodyRowsHtml || `<tr><td colspan="6" style="border: 1px solid #000; padding: 8px; text-align: center;">Tidak ada data untuk dicetak.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = rekapHtml;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function formatTglIndo(tglStr) {
+      if (!tglStr) return '-';
+      const bulanIndo = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const parts = tglStr.toString().split('T')[0].split('-');
+      if (parts.length === 3) {
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        const hariStr = d < 10 ? '0' + d : d;
+        if (!isNaN(m) && bulanIndo[m]) {
+          return `${hariStr} ${bulanIndo[m]} ${y}`;
+        }
+      }
+      return tglStr;
+    }
+
+    function formatKalimatUntuk(kegiatan, tempat, desa) {
+      const keg = (kegiatan || '').trim();
+      const tmp = (tempat || '').trim();
+      const des = (desa || '').trim();
+
+      let lokasiTeks = '';
+      if (!tmp && !des) {
+        lokasiTeks = '';
+      } else if (tmp.toLowerCase() === des.toLowerCase()) {
+        lokasiTeks = `di Desa ${des}`;
+      } else if (tmp.toLowerCase().includes(des.toLowerCase())) {
+        lokasiTeks = `di ${tmp}`;
+      } else {
+        lokasiTeks = `di ${tmp}, Desa ${des}`;
+      }
+
+      return `${keg} ${lokasiTeks}`.trim();
+    }
+
+    // ==============================================================
+    // KOP RESMI 2 LOGO (OTOMATIS DARI GOOGLE DRIVE)
+    // ==============================================================
+    function getKopSuratHtml() {
+      const logoSintangSrc = APP_DATA.imgLogoSintang || LOGO_SINTANG_URL;
+      const logoPuskesmasSrc = APP_DATA.imgLogoPuskesmas || LOGO_PUSKESMAS_URL;
+
+      return `
+        <div style="margin-bottom: 10px;">
+          <table style="width: 100%; border-collapse: collapse; border: none;">
+            <tr>
+              <td style="width: 90px; text-align: left; vertical-align: middle; border: none; padding-right: 5px;">
+                <img src="${logoSintangSrc}" 
+                     alt="Lambang Pemkab Sintang" 
+                     style="width: 82px; height: auto; display: block;" />
+              </td>
+
+              <td style="text-align: center; vertical-align: middle; font-family: Arial, Helvetica, sans-serif; color: #000; border: none; padding: 0 4px;">
+                <div style="font-size: 13pt; font-weight: normal; letter-spacing: 0.5px; margin: 0; line-height: 1.2;">PEMERINTAH KABUPATEN SINTANG</div>
+                <div style="font-size: 14pt; font-weight: bold; letter-spacing: 0.5px; margin: 1px 0; line-height: 1.2;">DINAS KESEHATAN</div>
+                <div style="font-size: 16pt; font-weight: 900; letter-spacing: 1px; margin: 1px 0; line-height: 1.2;">UPTD PUSKESMAS MENSIKU</div>
+                <div style="font-size: 9pt; margin-top: 2px; line-height: 1.3;">Jalan Lintas Sintang - Ketungau  Kecamatan Binjai Hulu</div>
+                <div style="font-size: 9pt; line-height: 1.3;">Kabupaten Sintang Kode Pos 78651</div>
+                <div style="font-size: 8.5pt; line-height: 1.3;">Email: <span style="text-decoration: underline; color: #0000ee;">pkm.mensiku@gmail.com</span> &nbsp; Hp. 081256861210</div>
+              </td>
+
+              <td style="width: 90px; text-align: right; vertical-align: middle; border: none; padding-left: 5px;">
+                <img src="${logoPuskesmasSrc}" 
+                     alt="Lambang Puskesmas" 
+                     style="width: 82px; height: auto; display: block; margin-left: auto;" />
+              </td>
+            </tr>
+          </table>
+          <div style="border-top: 3px solid #000; margin-top: 5px;"></div>
+          <div style="border-top: 1px solid #000; margin-top: 2px;"></div>
+        </div>
+      `;
+    }
+
+    // ==============================================================
+    // TTD & CAP RESMI KAPUS (BASE64)
+    // ==============================================================
+    function getTtdStempelKapusHtml(tglSptIndo) {
+      const capSrc = APP_DATA.imgCapTtd || CAP_TTD_BASE64;
+      let capImgHtml = '';
+      if (capSrc && !capSrc.includes('PASTE_BASE64')) {
+        capImgHtml = `
+          <img src="${capSrc}" 
+               alt="Cap & TTD Asli" 
+               style="position: absolute; left: -35px; top: -18px; width: 165px; height: auto; pointer-events: none; z-index: 10; mix-blend-mode: multiply;" />
+        `;
+      }
+
+      return `
+        <div style="position: relative; width: 280px; margin-left: auto; text-align: left; margin-top: 12px; font-family: 'Times New Roman', Times, serif;">
+          <p style="margin: 0; font-size: 10pt;">Dikeluarkan di : Binjai Hulu</p>
+          <p style="margin: 0 0 6px 0; font-size: 10pt;">Pada tanggal : ${tglSptIndo}</p>
+          <p style="font-weight: bold; margin: 0; font-size: 10pt;">Kepala UPTD Puskesmas Mensiku</p>
+          
+          <div style="position: relative; height: 75px; margin: 2px 0;">
+            ${capImgHtml}
+          </div>
+
+          <p style="font-weight: bold; text-decoration: underline; margin: 0; font-size: 10pt;">MARYONO, SKM</p>
+          <p style="margin: 0; font-size: 9.5pt;">Penata Tk I / IIId</p>
+          <p style="margin: 0; font-size: 9.5pt;">NIP. 198211152006041009</p>
+        </div>
+      `;
+    }
+
+    function previewSpt(idTrans) {
+      const data = (APP_DATA.rekapData || []).find(d => d.idTrans === idTrans);
+      if (!data) return;
+
+      document.getElementById('modalTitle').innerText = `Pratinjau Surat Perintah Tugas: ${data.noSpt}`;
+
+      let htmlPetugas = '';
+      data.petugas.forEach((p, idx) => {
+        htmlPetugas += `
+          <tr>
+            <td style="width: 4%; vertical-align: top; padding: 1.5px 0;">${idx + 1}.</td>
+            <td style="width: 24%; vertical-align: top; padding: 1.5px 0;">Nama</td>
+            <td style="width: 3%; vertical-align: top; padding: 1.5px 0;">:</td>
+            <td style="vertical-align: top; padding: 1.5px 0; font-weight: bold;">${escapeHtml(p.nama)}</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td style="padding: 1.5px 0;">NIP</td>
+            <td>:</td>
+            <td style="padding: 1.5px 0;">${escapeHtml(p.nip)}</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td style="padding: 1.5px 0;">Pangkat/Gol.</td>
+            <td>:</td>
+            <td style="padding: 1.5px 0;">${escapeHtml(p.pangkat)}</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td style="padding: 1.5px 0;">Jabatan</td>
+            <td>:</td>
+            <td style="padding: 1.5px 0;">${escapeHtml(p.jabatan)}</td>
+          </tr>
+        `;
+      });
+
+      const teksUntuk = formatKalimatUntuk(data.kegiatan, data.tempat, data.desa);
+      const tglBerangkatIndo = formatTglIndo(data.tglBerangkat);
+      const tglKembaliIndo = formatTglIndo(data.tglKembali);
+      const tglSptIndo = formatTglIndo(data.tglSpt);
+
+      const sptHtml = `
+        <div style="font-family: 'Times New Roman', Times, serif; font-size: 10.5pt; line-height: 1.35; color: #000;">
+          ${getKopSuratHtml()}
+
+          <div style="text-align: center; margin: 15px 0 16px 0;">
+            <p style="font-size: 12.5pt; font-weight: bold; letter-spacing: 2px; margin: 0;">S U R A T   P E R I N T A H   T U G A S</p>
+            <p style="font-weight: bold; margin: 3px 0 0 0; font-size: 10.5pt;">NOMOR : ${escapeHtml(data.noSpt)}</p>
+          </div>
+
+          <table style="width: 100%; margin-bottom: 10px; border-collapse: collapse; border: none;">
+            <tr>
+              <td style="width: 23%; vertical-align: top;">Dasar / Pertimbangan</td>
+              <td style="width: 3%; vertical-align: top;">:</td>
+              <td style="vertical-align: top; text-align: justify;">${escapeHtml(data.dasar)}</td>
+            </tr>
+          </table>
+
+          <p style="text-align: center; font-weight: bold; margin: 12px 0 8px 0; letter-spacing: 1.5px;">MEMERINTAHKAN</p>
+
+          <table style="width: 100%; margin-bottom: 10px; border-collapse: collapse; border: none;">
+            <tr>
+              <td style="width: 23%; vertical-align: top;">Kepada</td>
+              <td style="width: 3%; vertical-align: top;">:</td>
+              <td>
+                <table style="width: 100%; border-collapse: collapse; border: none;">
+                  ${htmlPetugas}
+                </table>
+              </td>
+            </tr>
+          </table>
+
+          <table style="width: 100%; margin-bottom: 15px; border-collapse: collapse; border: none;">
+            <tr>
+              <td style="width: 23%; vertical-align: top; padding: 2px 0;">Untuk</td>
+              <td style="width: 3%; vertical-align: top; padding: 2px 0;">:</td>
+              <td style="vertical-align: top; padding: 2px 0; text-align: justify;">
+                ${escapeHtml(teksUntuk)}
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 2px 0;">Tanggal Berangkat</td>
+              <td>:</td>
+              <td style="padding: 2px 0;">${tglBerangkatIndo}</td>
+            </tr>
+            <tr>
+              <td style="padding: 2px 0;">Tanggal Kembali</td>
+              <td>:</td>
+              <td style="padding: 2px 0;">${tglKembaliIndo}</td>
+            </tr>
+            <tr>
+              <td style="padding: 2px 0;">Sumber Dana</td>
+              <td>:</td>
+              <td style="padding: 2px 0;">${data.sumberDana === 'BOK' ? 'Bantuan Operasional Kesehatan (BOK) - Dana Alokasi Khusus (DAK) Non Fisik' : 'Badan Layanan Umum Daerah (BLUD)'}</td>
+            </tr>
+          </table>
+
+          ${getTtdStempelKapusHtml(tglSptIndo)}
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = sptHtml;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function previewSpd(idTrans) {
+      const data = (APP_DATA.rekapData || []).find(d => d.idTrans === idTrans);
+      if (!data) return;
+
+      document.getElementById('modalTitle').innerText = `Pratinjau Surat Perjalanan Dinas (SPD)`;
+
+      const pejadatObj = getSmartPejabatInfo(data.desa, data.tempat, data.pejabatKunjungan);
+      const namaPejabat = pejadatObj.nama || '';
+      const jabatanPejabat = pejadatObj.jabatan;
+      const nipPejabat = pejadatObj.nip;
+
+      let rowsPetugas = '';
+      data.petugas.forEach((p, idx) => {
+        const abjad = String.fromCharCode(97 + idx);
+        rowsPetugas += `
+          <tr>
+            <td style="border: 1px solid #000; padding: 3px; vertical-align: top; width: 42%;">
+              <b>${abjad}. ${escapeHtml(p.nama)}</b><br>
+              <span style="font-size: 7.5pt;">NIP. ${escapeHtml(p.nip)}</span>
+            </td>
+            <td style="border: 1px solid #000; padding: 3px; vertical-align: top; width: 22%;">${escapeHtml(p.pangkat)}</td>
+            <td style="border: 1px solid #000; padding: 3px; vertical-align: top; width: 18%;">${escapeHtml(p.jabatan)}</td>
+            <td style="border: 1px solid #000; padding: 3px; vertical-align: top; width: 18%; font-size: 7.5pt; font-family: monospace;">${escapeHtml(p.noSpd)}</td>
+          </tr>
+        `;
+      });
+
+      const tglBerangkatIndo = formatTglIndo(data.tglBerangkat);
+      const tglKembaliIndo = formatTglIndo(data.tglKembali);
+      const tglSptIndo = formatTglIndo(data.tglSpt);
+
+      const capSrcSpd = APP_DATA.imgCapTtd || CAP_TTD_BASE64;
+      let capImgSpdHtml = '';
+      if (capSrcSpd && !capSrcSpd.includes('PASTE_BASE64')) {
+        capImgSpdHtml = `
+          <img src="${capSrcSpd}" 
+            alt="Cap & TTD Asli" 
+            style="position: absolute; left: -35px; top: -16px; width: 155px; height: auto; pointer-events: none; z-index: 10; mix-blend-mode: multiply;" />
+        `;
+      }
+
+      const spdHtml = `
+        <div style="font-family: 'Times New Roman', Times, serif; font-size: 9pt; line-height: 1.25; color: #000;">
+          ${getKopSuratHtml()}
+
+          <div style="text-align: center; margin: 4px 0 6px 0;">
+            <p style="font-size: 11pt; font-weight: bold; letter-spacing: 1px; margin: 0; text-decoration: underline;">SURAT PERJALANAN DINAS</p>
+          </div>
+
+          <table style="width: 100%; border-collapse: collapse; border: 1.5px solid #000;">
+            <tr>
+              <td style="border: 1px solid #000; width: 4%; text-align: center; vertical-align: top; font-weight: bold;">1.</td>
+              <td style="border: 1px solid #000; width: 38%; vertical-align: top;">Pejabat yang berwenang memberikan perintah</td>
+              <td style="border: 1px solid #000; width: 58%; vertical-align: top;">: Kepala UPTD Puskesmas Mensiku</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">2.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Dasar dan Maksud Perjalanan Dinas</td>
+              <td style="border: 1px solid #000; vertical-align: top; text-align: justify;">: ${escapeHtml(data.dasar)}</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">3.</td>
+              <td colspan="2" style="border: 1px solid #000; padding: 0;">
+                <div style="padding: 2px 4px; font-weight: bold; border-bottom: 1px solid #000;">
+                  Pegawai yang melaksanakan Perjalanan Dinas :
+                </div>
+                <table style="width: 100%; border-collapse: collapse; font-size: 8.5pt;">
+                  <thead>
+                    <tr style="background-color: #f8fafc; font-weight: bold; text-align: center;">
+                      <th style="border: 1px solid #000; padding: 2px; width: 42%;">NAMA / NIP</th>
+                      <th style="border: 1px solid #000; padding: 2px; width: 22%;">PANGKAT dan GOLONGAN</th>
+                      <th style="border: 1px solid #000; padding: 2px; width: 18%;">JABATAN</th>
+                      <th style="border: 1px solid #000; padding: 2px; width: 18%;">NOMOR SPD</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rowsPetugas}
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">4.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Tempat Tujuan Perjalanan Dinas</td>
+              <td style="border: 1px solid #000; vertical-align: top;">: <b>${escapeHtml(data.tempat)}</b> ${data.desa ? `(Desa ${escapeHtml(data.desa)})` : ''}</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">5.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Lamanya Perjalanan Dinas</td>
+              <td style="border: 1px solid #000; vertical-align: top;">: 1 (Satu) hari</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">6.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Pembebanan Anggaran :</td>
+              <td style="border: 1px solid #000; vertical-align: top;">
+                <table style="width: 100%; border-collapse: collapse; border: none; font-size: 8.5pt;">
+                  <tr>
+                    <td style="width: 20px; border: none; padding: 0;">a.</td>
+                    <td style="width: 100px; border: none; padding: 0;">SKPD</td>
+                    <td style="width: 10px; border: none; padding: 0;">:</td>
+                    <td style="border: none; padding: 0;">Dinas Kesehatan</td>
+                  </tr>
+                  <tr>
+                    <td style="border: none; padding: 0;">b.</td>
+                    <td style="border: none; padding: 0;">Kode Rekening</td>
+                    <td style="border: none; padding: 0;">:</td>
+                    <td style="border: none; padding: 0;">1.02.02.2.02 (${data.sumberDana === 'BOK' ? 'BOK DAK Non Fisik' : 'BLUD'})</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">7.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Tanggal Berangkat</td>
+              <td style="border: 1px solid #000; vertical-align: top;">: ${tglBerangkatIndo}</td>
+            </tr>
+
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">8.</td>
+              <td style="border: 1px solid #000; vertical-align: top; padding: 4px;">
+                <p style="margin: 0;"><b>Tiba di :</b> ${escapeHtml(data.tempat)}</p>
+                <p style="margin: 0 0 2px 0;"><b>Tanggal :</b> ${tglBerangkatIndo}</p>
+                <p style="margin: 0; text-align: center;">${escapeHtml(jabatanPejabat)}</p>
+                <div style="height: 42px;"></div>
+                <p style="margin: 0; text-align: center; font-weight: bold; text-decoration: underline;">${escapeHtml(namaPejabat)}</p>
+                <p style="margin: 0; text-align: center; font-size: 7.5pt;">NIP : ${escapeHtml(nipPejabat)}</p>
+              </td>
+              <td style="border: 1px solid #000; vertical-align: top; padding: 4px;">
+                <p style="margin: 0;"><b>Berangkat Dari :</b> ${escapeHtml(data.tempat)}</p>
+                <p style="margin: 0;"><b>Ke :</b> Puskesmas Mensiku</p>
+                <p style="margin: 0 0 2px 0;"><b>Tanggal :</b> ${tglKembaliIndo}</p>
+                <p style="margin: 0; text-align: center;">${escapeHtml(jabatanPejabat)}</p>
+                <div style="height: 42px;"></div>
+                <p style="margin: 0; text-align: center; font-weight: bold; text-decoration: underline;">${escapeHtml(namaPejabat)}</p>
+                <p style="margin: 0; text-align: center; font-size: 7.5pt;">NIP : ${escapeHtml(nipPejabat)}</p>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">9.</td>
+              <td style="border: 1px solid #000; vertical-align: top; padding: 4px;">
+                <p style="margin: 0;">Tiba di :</p>
+                <p style="margin: 0;">Tanggal :</p>
+                <div style="height: 48px;"></div>
+              </td>
+              <td style="border: 1px solid #000; vertical-align: top; padding: 4px;">
+                <p style="margin: 0;">Berangkat Dari :</p>
+                <p style="margin: 0;">Ke :</p>
+                <p style="margin: 0;">Tanggal :</p>
+                <div style="height: 36px;"></div>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">10.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Harus Tiba di Binjai Hulu pada Tanggal</td>
+              <td style="border: 1px solid #000; vertical-align: top;">: ${tglKembaliIndo}</td>
+            </tr>
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">11.</td>
+              <td style="border: 1px solid #000; vertical-align: top;">Keterangan Lain-Lain</td>
+              <td style="border: 1px solid #000; vertical-align: top;">: -</td>
+            </tr>
+
+            <tr>
+              <td style="border: 1px solid #000; text-align: center; vertical-align: top; font-weight: bold;">12.</td>
+              <td colspan="2" style="border: 1px solid #000; padding: 6px;">
+                <p style="margin: 0 0 6px 0; text-align: justify; font-size: 8.5pt;">
+                  Telah diperiksa dengan keterangan bahwa perjalanan dinas tersebut atas perintahnya dan semata-mata untuk kepentingan dinas dalam waktu yang sesingkat-singkatnya.
+                </p>
+                <div style="position: relative; width: 280px; margin-left: auto; text-align: left;">
+                  <p style="margin: 0;">Ditetapkan di : Binjai Hulu</p>
+                  <p style="margin: 0 0 4px 0;">Pada Tanggal : ${tglSptIndo}</p>
+                  <p style="font-weight: bold; margin: 0;">Kepala UPTD Puskesmas Mensiku</p>
+                  
+                  <div style="position: relative; height: 75px; margin: 2px 0;">
+                    ${capImgSpdHtml}
+                  </div>
+
+                  <p style="font-weight: bold; text-decoration: underline; margin: 0;">MARYONO, SKM</p>
+                  <p style="margin: 0; font-size: 8.5pt;">Penata Tk I / IIId</p>
+                  <p style="margin: 0; font-size: 8.5pt;">NIP. 198211152006041009</p>
+                </div>
+              </td>
+            </tr>
+          </table>
+        </div>
+      `;
+
+      document.getElementById('printArea').innerHTML = spdHtml;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('printModal').classList.add('hidden');
+    }
+
+    function editData(idTrans) {
+      if (!APP_DATA.isAdmin) {
+        alert('Akses Ditolak: Hanya Admin yang dapat mengedit data!');
+        return;
+      }
+
+      const dataToEdit = (APP_DATA.rekapData || []).find(item => item.idTrans === idTrans);
+
+      if (!dataToEdit) {
+        alert('Data tidak ditemukan di dalam list!');
+        return;
+      }
+
+      window.currentEditId = idTrans;
+      window.currentEditData = dataToEdit;
+      window.isEditMode = true;
+
+      document.getElementById('formJudulUtama').innerText = `Edit SPT & SPD: ${dataToEdit.noSpt}`;
+      document.getElementById('btnSubmitForm').innerHTML = '<i class="fa-solid fa-floppy-disk mr-2"></i> Simpan Perubahan';
+
+      switchTab('form');
+
+      const selKeg = document.getElementById('inputKegiatan');
+      selKeg.value = dataToEdit.kegiatan || '';
+      onKegiatanChange();
+
+      const selTempat = document.getElementById('inputTempat');
+      selTempat.value = dataToEdit.tempat || '';
+      document.getElementById('inputDesa').value = dataToEdit.desa || '';
+      document.getElementById('inputPejabat').value = dataToEdit.pejabatKunjungan || '';
+
+      document.getElementById('inputTglSpt').value = (dataToEdit.tglSpt || '').split('T')[0];
+      document.getElementById('inputTglBerangkat').value = (dataToEdit.tglBerangkat || '').split('T')[0];
+      document.getElementById('inputTglKembali').value = (dataToEdit.tglKembali || '').split('T')[0];
+      document.getElementById('inputSumberDana').value = dataToEdit.sumberDana || 'BOK';
+      document.getElementById('inputDasar').value = dataToEdit.dasar || '';
+
+      generateNomorPreview();
+
+      for (let i = 1; i <= 6; i++) {
+        const selPeg = document.getElementById(`petugas_nama_${i}`);
+        const pet = (dataToEdit.petugas || [])[i - 1];
+        if (pet && selPeg) {
+          selPeg.value = pet.id || '';
+          onPegawaiSelected(i);
+        } else if (selPeg) {
+          selPeg.value = '';
+          onPegawaiSelected(i);
+        }
+      }
+    }
+  </script>
+</body>
+</html>

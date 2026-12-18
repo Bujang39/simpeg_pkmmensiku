@@ -2327,3 +2327,35 @@ body.dark-mode .eval-section-title {
   background: #eff6ff;
   border: 1px solid #bfdbfe;
 }
+
+/* ============================================================================
+   LAYANAN INTERNAL TERPADU (4 APLIKASI GAS DI SIDEBAR SIMPEG)
+   ============================================================================ */
+.internal-app-frame-wrap {
+  background: #ffffff;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+  height: calc(100vh - 168px);
+  min-height: 680px;
+}
+.internal-app-frame-wrap:fullscreen {
+  height: 100vh;
+  border-radius: 0;
+  border: none;
+}
+#internal-app-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #f8fafc;
+}
+@media (max-width: 767.98px) {
+  .internal-app-frame-wrap {
+    height: calc(100vh - 200px);
+    min-height: 560px;
+  }
+}
+

@@ -457,6 +457,10 @@
     setVal("cfg-atasan-nip", pengMap.ATASAN_PIMPINAN_NIP || "196707211996031004");
     setVal("cfg-atasan-pangkat", pengMap.ATASAN_PIMPINAN_PANGKAT || "Pembina Utama Muda / IV/c");
     setVal("cfg-ekin-bridge-url", pengMap.EKIN_DRIVE_BRIDGE_URL || "");
+    setVal("cfg-gas-spt-lapangan", pengMap.GAS_URL_SPT_LAPANGAN || "");
+    setVal("cfg-gas-spt-undangan", pengMap.GAS_URL_SPT_UNDANGAN || "");
+    setVal("cfg-gas-e-agenda", pengMap.GAS_URL_E_AGENDA || "");
+    setVal("cfg-gas-upload-kegiatan", pengMap.GAS_URL_UPLOAD_KEGIATAN || "");
   }
 
   window.adminFillEditLokasi = function (id, nama, lat, lng, rad) {
@@ -499,7 +503,11 @@
       { kunci: "ATASAN_PIMPINAN_NAMA", nilai: getVal("cfg-atasan-nama"), keterangan: "Nama Atasan Pejabat Penilai (Kadinkes Kab. Sintang)" },
       { kunci: "ATASAN_PIMPINAN_NIP", nilai: getVal("cfg-atasan-nip"), keterangan: "NIP Atasan Pejabat Penilai" },
       { kunci: "ATASAN_PIMPINAN_PANGKAT", nilai: getVal("cfg-atasan-pangkat"), keterangan: "Pangkat/Gol Ruang Atasan Pejabat Penilai" },
-      { kunci: "EKIN_DRIVE_BRIDGE_URL", nilai: getVal("cfg-ekin-bridge-url"), keterangan: "URL Bridge Web App GAS Upload Bukti Dukung Google Drive" }
+      { kunci: "EKIN_DRIVE_BRIDGE_URL", nilai: getVal("cfg-ekin-bridge-url"), keterangan: "URL Bridge Web App GAS Upload Bukti Dukung Google Drive" },
+      { kunci: "GAS_URL_SPT_LAPANGAN", nilai: getVal("cfg-gas-spt-lapangan"), keterangan: "URL Web App GAS SPT & SPD Lapangan" },
+      { kunci: "GAS_URL_SPT_UNDANGAN", nilai: getVal("cfg-gas-spt-undangan"), keterangan: "URL Web App GAS SPT & SPD Khusus Undangan" },
+      { kunci: "GAS_URL_E_AGENDA", nilai: getVal("cfg-gas-e-agenda"), keterangan: "URL Web App GAS E-Agenda Surat, Dokumen & SKD" },
+      { kunci: "GAS_URL_UPLOAD_KEGIATAN", nilai: getVal("cfg-gas-upload-kegiatan"), keterangan: "URL Web App GAS Upload Dokumentasi Kegiatan & BOK" }
     ];
     var res = await window.ApiClient.put("/api/admin/pengaturan", { items: items });
     showAdminToast(res.success ? "success" : "danger", res.message || "Pengaturan Kop, SKP & Drive disimpan!");

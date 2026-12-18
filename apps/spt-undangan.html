@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="../config.js"></script>
+  <script src="./gas-bridge.js" data-gas-app="spt-undangan"></script>
+  <meta charset="UTF-8">
+  <title>E-Surat Khusus Undangan & SPD | Puskesmas Mensiku</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    
+    /* MARGIN PRESISI KERTAS F4 KEDINASAN (215mm x 330mm) */
+    @page {
+      size: 215mm 330mm;
+      margin: 15mm 20mm 15mm 20mm;
+    }
+
+    @media print {
+      html, body {
+        width: 215mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+      }
+      body > *:not(#printArea) {
+        display: none !important;
+      }
+      #printArea {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .no-print { display: none !important; }
+      .page-break { 
+        page-break-after: always !important; 
+        break-after: page !important;
+      }
+      .doc-page {
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        min-height: auto !important;
+        box-sizing: border-box !important;
+      }
+    }
+
+    .doc-page {
+      width: 215mm;
+      max-width: 100%;
+      min-height: 320mm;
+      padding: 15mm 20mm;
+      margin: 0 auto;
+      background: white;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25), 0 8px 10px -6px rgba(0, 0, 0, 0.15);
+      color: #000;
+      font-family: 'Bookman Old Style', 'Times New Roman', serif;
+      font-size: 10.5pt;
+      line-height: 1.3;
+      box-sizing: border-box;
+    }
+
+    .kop-border {
+      border-bottom: 3.5px solid #000;
+      position: relative;
+      margin-bottom: 12px;
+    }
+    .kop-border::after {
+      content: '';
+      display: block;
+      border-bottom: 1px solid #000;
+      margin-top: 1.5px;
+    }
+
+    .spd-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 9.5pt;
+      line-height: 1.2;
+    }
+    .spd-table th, .spd-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+    }
+  </style>
+</head>
+<body class="bg-slate-100/90 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOPBAR -->
+  <header class="bg-gradient-to-r from-emerald-900 via-emerald-800 to-teal-800 text-white shadow-lg no-print sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      
+      <div class="flex items-center space-x-3.5">
+        <div class="w-11 h-11 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center text-xl text-emerald-200 shadow-inner">
+          <i class="fa-solid fa-file-signature"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-extrabold tracking-wide leading-tight">E-SURAT KHUSUS & SPD</h1>
+            <span class="text-[10px] bg-emerald-500/30 border border-emerald-400/40 text-emerald-100 px-2 py-0.5 rounded-full font-semibold">F4 KEDINASAN</span>
+          </div>
+          <p class="text-xs text-emerald-200/90 mt-0.5">UPTD Puskesmas Mensiku • Kabupaten Sintang</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 bg-black/15 p-1 rounded-xl border border-white/10">
+        <button id="navBtnDashboard" onclick="switchView('dashboard')" class="bg-white text-emerald-900 px-4 py-2 rounded-lg text-xs font-bold shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-emerald-600"></i> Dashboard Realtime
+        </button>
+        <button id="navBtnInput" onclick="bukaFormBaru()" class="text-emerald-100 hover:bg-white/10 px-4 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2">
+          <i class="fa-solid fa-circle-plus"></i> Input Surat Baru
+        </button>
+      </div>
+
+      <div class="flex items-center space-x-2">
+        <div id="userBadge" class="flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-950/60 border border-emerald-600/50 text-emerald-100 shadow-sm">
+          <i id="userRoleIcon" class="fa-solid fa-user-shield text-emerald-400"></i>
+          <span id="userEmailTxt">Memuat akun...</span>
+        </div>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- VIEW DASHBOARD -->
+  <main id="viewDashboard" class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full no-print">
+    
+    <!-- KARTU STATISTIK BERVARIASI -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-500/5 rounded-bl-full -mr-4 -mt-4"></div>
+        <div class="flex items-center justify-between relative">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Surat Tugas</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="statTotal" class="text-3xl font-extrabold text-slate-800">0</h3>
+              <span class="text-xs text-emerald-600 font-semibold">Dokumen</span>
+            </div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center text-lg shadow-sm shadow-emerald-200">
+            <i class="fa-solid fa-folder-open"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Hasil Filter Tampil:</span>
+          <span id="statFiltered" class="font-bold text-emerald-700">0 surat</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-blue-500/5 rounded-bl-full -mr-4 -mt-4"></div>
+        <div class="flex items-center justify-between relative">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Kegiatan Bulan Ini</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="statBulanIni" class="text-3xl font-extrabold text-slate-800">0</h3>
+              <span class="text-xs text-blue-600 font-semibold">Agenda</span>
+            </div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white flex items-center justify-center text-lg shadow-sm shadow-blue-200">
+            <i class="fa-solid fa-calendar-check"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Periode Berjalan:</span>
+          <span id="statNamaBulanIni" class="font-bold text-blue-700">-</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-purple-500/5 rounded-bl-full -mr-4 -mt-4"></div>
+        <div class="flex items-center justify-between relative">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Penugasan Staf</p>
+            <div class="flex items-baseline gap-2 mt-1">
+              <h3 id="statTotalPetugas" class="text-3xl font-extrabold text-purple-700">0</h3>
+              <span class="text-xs text-purple-600 font-semibold">Personel</span>
+            </div>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white flex items-center justify-center text-lg shadow-sm shadow-purple-200">
+            <i class="fa-solid fa-users-gear"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>SPD Otomatis:</span>
+          <span class="font-bold text-purple-700">Siap Cetak F4</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-amber-500/5 rounded-bl-full -mr-4 -mt-4"></div>
+        <div class="flex items-center justify-between relative">
+          <div>
+            <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Status & Hak Akses</p>
+            <h3 id="statRole" class="text-base font-extrabold text-slate-700 mt-2 flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> Memeriksa...
+            </h3>
+          </div>
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 text-white flex items-center justify-center text-lg shadow-sm">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+        </div>
+        <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+          <span>Sinkronisasi Sheets:</span>
+          <span class="font-bold text-emerald-600 flex items-center gap-1"><i class="fa-solid fa-circle text-[7px]"></i> Online</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL FILTER & PENCARIAN LENGKAP -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 mb-5">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        
+        <!-- Cari Teks -->
+        <div class="flex-1 min-w-[220px]">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Pencarian Cepat</label>
+          <div class="relative">
+            <input type="text" id="searchInput" oninput="filterTable()" placeholder="Cari No. SPT, perihal, tempat, atau nama petugas..." 
+                   class="pl-9 pr-4 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-full transition">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+          </div>
+        </div>
+
+        <!-- Filter Bulan -->
+        <div class="w-full sm:w-44">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Bulan Kegiatan</label>
+          <select id="filterBulan" onchange="filterTable()" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="">Semua Bulan</option>
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+
+        <!-- Filter Rentang Tanggal Mulai -->
+        <div class="w-full sm:w-40">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Dari Tanggal</label>
+          <input type="date" id="filterTglDari" onchange="filterTable()" 
+                 class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <!-- Filter Rentang Tanggal Sampai -->
+        <div class="w-full sm:w-40">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Sampai Tanggal</label>
+          <input type="date" id="filterTglSampai" onchange="filterTable()" 
+                 class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-medium focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <!-- Tombol Reset & Refresh -->
+        <div class="flex items-center gap-2">
+          <button onclick="resetFilter()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition flex items-center gap-1.5" title="Reset Semua Filter">
+            <i class="fa-solid fa-filter-circle-xmark text-slate-500"></i> Reset
+          </button>
+          <button onclick="loadDashboard()" class="px-3.5 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-semibold transition flex items-center gap-1.5" title="Refresh Data Realtime">
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- TABEL MONITORING -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+        <div>
+          <h2 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+            <i class="fa-solid fa-table-list text-emerald-600"></i> Daftar Monitoring Surat Khusus Undangan & SPD
+          </h2>
+        </div>
+        <span id="badgeInfoFilter" class="text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+          Menampilkan semua data
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="bg-slate-100/80 text-slate-600 text-[11px] font-bold uppercase tracking-wider border-b border-slate-200">
+              <th class="px-4 py-3 whitespace-nowrap">Nomor SPT</th>
+              <th class="px-4 py-3 whitespace-nowrap">Hari & Tanggal Kegiatan</th>
+              <th class="px-4 py-3">Untuk (Keperluan)</th>
+              <th class="px-4 py-3">Tempat</th>
+              <th class="px-4 py-3">Petugas Ditugaskan</th>
+              <th class="px-4 py-3 text-center whitespace-nowrap">Preview & Cetak F4</th>
+              <th id="colAksiAdmin" class="px-4 py-3 text-center whitespace-nowrap">Aksi Admin</th>
+            </tr>
+          </thead>
+          <tbody id="tabelBody" class="divide-y divide-slate-100">
+            <tr>
+              <td colspan="7" class="px-4 py-10 text-center text-slate-400">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600 mb-2"></i>
+                <p class="text-xs font-medium">Memuat data realtime dari Google Sheets...</p>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW FORM INPUT SURAT -->
+  <main id="viewInput" class="max-w-4xl mx-auto px-4 py-6 flex-1 w-full no-print hidden">
+    <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
+      
+      <div class="px-6 py-4 bg-gradient-to-r from-emerald-900 to-emerald-800 text-white flex justify-between items-center">
+        <div>
+          <h3 id="formTitle" class="font-bold text-base flex items-center gap-2">
+            <i class="fa-solid fa-file-circle-plus"></i> Form Input Surat Tugas & SPD Khusus Undangan
+          </h3>
+          <p class="text-xs text-emerald-200">Gunakan tombol Preview untuk melihat 2 halaman dokumen (SPT & SPD) sebelum disimpan</p>
+        </div>
+        <button onclick="switchView('dashboard')" class="text-emerald-100 hover:text-white text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-xl border border-white/20 flex items-center gap-1.5 transition font-semibold">
+          <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+        </button>
+      </div>
+
+      <form id="formSurat" onsubmit="handleFormSubmit(event)" class="p-6 space-y-5">
+        <input type="hidden" id="inputIdTrans">
+
+        <!-- BLOK 1: NOMOR SURAT -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-hashtag"></i> 1. Penomoran Manual & Tanggal SPT
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Urut Surat <span class="text-red-500">*</span></label>
+              <input type="number" id="inputNoUrut" required oninput="generateNomorOtomatis()" placeholder="Contoh: 21"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-semibold focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Lengkap SPT</label>
+              <input type="text" id="inputNoSpt" readonly
+                     class="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg text-sm font-mono text-slate-700 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal SPT Ditetapkan</label>
+              <input type="date" id="inputTanggalSpt" required
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOK 2: DASAR PERTIMBANGAN -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2">
+          <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-scale-balanced"></i> 2. Dasar Pertimbangan (Input Manual)
+          </h4>
+          <textarea id="inputDasar" rows="3" required placeholder="Contoh: Surat Undangan Rapat Koordinasi, Sinkronisasi dan Evaluasi Pelaksanaan Standar Pelayanan Minimal (SPM) Nomor: 400.7.3.10/ 1084/ Yankes/ 2026 Tanggal 07 Oktober 2026."
+                    class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+        </div>
+
+        <!-- BLOK 3: DETAIL KEGIATAN KHUSUS -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+          <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+            <i class="fa-solid fa-clipboard-list"></i> 3. Detail Kegiatan Khusus
+          </h4>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Untuk (Perihal Tugas) <span class="text-red-500">*</span></label>
+            <textarea id="inputUntuk" rows="2" required placeholder="Contoh: Kegiatan Rapat Undangan Rapat Koordinasi, Sinkronisasi dan Evaluasi Pelaksanaan Standar Pelayanan Minimal (SPM)"
+                      class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Mulai <span class="text-red-500">*</span></label>
+              <input type="date" id="inputTanggalMulai" required onchange="hitungRentangKegiatan()"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Selesai</label>
+              <input type="date" id="inputTanggalSelesai" onchange="hitungRentangKegiatan()"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+              <span class="text-[10px] text-slate-400 block mt-0.5">*Kosongkan jika hanya 1 hari</span>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Waktu</label>
+              <input type="text" id="inputWaktu" required value="08:00 WIB – Selesai"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Tempat</label>
+              <input type="text" id="inputTempat" required placeholder="Aula Dinkes Kab. Sintang"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 outline-none">
+            </div>
+          </div>
+
+          <div class="bg-white p-3 rounded-lg border border-slate-200 text-xs text-slate-600 space-y-1 mt-2">
+            <div class="font-bold text-slate-700">Preview Tampilan di Dokumen SPT:</div>
+            <div>Hari : <span id="previewHari" class="font-semibold text-emerald-700">-</span></div>
+            <div>Tanggal : <span id="previewTanggal" class="font-semibold text-emerald-700">-</span></div>
+          </div>
+        </div>
+
+        <!-- BLOK 4: PETUGAS DITUGASKAN -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+          <div class="flex justify-between items-center">
+            <h4 class="text-xs font-bold text-emerald-800 uppercase tracking-wider flex items-center gap-1.5">
+              <i class="fa-solid fa-users"></i> 4. Pegawai yang Ditugaskan
+            </h4>
+            <button type="button" onclick="tambahBarisPetugas()" class="text-xs bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1">
+              <i class="fa-solid fa-user-plus"></i> Tambah Petugas
+            </button>
+          </div>
+          <div id="containerPetugas" class="space-y-2"></div>
+        </div>
+
+        <!-- TOMBOL AKSI -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+          <button type="button" onclick="previewDariForm()" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-eye"></i> Preview Dokumen (SPT & SPD)
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="switchView('dashboard')" class="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-lg hover:bg-slate-100 transition">
+              Batal
+            </button>
+            <button type="submit" id="btnSimpan" class="px-6 py-2 bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-semibold rounded-lg shadow transition flex items-center gap-2">
+              <i class="fa-solid fa-floppy-disk"></i> Simpan & Buat SPD Otomatis
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <!-- MODAL: LIVE PREVIEW DOKUMEN F4 LENGKAP (HALAMAN 1 SPT & HALAMAN 2 SPD) -->
+  <div id="modalPreview" class="fixed inset-0 bg-slate-900/85 backdrop-blur-sm z-50 flex flex-col hidden no-print">
+    <div class="bg-slate-800 text-white px-6 py-3 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 shadow-md">
+      <div class="flex items-center space-x-3">
+        <h3 class="text-sm font-bold flex items-center gap-2 text-emerald-400">
+          <i class="fa-solid fa-file-lines"></i> Preview Dokumen Lengkap (SPT & SPD)
+        </h3>
+        <span class="text-xs text-slate-300 bg-slate-700 px-2.5 py-1 rounded-md font-mono hidden sm:inline">Halaman 1: SPT • Halaman 2: SPD</span>
+      </div>
+      
+      <div class="flex items-center space-x-2">
+        <button onclick="cetakDariPreview('SPT')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow transition flex items-center gap-1.5" title="Cetak SPT Saja">
+          <i class="fa-solid fa-print"></i> Cetak SPT
+        </button>
+        <button onclick="cetakDariPreview('SPD')" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow transition flex items-center gap-1.5" title="Cetak SPD Saja">
+          <i class="fa-solid fa-print"></i> Cetak SPD
+        </button>
+        <button onclick="cetakDariPreview('SEMUA')" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold shadow transition flex items-center gap-1.5" title="Cetak Keduanya Langsung">
+          <i class="fa-solid fa-copy"></i> Cetak Keduanya
+        </button>
+        <button onclick="tutupModalPreview()" class="text-slate-400 hover:text-white px-2.5 py-1 text-lg ml-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+    
+    <div id="modalPreviewBody" class="flex-1 overflow-y-auto p-6 bg-slate-900/60 flex flex-col items-center gap-8">
+      <!-- KONTEN PREVIEW HALAMAN 1 (SPT) -->
+      <div class="w-full max-w-[215mm]">
+        <div class="text-xs font-bold text-emerald-300 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-file-lines"></i> Halaman 1 : Surat Perintah Tugas (SPT)
+        </div>
+        <div id="previewSptWrapper"></div>
+      </div>
+
+      <div class="w-full max-w-[215mm] border-t-2 border-dashed border-slate-600 my-1"></div>
+
+      <!-- KONTEN PREVIEW HALAMAN 2 (SPD) -->
+      <div class="w-full max-w-[215mm] mb-12">
+        <div class="text-xs font-bold text-purple-300 uppercase tracking-widest mb-2 flex items-center gap-1.5">
+          <i class="fa-solid fa-file-invoice"></i> Halaman 2 : Surat Perjalanan Dinas (SPD)
+        </div>
+        <div id="previewSpdWrapper"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TEMPLATE KOP SURAT -->
+  <template id="kopTemplate">
+    <div class="flex items-center justify-between pb-1 kop-border" style="border-bottom: 3.5px solid #000; position: relative; margin-bottom: 10px;">
+      
+      <!-- LOGO 1: PEMKAB SINTANG ASLI -->
+      <div style="width: 84px; height: 98px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+        <img class="logo-pemkab-img" src="" alt="Logo Sintang" style="max-height: 94px; max-width: 82px; object-fit: contain;">
+      </div>
+
+      <!-- TEKS KOP KEDINASAN PUSKESMAS MENSIKU -->
+      <div class="text-center flex-1 px-2" style="font-family: Arial, Helvetica, sans-serif;">
+        <h2 style="font-size: 13pt; font-weight: bold; margin: 0; line-height: 1.15; letter-spacing: 0.5px; color: #000;">PEMERINTAH KABUPATEN SINTANG</h2>
+        <h2 style="font-size: 13pt; font-weight: bold; margin: 1px 0 0 0; line-height: 1.15; letter-spacing: 0.5px; color: #000;">DINAS KESEHATAN</h2>
+        <h1 style="font-size: 15pt; font-weight: 900; margin: 2px 0 0 0; line-height: 1.15; letter-spacing: 1px; color: #000;">UPTD PUSKESMAS MENSIKU</h1>
+        <p style="font-size: 9.5pt; margin: 2px 0 0 0; line-height: 1.2; color: #000;">Jalan Lintas Sintang - Ketungau  Kecamatan Binjai Hulu</p>
+        <p style="font-size: 9.5pt; margin: 0; line-height: 1.2; color: #000;">Kabupaten Sintang Kode Pos 78651</p>
+        <p style="font-size: 9pt; margin: 1px 0 0 0; color: #000;">
+          Email: <span style="text-decoration: underline; color: #0022cc;">pkm.mensiku@gmail.com</span> &nbsp; Hp. 081256861210
+        </p>
+      </div>
+
+      <!-- LOGO 2: LOGO PUSKESMAS KEMENKES ASLI -->
+      <div style="width: 84px; height: 98px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;">
+        <svg viewBox="0 0 200 200" width="82" height="96">
+          <polygon points="100,6 188,54 188,146 100,194 12,146 12,54" fill="#00843D" stroke="#00662F" stroke-width="3"/>
+          <polygon points="100,14 180,58 180,142 100,186 20,142 20,58" fill="#FFFFFF"/>
+          <path d="M 72 32 L 128 32 L 128 72 L 168 72 L 168 128 L 128 128 L 128 168 L 72 168 L 72 128 L 32 128 L 32 72 L 72 72 Z" fill="#007A33"/>
+          <polygon points="100,82 170,126 168,138 100,96 68,116 68,112" fill="#FFFFFF"/>
+          <polygon points="100,86 168,128 168,140 100,140 70,140 70,128" fill="#2EB84B"/>
+          <circle cx="116" cy="118" r="11" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+          <circle cx="130" cy="118" r="11" fill="none" stroke="#FFFFFF" stroke-width="2.6"/>
+        </svg>
+      </div>
+
+    </div>
+  </template>
+
+  <!-- AREA DOKUMEN CETAK MASTER (TIDAK BOLEH DIKLONING DENGAN ID) -->
+  <div id="printArea" class="hidden">
+    
+    <!-- HALAMAN 1: SURAT PERINTAH TUGAS (SPT) -->
+    <div id="printSptContainer" class="doc-page">
+      <div id="sptKopArea"></div>
+
+      <div style="text-align: center; margin: 8px 0 12px 0;">
+        <h3 style="font-size: 11.5pt; font-weight: bold; letter-spacing: 2px; text-decoration: underline; margin: 0;">S U R A T &nbsp; P E R I N T A H &nbsp; T U G A S</h3>
+        <p id="sptNomorDoc" style="font-size: 10.5pt; font-weight: bold; margin-top: 2px;">NOMOR : -</p>
+      </div>
+
+      <table style="width: 100%; margin-bottom: 6px;">
+        <tr>
+          <td style="width: 85px; vertical-align: top;">Dasar</td>
+          <td style="width: 15px; vertical-align: top;">:</td>
+          <td id="sptDasarDoc" style="text-align: justify; vertical-align: top;">-</td>
+        </tr>
+      </table>
+
+      <div style="text-align: center; font-weight: bold; margin: 8px 0;">MEMERINTAHKAN :</div>
+
+      <table style="width: 100%; margin-bottom: 8px;">
+        <tr>
+          <td style="width: 85px; vertical-align: top;">Kepada</td>
+          <td style="width: 15px; vertical-align: top;">:</td>
+          <td style="vertical-align: top;">
+            <div id="sptPetugasDocList" class="space-y-2"></div>
+          </td>
+        </tr>
+      </table>
+
+      <table style="width: 100%; margin-bottom: 10px;">
+        <tr>
+          <td style="width: 85px; vertical-align: top;">Untuk</td>
+          <td style="width: 15px; vertical-align: top;">:</td>
+          <td id="sptUntukDoc" colspan="2" style="text-align: justify; vertical-align: top;">-</td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top;">Hari</td>
+          <td style="vertical-align: top;">:</td>
+          <td id="sptHariDoc" colspan="2" style="vertical-align: top;">-</td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top;">Tanggal</td>
+          <td style="vertical-align: top;">:</td>
+          <td id="sptTanggalKegiatanDoc" colspan="2" style="vertical-align: top;">-</td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top;">Waktu</td>
+          <td style="vertical-align: top;">:</td>
+          <td id="sptWaktuDoc" colspan="2" style="vertical-align: top;">-</td>
+        </tr>
+        <tr>
+          <td style="vertical-align: top;">Tempat</td>
+          <td style="vertical-align: top;">:</td>
+          <td id="sptTempatDoc" colspan="2" style="vertical-align: top;">-</td>
+        </tr>
+      </table>
+
+      <p style="text-align: justify; margin-bottom: 14px;">
+        Demikian Surat tugas ini di buat untuk dapat di pergunakan sebagaimana mestinya.
+      </p>
+
+      <div style="float: right; width: 280px; text-align: left; margin-top: 5px;">
+        <p style="margin: 0;">Ditetapkan &nbsp;: Binjai Hulu</p>
+        <p id="sptTanggalDitetapkanDoc" style="margin: 0 0 3px 0;">Pada tanggal : -</p>
+        <p style="margin: 0; font-weight: bold;">Kepala UPTD Puskesmas Mensiku</p>
+        <p style="margin: 0; font-weight: bold;">Kabupaten Sintang</p>
+        <div style="height: 55px;"></div>
+        <p style="margin: 0; font-weight: bold; text-decoration: underline;">MARYONO, SKM</p>
+        <p style="margin: 0;">Penata Tk I/ IIId</p>
+        <p style="margin: 0;">NIP. 198211152006041009</p>
+      </div>
+      <div style="clear: both;"></div>
+    </div>
+
+    <!-- PAGE BREAK OTOMATIS -->
+    <div id="printPageBreak" class="page-break"></div>
+
+    <!-- HALAMAN 2: SURAT PERJALANAN DINAS (SPD) -->
+    <div id="printSpdContainer" class="doc-page">
+      <div id="spdKopArea"></div>
+
+      <div style="text-align: center; margin: 6px 0 8px 0;">
+        <h3 style="font-size: 11pt; font-weight: bold; text-decoration: underline; margin: 0;">SURAT PERJALANAN DINAS</h3>
+      </div>
+
+      <table class="spd-table">
+        <tr>
+          <td style="width: 20px; text-align: center;">1</td>
+          <td style="width: 215px;">Pejabat yang berwenang memberikan perintah</td>
+          <td colspan="4">Kepala UPTD Puskesmas Mensiku</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">2</td>
+          <td>Dasar dan Maksud Perjalanan Dinas</td>
+          <td colspan="4" id="spdDasarDoc" style="text-align: justify;">-</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">3</td>
+          <td colspan="5" style="padding: 0;">
+            <div style="padding: 3px 5px; font-weight: bold;">Pegawai yang melaksanakan Perjalanan Dinas</div>
+            <table style="width: 100%; border-collapse: collapse; border-top: 1px solid #000;">
+              <thead>
+                <tr style="text-align: center; font-weight: bold; background: #fafafa;">
+                  <th style="border: none; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 3px; width: 25px;">No</th>
+                  <th style="border: none; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 3px; width: 185px;">NAMA / NIP</th>
+                  <th style="border: none; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 3px; width: 125px;">PANGKAT dan GOLONGAN</th>
+                  <th style="border: none; border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 3px;">JABATAN</th>
+                  <th style="border: none; border-bottom: 1px solid #000; padding: 3px; width: 95px;">NOMOR SPD</th>
+                </tr>
+              </thead>
+              <tbody id="spdPetugasTableDoc"></tbody>
+            </table>
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">4</td>
+          <td>Tempat Tujuan Perjalanan Dinas</td>
+          <td colspan="4" id="spdTempatDoc">-</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">5</td>
+          <td>Lamanya Perjalanan Dinas</td>
+          <td colspan="4" id="spdLamanyaDoc">1 (Satu) Hari</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">6</td>
+          <td>Pembebanan Anggaran :<br>a. SKPD<br>b. Kode Rekening</td>
+          <td colspan="4">
+            <br>
+            : Dinas Kesehatan<br>
+            : -
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">7</td>
+          <td>Tanggal Berangkat</td>
+          <td colspan="4" id="spdTanggalBerangkatDoc">-</td>
+        </tr>
+        <tr style="height: 140px;">
+          <td style="text-align: center;">8</td>
+          <td style="vertical-align: top;">
+            Tiba di &nbsp;&nbsp;&nbsp;: <span id="spdVisumTiba1">-</span><br>
+            Tanggal : <span id="spdVisumTgl1">-</span>
+          </td>
+          <td colspan="4" style="vertical-align: top;">
+            Berangkat Dari : Puskesmas Mensiku<br>
+            Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span id="spdVisumKe1">-</span><br>
+            Tanggal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span id="spdVisumTglKirim1">-</span>
+          </td>
+        </tr>
+        <tr style="height: 60px;">
+          <td style="text-align: center;">9</td>
+          <td style="vertical-align: top;">
+            Tiba di &nbsp;&nbsp;&nbsp;: Puskesmas Mensiku<br>
+            Tanggal : <span id="spdVisumTglKembali">-</span>
+          </td>
+          <td colspan="4" style="vertical-align: top;">
+            Berangkat Dari : <span id="spdVisumDari2">-</span><br>
+            Ke &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: Puskesmas Mensiku<br>
+            Tanggal &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <span id="spdVisumTglPulang">-</span>
+          </td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">10</td>
+          <td>Harus Tiba di Binjai Hulu pada Tanggal</td>
+          <td colspan="4" id="spdHarusTibaDoc">-</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">11</td>
+          <td>Keterangan Lain-Lain</td>
+          <td colspan="4">-</td>
+        </tr>
+        <tr>
+          <td style="text-align: center;">12</td>
+          <td colspan="5" style="text-align: justify; font-size: 8pt; padding: 3px 5px;">
+            Telah diperiksa dengan keterangan bahwa perjalanan dinas tersebut atas perintahnya dan semata-mata untuk kepentingan dinas dalam waktu yang sesingkat-singkatnya.
+          </td>
+        </tr>
+      </table>
+
+      <div style="float: right; width: 280px; text-align: left; margin-top: 6px;">
+        <p style="margin: 0;">Ditetapkan &nbsp;: Binjai Hulu</p>
+        <p id="spdTanggalDitetapkanDoc" style="margin: 0 0 3px 0;">Pada tanggal : -</p>
+        <p style="margin: 0; font-weight: bold;">Kepala UPTD Puskesmas Mensiku</p>
+        <p style="margin: 0; font-weight: bold;">Kabupaten Sintang</p>
+        <div style="height: 50px;"></div>
+        <p style="margin: 0; font-weight: bold; text-decoration: underline;">MARYONO, SKM.</p>
+        <p style="margin: 0;">Penata Tk I/ IIId</p>
+        <p style="margin: 0;">NIP. 198211152006041009</p>
+      </div>
+      <div style="clear: both;"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPT LOGIKA APLIKASI -->
+  <script>
+    // DATA BASE64 ASLI LOGO PEMKAB SINTANG
+    const BASE64_LOGO_SINTANG = "data:image/jpeg;base64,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";
+
+    let masterData = { pegawai: [], bulan: [], config: {}, user: { email: '', isAdmin: false } };
+    let dashboardRecords = [];
+    let currentActiveRecord = null;
+
+    function pasangKopSurat() {
+      const template = document.getElementById('kopTemplate');
+      document.getElementById('sptKopArea').innerHTML = template.innerHTML;
+      document.getElementById('spdKopArea').innerHTML = template.innerHTML;
+      
+      // Sematkan Base64 Logo Pemkab Sintang ke semua tag img kop
+      document.querySelectorAll('.logo-pemkab-img').forEach(img => {
+        img.src = BASE64_LOGO_SINTANG;
+      });
+    }
+
+    function switchView(viewName) {
+      const vDash = document.getElementById('viewDashboard');
+      const vInput = document.getElementById('viewInput');
+      const btnDash = document.getElementById('navBtnDashboard');
+      const btnIn = document.getElementById('navBtnInput');
+
+      if (viewName === 'input') {
+        vDash.classList.add('hidden');
+        vInput.classList.remove('hidden');
+        btnIn.className = "bg-white text-emerald-900 px-4 py-2 rounded-lg text-xs font-bold shadow transition flex items-center gap-2";
+        btnDash.className = "text-emerald-100 hover:bg-white/10 px-4 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2";
+      } else {
+        vInput.classList.add('hidden');
+        vDash.classList.remove('hidden');
+        btnDash.className = "bg-white text-emerald-900 px-4 py-2 rounded-lg text-xs font-bold shadow transition flex items-center gap-2";
+        btnIn.className = "text-emerald-100 hover:bg-white/10 px-4 py-2 rounded-lg text-xs font-semibold transition flex items-center gap-2";
+        loadDashboard();
+      }
+    }
+
+    function bukaFormBaru() {
+      document.getElementById('formSurat').reset();
+      document.getElementById('inputIdTrans').value = '';
+      document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-file-circle-plus"></i> Form Input Surat Tugas & SPD Khusus Undangan`;
+      
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('inputTanggalSpt').value = today;
+      document.getElementById('inputTanggalMulai').value = today;
+      document.getElementById('inputWaktu').value = '08:00 WIB – Selesai';
+      hitungRentangKegiatan();
+
+      const container = document.getElementById('containerPetugas');
+      container.innerHTML = '';
+      tambahBarisPetugas();
+
+      switchView('input');
+    }
+
+    function formatTglIndo(tglStr) {
+      if (!tglStr) return '-';
+      const parts = tglStr.split('-');
+      if (parts.length !== 3) return tglStr;
+      const bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      return `${parseInt(parts[2])} ${bulan[parseInt(parts[1]) - 1]} ${parts[0]}`;
+    }
+
+    function generateNomorOtomatis() {
+      const urut = document.getElementById('inputNoUrut').value;
+      const cfg = masterData.config;
+      if (urut && cfg.kodeSpt) {
+        document.getElementById('inputNoSpt').value = `${cfg.kodeSpt}/${urut}/${cfg.identitasPkm}/${cfg.bulanRomawi}/${cfg.tahun}`;
+      } else {
+        document.getElementById('inputNoSpt').value = '';
+      }
+    }
+
+    window.onload = function() {
+      pasangKopSurat();
+
+      const today = new Date().toISOString().split('T')[0];
+      if (document.getElementById('inputTanggalSpt')) {
+        document.getElementById('inputTanggalSpt').value = today;
+      }
+      if (document.getElementById('inputTanggalMulai')) {
+        document.getElementById('inputTanggalMulai').value = today;
+        hitungRentangKegiatan();
+      }
+
+      const namaBulanList = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+      const now = new Date();
+      document.getElementById('statNamaBulanIni').innerText = `${namaBulanList[now.getMonth()]} ${now.getFullYear()}`;
+
+      google.script.run
+        .withSuccessHandler(function(data) {
+          masterData = data;
+          tambahBarisPetugas();
+
+          document.getElementById('userEmailTxt').innerText = data.user.email;
+          const roleBadge = document.getElementById('statRole');
+          const roleIcon = document.getElementById('userRoleIcon');
+
+          if (data.user.isAdmin) {
+            roleBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span> Administrator';
+            roleBadge.className = "text-base font-extrabold text-emerald-700 mt-2 flex items-center gap-1.5";
+            roleIcon.className = "fa-solid fa-shield-halved text-emerald-400";
+            document.getElementById('colAksiAdmin').classList.remove('hidden');
+          } else {
+            roleBadge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Pengguna Biasa';
+            roleBadge.className = "text-base font-extrabold text-blue-700 mt-2 flex items-center gap-1.5";
+            roleIcon.className = "fa-solid fa-user text-blue-300";
+            document.getElementById('colAksiAdmin').classList.add('hidden');
+          }
+
+          loadDashboard();
+        })
+        .withFailureHandler(function(err) {
+          alert('Gagal inisialisasi: ' + err);
+        })
+        .getInitialData();
+    };
+
+    function loadDashboard() {
+      const tbody = document.getElementById('tabelBody');
+      tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-400"><i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-600 mb-2"></i><p class="text-xs font-medium">Memperbarui data realtime...</p></td></tr>`;
+
+      google.script.run
+        .withSuccessHandler(function(records) {
+          dashboardRecords = records;
+          updateStatistik(records);
+          filterTable(); // Render dengan menghormati filter yang sedang aktif
+        })
+        .withFailureHandler(function(err) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-red-500"><i class="fa-solid fa-triangle-exclamation text-xl mb-2"></i><p>Gagal memuat rekap: ${err}</p></td></tr>`;
+        })
+        .getDashboardData();
+    }
+
+    function updateStatistik(records) {
+      document.getElementById('statTotal').innerText = records.length;
+      
+      // Hitung total personel ditugaskan
+      const totalStaf = records.reduce((acc, r) => acc + (r.petugas ? r.petugas.length : 0), 0);
+      document.getElementById('statTotalPetugas').innerText = totalStaf;
+
+      // Hitung kegiatan bulan berjalan
+      const currentMonth = new Date().getMonth() + 1;
+      const currentYear = new Date().getFullYear();
+      const bulanIni = records.filter(r => {
+        const tgl = r.tglMulaiAsli || r.tanggalSpt;
+        if (!tgl || !tgl.includes('-')) return false;
+        const parts = tgl.split('-');
+        return parseInt(parts[0]) === currentYear && parseInt(parts[1]) === currentMonth;
+      }).length;
+      document.getElementById('statBulanIni').innerText = bulanIni;
+    }
+
+    function resetFilter() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterBulan').value = '';
+      document.getElementById('filterTglDari').value = '';
+      document.getElementById('filterTglSampai').value = '';
+      filterTable();
+    }
+
+    function filterTable() {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const fBulan = document.getElementById('filterBulan').value;
+      const fDari = document.getElementById('filterTglDari').value;
+      const fSampai = document.getElementById('filterTglSampai').value;
+
+      const filtered = dashboardRecords.filter(r => {
+        // 1. Filter Teks
+        const matchText = !q || (
+          (r.noSpt && r.noSpt.toLowerCase().includes(q)) ||
+          (r.untuk && r.untuk.toLowerCase().includes(q)) ||
+          (r.tempat && r.tempat.toLowerCase().includes(q)) ||
+          (r.petugas && r.petugas.some(p => p.nama.toLowerCase().includes(q)))
+        );
+
+        // Gunakan tglMulaiAsli sebagai patokan utama tanggal kegiatan (fallback ke tanggalSpt)
+        const refDate = r.tglMulaiAsli || r.tanggalSpt || '';
+
+        // 2. Filter Bulan ('01' .. '12')
+        let matchBulan = true;
+        if (fBulan) {
+          if (refDate.includes('-')) {
+            const bulanItem = refDate.split('-')[1];
+            matchBulan = (bulanItem === fBulan);
+          } else {
+            matchBulan = false;
+          }
+        }
+
+        // 3. Filter Rentang Tanggal
+        let matchRentang = true;
+        if (fDari) {
+          matchRentang = matchRentang && (refDate >= fDari);
+        }
+        if (fSampai) {
+          matchRentang = matchRentang && (refDate <= fSampai);
+        }
+
+        return matchText && matchBulan && matchRentang;
+      });
+
+      // Update indikator hasil filter
+      document.getElementById('statFiltered').innerText = `${filtered.length} surat`;
+      const isFiltering = q || fBulan || fDari || fSampai;
+      const badgeInfo = document.getElementById('badgeInfoFilter');
+      if (isFiltering) {
+        badgeInfo.innerText = `Filter aktif: ${filtered.length} dari ${dashboardRecords.length} data`;
+        badgeInfo.className = "text-[11px] font-semibold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full";
+      } else {
+        badgeInfo.innerText = `Menampilkan semua (${dashboardRecords.length} data)`;
+        badgeInfo.className = "text-[11px] font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full";
+      }
+
+      renderTabel(filtered);
+    }
+
+    function renderTabel(records) {
+      const tbody = document.getElementById('tabelBody');
+      const isAdmin = masterData.user ? masterData.user.isAdmin : false;
+
+      if (!records || records.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-400 text-xs">Tidak ada data surat yang sesuai dengan filter pencarian.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = records.map((r) => {
+        const petugasList = r.petugas.map(p => `
+          <span class="inline-flex items-center gap-1 bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md text-[11px] mr-1 mb-1 font-medium border border-slate-200/80">
+            <i class="fa-solid fa-user-check text-[9px] text-emerald-600"></i> ${p.nama}
+          </span>
+        `).join('');
+
+        const durasiBadge = (r.lamaHari && r.lamaHari > 1)
+          ? `<span class="inline-block mt-1 text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.5 rounded">${r.lamaHari} Hari</span>`
+          : `<span class="inline-block mt-1 text-[10px] font-semibold bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">1 Hari</span>`;
+        
+        let aksiAdminHtml = '';
+        if (isAdmin) {
+          aksiAdminHtml = `
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button onclick="editSurat('${r.idTrans}')" class="p-1.5 text-amber-600 hover:bg-amber-100 rounded-lg transition" title="Edit Data">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button onclick="hapusSuratKhusus('${r.idTrans}')" class="p-1.5 text-red-600 hover:bg-red-100 rounded-lg transition" title="Hapus Data (Admin)">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          `;
+        } else {
+          aksiAdminHtml = `<td class="hidden"></td>`;
+        }
+
+        return `
+          <tr class="hover:bg-emerald-50/30 transition border-b border-slate-100">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="font-mono font-bold text-xs text-emerald-800">${r.noSpt}</div>
+              <div class="text-[10px] text-slate-400 mt-0.5">Tgl SPT: ${formatTglIndo(r.tanggalSpt)}</div>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">
+              <div class="font-semibold">${r.hari},</div>
+              <div class="text-slate-600">${r.tanggalKegiatan}</div>
+              ${durasiBadge}
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-700 max-w-xs">
+              <div class="line-clamp-2" title="${r.untuk}">${r.untuk}</div>
+            </td>
+            <td class="px-4 py-3 text-xs text-slate-600 font-medium">${r.tempat}</td>
+            <td class="px-4 py-3 text-xs">${petugasList}</td>
+            <td class="px-4 py-3 text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button onclick="bukaModalPreviewRecord('${r.idTrans}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition flex items-center gap-1" title="Lihat Pratinjau Lengkap (SPT & SPD)">
+                  <i class="fa-solid fa-eye"></i> Preview
+                </button>
+                <button onclick="cetakDokumen('${r.idTrans}', 'SPT')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition" title="Cetak SPT Saja">
+                  SPT
+                </button>
+                <button onclick="cetakDokumen('${r.idTrans}', 'SPD')" class="bg-purple-600 hover:bg-purple-500 text-white px-2.5 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition" title="Cetak SPD Saja">
+                  SPD
+                </button>
+              </div>
+            </td>
+            ${aksiAdminHtml}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function tambahBarisPetugas(selectedId = '') {
+      const container = document.getElementById('containerPetugas');
+      const idx = container.children.length + 1;
+      const row = document.createElement('div');
+      row.className = 'flex items-center gap-2 bg-white p-2.5 rounded-lg border border-slate-200';
+      
+      let options = '<option value="">-- Pilih Pegawai --</option>';
+      masterData.pegawai.forEach(p => {
+        options += `<option value="${p.id}" ${p.id === selectedId ? 'selected' : ''}>${p.nama} (${p.jabatan})</option>`;
+      });
+
+      row.innerHTML = `
+        <span class="text-xs font-bold text-slate-500 w-6 text-center">${idx}.</span>
+        <select required class="select-petugas flex-1 px-3 py-1.5 border border-slate-300 rounded-md text-xs font-medium focus:ring-1 focus:ring-emerald-500 outline-none">
+          ${options}
+        </select>
+        <button type="button" onclick="this.parentElement.remove()" class="text-red-500 hover:text-red-700 px-2 py-1 text-xs">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      `;
+      container.appendChild(row);
+    }
+
+    function hitungRentangKegiatan() {
+      const tglMulai = document.getElementById('inputTanggalMulai').value;
+      const tglSelesai = document.getElementById('inputTanggalSelesai').value;
+
+      if (!tglMulai) {
+        const elH = document.getElementById('previewHari');
+        const elT = document.getElementById('previewTanggal');
+        if (elH) elH.innerText = '-';
+        if (elT) elT.innerText = '-';
+        return { teksHari: '', teksTanggal: '', lamaHari: 1, tglBerangkatStr: '', tglKembaliStr: '' };
+      }
+
+      const namaHari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+      function toTglIndo(d) {
+        return `${d.getDate()} ${namaBulan[d.getMonth()]} ${d.getFullYear()}`;
+      }
+
+      const d1 = new Date(tglMulai + 'T00:00:00');
+      const hari1 = namaHari[d1.getDay()];
+      
+      const dSelesai = (tglSelesai && tglSelesai >= tglMulai) ? new Date(tglSelesai + 'T00:00:00') : new Date(tglMulai + 'T00:00:00');
+      const hari2 = namaHari[dSelesai.getDay()];
+
+      const diffTime = dSelesai.getTime() - d1.getTime();
+      const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
+      const lamaHari = diffDays > 0 ? diffDays : 1;
+
+      let teksHari = hari1;
+      let teksTanggal = toTglIndo(d1);
+
+      if (lamaHari > 1) {
+        teksHari = (lamaHari === 2) ? `${hari1} dan ${hari2}` : `${hari1} s.d ${hari2}`;
+        teksTanggal = `${toTglIndo(d1)} s.d ${toTglIndo(dSelesai)}`;
+      }
+
+      const tglBerangkatStr = toTglIndo(d1);
+      const dKembali = new Date(dSelesai);
+      dKembali.setDate(dKembali.getDate() + 1);
+      const tglKembaliStr = toTglIndo(dKembali);
+
+      const elHari = document.getElementById('previewHari');
+      const elTgl = document.getElementById('previewTanggal');
+      if (elHari) elHari.innerText = teksHari;
+      if (elTgl) elTgl.innerText = teksTanggal;
+
+      return {
+        teksHari,
+        teksTanggal,
+        lamaHari,
+        tglBerangkatStr,
+        tglKembaliStr,
+        tglMulaiAsli: tglMulai,
+        tglSelesaiAsli: tglSelesai || tglMulai
+      };
+    }
+
+    function kumpulkanDataDariForm() {
+      const selectElements = document.querySelectorAll('.select-petugas');
+      const listPetugas = [];
+      selectElements.forEach(sel => {
+        const pId = sel.value;
+        const pData = masterData.pegawai.find(p => p.id === pId);
+        if (pData) {
+          listPetugas.push({
+            id: pData.id,
+            nama: pData.nama,
+            nip: pData.nip ? String(pData.nip).replace(/^'+/, '').trim() : '-',
+            pangkat: pData.pangkat,
+            jabatan: pData.jabatan
+          });
+        }
+      });
+
+      const rentang = hitungRentangKegiatan();
+
+      return {
+        idTrans: document.getElementById('inputIdTrans').value || '',
+        noUrut: document.getElementById('inputNoUrut').value,
+        noSpt: document.getElementById('inputNoSpt').value,
+        tanggalSpt: document.getElementById('inputTanggalSpt').value,
+        dasar: document.getElementById('inputDasar').value,
+        untuk: document.getElementById('inputUntuk').value,
+        hari: rentang.teksHari,
+        tanggalKegiatan: rentang.teksTanggal,
+        tglMulaiAsli: rentang.tglMulaiAsli,
+        tglSelesaiAsli: rentang.tglSelesaiAsli,
+        tglBerangkatStr: rentang.tglBerangkatStr,
+        tglKembaliStr: rentang.tglKembaliStr,
+        lamaHari: rentang.lamaHari,
+        waktu: document.getElementById('inputWaktu').value,
+        tempat: document.getElementById('inputTempat').value,
+        petugas: listPetugas
+      };
+    }
+
+    function previewDariForm() {
+      const data = kumpulkanDataDariForm();
+      if (!data.noUrut || !data.dasar || !data.untuk || data.petugas.length === 0) {
+        alert('Mohon lengkapi Nomor Urut, Dasar Pertimbangan, Untuk, dan minimal 1 orang Petugas sebelum preview.');
+        return;
+      }
+
+      currentActiveRecord = data;
+      renderDokumenKePrintArea(data);
+      tampilkanModalPreviewDuaHalaman();
+    }
+
+    function bukaModalPreviewRecord(idTrans) {
+      const rec = dashboardRecords.find(r => r.idTrans === idTrans);
+      if (!rec) return;
+      currentActiveRecord = rec;
+      renderDokumenKePrintArea(rec);
+      tampilkanModalPreviewDuaHalaman();
+    }
+
+    // FIX UTAMA: Kloning elemen ke preview TANPA atribut id agar tidak bentrok dengan #printArea saat window.print()
+    function kloningTanpaId(el) {
+      const clone = el.cloneNode(true);
+      clone.removeAttribute('id');
+      clone.style.display = 'block';
+      clone.querySelectorAll('[id]').forEach(child => child.removeAttribute('id'));
+      return clone;
+    }
+
+    function tampilkanModalPreviewDuaHalaman() {
+      const sptContainer = document.getElementById('printSptContainer');
+      const spdContainer = document.getElementById('printSpdContainer');
+
+      const sptWrap = document.getElementById('previewSptWrapper');
+      const spdWrap = document.getElementById('previewSpdWrapper');
+
+      sptWrap.innerHTML = '';
+      spdWrap.innerHTML = '';
+
+      if (sptContainer) sptWrap.appendChild(kloningTanpaId(sptContainer));
+      if (spdContainer) spdWrap.appendChild(kloningTanpaId(spdContainer));
+
+      const modal = document.getElementById('modalPreview');
+      const modalBody = document.getElementById('modalPreviewBody');
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (modalBody) modalBody.scrollTop = 0;
+      }
+    }
+
+    function tutupModalPreview() {
+      document.getElementById('modalPreview').classList.add('hidden');
+      document.getElementById('previewSptWrapper').innerHTML = '';
+      document.getElementById('previewSpdWrapper').innerHTML = '';
+    }
+
+    function cetakDariPreview(jenis) {
+      if (!currentActiveRecord) return;
+      tutupModalPreview();
+      setTimeout(() => {
+        if (jenis === 'SEMUA') {
+          cetakSemua(currentActiveRecord.idTrans);
+        } else {
+          cetakDokumen(currentActiveRecord.idTrans, jenis);
+        }
+      }, 150);
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnSimpan');
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Menyimpan & Membuat SPD...`;
+
+      const payload = kumpulkanDataDariForm();
+
+      if (payload.petugas.length === 0) {
+        alert('Pilih minimal 1 orang pegawai!');
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan & Buat SPD Otomatis`;
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan & Buat SPD Otomatis`;
+          if (res.success) {
+            alert(res.message);
+            document.getElementById('formSurat').reset();
+            document.getElementById('inputIdTrans').value = '';
+            switchView('dashboard');
+          } else {
+            alert(res.message);
+          }
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> Simpan & Buat SPD Otomatis`;
+          alert('Terjadi kesalahan server: ' + err);
+        })
+        .simpanSuratKhusus(payload);
+    }
+
+    function editSurat(idTrans) {
+      const rec = dashboardRecords.find(r => r.idTrans === idTrans);
+      if (!rec) return;
+
+      document.getElementById('formTitle').innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Surat Tugas & SPD (${rec.noSpt})`;
+      document.getElementById('inputIdTrans').value = rec.idTrans;
+      document.getElementById('inputNoUrut').value = rec.noUrut || '';
+      document.getElementById('inputNoSpt').value = rec.noSpt || '';
+      document.getElementById('inputTanggalSpt').value = rec.tanggalSpt || '';
+      document.getElementById('inputDasar').value = rec.dasar || '';
+      document.getElementById('inputUntuk').value = rec.untuk || '';
+      
+      document.getElementById('inputTanggalMulai').value = rec.tglMulaiAsli || rec.tanggalSpt || '';
+      document.getElementById('inputTanggalSelesai').value = (rec.tglSelesaiAsli && rec.tglSelesaiAsli !== rec.tglMulaiAsli) ? rec.tglSelesaiAsli : '';
+      hitungRentangKegiatan();
+
+      document.getElementById('inputWaktu').value = rec.waktu || '08:00 WIB – Selesai';
+      document.getElementById('inputTempat').value = rec.tempat || '';
+
+      const container = document.getElementById('containerPetugas');
+      container.innerHTML = '';
+      if (rec.petugas && rec.petugas.length > 0) {
+        rec.petugas.forEach(p => {
+          tambahBarisPetugas(p.id);
+        });
+      } else {
+        tambahBarisPetugas();
+      }
+
+      switchView('input');
+    }
+
+    function hapusSuratKhusus(idTrans) {
+      if (!confirm('PERINGATAN ADMIN: Apakah Anda yakin ingin menghapus surat ini dari database? Data yang dihapus tidak dapat dipulihkan.')) {
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res.message);
+          if (res.success) {
+            loadDashboard();
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert('Gagal menghapus: ' + err);
+        })
+        .hapusSuratKhusus(idTrans);
+    }
+
+    function renderDokumenKePrintArea(rec) {
+      let tglBerangkat = rec.tglBerangkatStr;
+      let tglKembali = rec.tglKembaliStr;
+      const tglSptFormatted = formatTglIndo(rec.tanggalSpt);
+
+      if (!tglBerangkat && rec.tglMulaiAsli) {
+        const namaBulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+        const d1 = new Date(rec.tglMulaiAsli + 'T00:00:00');
+        tglBerangkat = `${d1.getDate()} ${namaBulan[d1.getMonth()]} ${d1.getFullYear()}`;
+        
+        const dAkhir = rec.tglSelesaiAsli ? new Date(rec.tglSelesaiAsli + 'T00:00:00') : new Date(d1);
+        dAkhir.setDate(dAkhir.getDate() + 1);
+        tglKembali = `${dAkhir.getDate()} ${namaBulan[dAkhir.getMonth()]} ${dAkhir.getFullYear()}`;
+      } else if (!tglBerangkat) {
+        tglBerangkat = rec.tanggalKegiatan || '-';
+        tglKembali = rec.tanggalKegiatan || '-';
+      }
+
+      // 1. POPULATE SPT
+      document.getElementById('sptNomorDoc').innerText = `NOMOR : ${rec.noSpt}`;
+      document.getElementById('sptDasarDoc').innerText = rec.dasar;
+      document.getElementById('sptUntukDoc').innerText = rec.untuk;
+      document.getElementById('sptHariDoc').innerText = rec.hari || '-';
+      document.getElementById('sptTanggalKegiatanDoc').innerText = rec.tanggalKegiatan || '-';
+      document.getElementById('sptWaktuDoc').innerText = rec.waktu;
+      document.getElementById('sptTempatDoc').innerText = rec.tempat;
+      document.getElementById('sptTanggalDitetapkanDoc').innerText = `Pada tanggal : ${tglSptFormatted}`;
+
+      const sptPetugasHtml = rec.petugas.map((p, idx) => `
+        <div style="margin-bottom: 5px;">
+          <table style="width: 100%;">
+            <tr>
+              <td style="width: 25px; vertical-align: top;">${idx + 1}.</td>
+              <td style="width: 90px; vertical-align: top;">Nama</td>
+              <td style="width: 15px; vertical-align: top;">:</td>
+              <td style="font-weight: bold; vertical-align: top;">${p.nama}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>NIP</td>
+              <td>:</td>
+              <td>${p.nip}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Pangkat/Gol</td>
+              <td>:</td>
+              <td>${p.pangkat}</td>
+            </tr>
+            <tr>
+              <td></td>
+              <td>Jabatan</td>
+              <td>:</td>
+              <td>${p.jabatan}</td>
+            </tr>
+          </table>
+        </div>
+      `).join('');
+      document.getElementById('sptPetugasDocList').innerHTML = sptPetugasHtml;
+
+      // 2. POPULATE SPD
+      document.getElementById('spdDasarDoc').innerText = rec.dasar;
+      document.getElementById('spdTempatDoc').innerText = rec.tempat;
+      
+      const lamaHariStr = (rec.lamaHari && rec.lamaHari > 1) ? `${rec.lamaHari} Hari` : '1 (Satu) Hari';
+      document.getElementById('spdLamanyaDoc').innerText = lamaHariStr;
+
+      document.getElementById('spdTanggalBerangkatDoc').innerText = tglBerangkat;
+      document.getElementById('spdHarusTibaDoc').innerText = tglKembali;
+      document.getElementById('spdTanggalDitetapkanDoc').innerText = `Pada tanggal : ${tglSptFormatted}`;
+
+      document.getElementById('spdVisumTiba1').innerText = rec.tempat;
+      document.getElementById('spdVisumTgl1').innerText = tglBerangkat;
+      document.getElementById('spdVisumKe1').innerText = rec.tempat;
+      document.getElementById('spdVisumTglKirim1').innerText = tglBerangkat;
+
+      document.getElementById('spdVisumTglKembali').innerText = tglKembali;
+      document.getElementById('spdVisumDari2').innerText = rec.tempat;
+      document.getElementById('spdVisumTglPulang').innerText = tglKembali;
+
+      const abjad = ['a.', 'b.', 'c.', 'd.', 'e.'];
+      const spdPetugasHtml = rec.petugas.map((p, idx) => {
+        const isKapus = p.jabatan && p.jabatan.toLowerCase().includes('kepala');
+        const noSpdItem = isKapus ? '-' : `${masterData.config.kodeSpd || '000.1.2.3'}/${idx + 1}/SPD-BOK/PKM-MSK/${masterData.config.bulanRomawi || 'XI'}/${masterData.config.tahun || '2026'}`;
+        return `
+          <tr>
+            <td style="text-align: center; border-right: 1px solid #000; padding: 3px;">${abjad[idx] || (idx+1)+'.'}</td>
+            <td style="border-right: 1px solid #000; padding: 3px;">
+              <strong>${p.nama}</strong><br>
+              NIP. ${p.nip}
+            </td>
+            <td style="border-right: 1px solid #000; padding: 3px;">${p.pangkat}</td>
+            <td style="border-right: 1px solid #000; padding: 3px;">${p.jabatan}</td>
+            <td style="text-align: center; padding: 3px; font-size: 8pt;">${noSpdItem}</td>
+          </tr>
+        `;
+      }).join('');
+      document.getElementById('spdPetugasTableDoc').innerHTML = spdPetugasHtml;
+    }
+
+    function cetakDokumen(idTrans, jenis) {
+      let rec = dashboardRecords.find(r => r.idTrans === idTrans);
+      if (!rec && currentActiveRecord) {
+        rec = currentActiveRecord;
+      }
+      if (!rec) return;
+
+      renderDokumenKePrintArea(rec);
+      const printArea = document.getElementById('printArea');
+      const sptDiv = document.getElementById('printSptContainer');
+      const spdDiv = document.getElementById('printSpdContainer');
+      const pageBreak = document.getElementById('printPageBreak');
+
+      printArea.classList.remove('hidden');
+      pageBreak.style.display = 'none';
+
+      if (jenis === 'SPT') {
+        sptDiv.style.display = 'block';
+        spdDiv.style.display = 'none';
+      } else {
+        sptDiv.style.display = 'none';
+        spdDiv.style.display = 'block';
+      }
+
+      window.print();
+      printArea.classList.add('hidden');
+    }
+
+    function cetakSemua(idTrans) {
+      let rec = dashboardRecords.find(r => r.idTrans === idTrans);
+      if (!rec && currentActiveRecord) {
+        rec = currentActiveRecord;
+      }
+      if (!rec) return;
+
+      renderDokumenKePrintArea(rec);
+      const printArea = document.getElementById('printArea');
+      const sptDiv = document.getElementById('printSptContainer');
+      const spdDiv = document.getElementById('printSpdContainer');
+      const pageBreak = document.getElementById('printPageBreak');
+
+      printArea.classList.remove('hidden');
+      sptDiv.style.display = 'block';
+      pageBreak.style.display = 'block';
+      spdDiv.style.display = 'block';
+
+      window.print();
+      printArea.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

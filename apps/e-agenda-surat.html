@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="../config.js"></script>
+  <script src="./gas-bridge.js" data-gas-app="e-agenda"></script>
+  <meta charset="UTF-8">
+  <title>E-Surat &amp; Dokumen - UPTD Puskesmas Mensiku</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .emerald-gradient { background: linear-gradient(135deg, #064e3b 0%, #047857 50%, #059669 100%); }
+
+    /* Animasi teks berjalan pelan */
+    .marquee-wrapper {
+      overflow: hidden;
+      position: relative;
+      width: 100%;
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+      animation: slowMarquee 45s linear infinite;
+    }
+    .marquee-wrapper:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    @keyframes slowMarquee {
+      0%   { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+
+    #printOverlay {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: 215mm 330mm portrait; /* Ukuran kertas F4 / Folio */
+        margin: 20mm 20mm 20mm 30mm; /* Atas 2cm, Kanan 2cm, Bawah 2cm, Kiri 3cm */
+      }
+      body.printing-mode * {
+        visibility: hidden !important;
+      }
+      body.printing-mode #printOverlay,
+      body.printing-mode #printOverlay * {
+        visibility: visible !important;
+      }
+      body.printing-mode #printOverlay {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Header Instansi -->
+  <header class="emerald-gradient text-white shadow-xl border-b border-emerald-900 sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3.5">
+        <div class="w-11 h-11 bg-white rounded-xl shadow-md flex items-center justify-center p-2 text-emerald-800 text-xl font-black">
+          <i class="fa-solid fa-hospital"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-[11px] tracking-wider uppercase text-emerald-200 font-semibold">Dinas Kesehatan Kab. Sintang</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold tracking-widest uppercase">
+              BYOH TM
+            </span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight">UPTD PUSKESMAS MENSIKU</h1>
+          <p class="text-[11px] text-emerald-100/90 -mt-0.5">Sistem Tata Naskah Dinas, Manajemen Dokumen &amp; SKD</p>
+        </div>
+      </div>
+
+      <!-- Jam & Tanggal Otomatis + Nav Utama -->
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="bg-emerald-950/50 border border-emerald-400/30 px-3.5 py-2 rounded-xl text-right">
+          <div id="liveDate" class="text-[11px] font-semibold text-emerald-200">Memuat tanggal...</div>
+          <div id="liveClock" class="text-xs sm:text-sm font-extrabold font-mono text-white tracking-wide">--:--:-- WIB</div>
+        </div>
+
+        <div class="flex items-center bg-emerald-900/40 p-1.5 rounded-xl border border-emerald-500/30">
+          <button id="tabDashboardBtn" onclick="switchTab('dashboard')" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-emerald-900 shadow transition-all flex items-center gap-2">
+            <i class="fa-solid fa-folder-open"></i> Dashboard &amp; Arsip
+          </button>
+          <button id="tabInputBtn" onclick="bukaFormInput(activeDashboardKategori === 'ALL' ? 'SURAT KELUAR' : activeDashboardKategori)" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-emerald-100 hover:text-white transition-all flex items-center gap-2">
+            <i class="fa-solid fa-circle-plus"></i> Input Dokumen Baru
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5 flex-1 no-print">
+
+    <!-- Catatan Berjalan Pelan di Atas -->
+    <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-xl py-2.5 px-4 shadow-sm flex items-center gap-3">
+      <span class="shrink-0 px-2.5 py-1 rounded-md bg-amber-500 text-white text-[11px] font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+        <i class="fa-solid fa-triangle-exclamation"></i> Catatan
+      </span>
+      <div class="marquee-wrapper text-xs sm:text-sm font-semibold">
+        <div class="marquee-track">
+          Sebelum input nomor surat, harap perhatikan aturan tata naskah dan sesuaikan kode klasifikasi arsip sesuai standar. &nbsp;&nbsp;&nbsp;&bull;&nbsp;&nbsp;&nbsp; Pastikan nomor urut, rentang tanggal rekap F4, serta data pasien &amp; dokter pemeriksa SKD sudah sesuai sebelum disimpan/dicetak.
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= VIEW 1: DASHBOARD ARSIP ================= -->
+    <div id="viewDashboard" class="space-y-5">
+
+      <!-- Menu Tombol Khusus Per Jenis Surat (Dashboard) -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 px-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Pilih Buku Agenda / Jenis Naskah:</span>
+          <div class="flex items-center gap-3">
+            <button onclick="bukaFormInput('SKD')" class="text-xs font-extrabold text-teal-700 hover:text-teal-900 flex items-center gap-1 bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200">
+              <i class="fa-solid fa-stethoscope"></i> Buat SKD Baru
+            </button>
+            <button onclick="bukaFormInput(activeDashboardKategori === 'ALL' ? 'SURAT KELUAR' : activeDashboardKategori)" class="text-xs font-bold text-emerald-700 hover:text-emerald-800 flex items-center gap-1">
+              <i class="fa-solid fa-plus-circle"></i> Tambah <span id="lblQuickAdd">Surat Keluar</span>
+            </button>
+          </div>
+        </div>
+        <div id="dashboardMenuButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Bar Statistik Cepat -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-file-circle-check"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Ditampilkan</p>
+            <h3 id="statTotal" class="text-2xl font-bold text-slate-800">0</h3>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-paper-plane"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Sudah Ada Berkas</p>
+            <h3 id="statBerkasAda" class="text-2xl font-bold text-slate-800">0</h3>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-clock"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">Belum Upload File</p>
+            <h3 id="statBerkasKosong" class="text-2xl font-bold text-slate-800">0</h3>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-lg">
+            <i class="fa-solid fa-hashtag"></i>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium">No. Urut Terakhir</p>
+            <h3 id="statLastNo" class="text-2xl font-bold text-slate-800">-</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter, Rentang Tanggal & Ekspor / Rekap F4 -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3 items-end">
+          <div class="flex-1 w-full">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">Cari Naskah / Nomor / Perihal / Nama SKD</label>
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+              <input type="text" id="filterKeyword" oninput="renderTable()" placeholder="Ketik kata kunci pencarian..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 text-sm">
+            </div>
+          </div>
+
+          <div class="w-full sm:w-32">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">Tahun</label>
+            <select id="filterTahun" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+              <option value="">Semua</option>
+              <option value="2027">2027</option>
+              <option value="2026">2026</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+
+          <div class="w-full sm:w-36">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">Bulan</label>
+            <select id="filterBulan" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+              <option value="">Semua</option>
+              <option value="1">Januari</option>
+              <option value="2">Februari</option>
+              <option value="3">Maret</option>
+              <option value="4">April</option>
+              <option value="5">Mei</option>
+              <option value="6">Juni</option>
+              <option value="7">Juli</option>
+              <option value="8">Agustus</option>
+              <option value="9">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+          </div>
+
+          <div class="w-full sm:w-40">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">Dari Tanggal</label>
+            <input type="date" id="filterTglMulai" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+          </div>
+
+          <div class="w-full sm:w-40">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1 uppercase">Sampai Tanggal</label>
+            <input type="date" id="filterTglAkhir" onchange="renderTable()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="resetFilters()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-200">
+              <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filter
+            </button>
+            <button onclick="muatDataArsip(true)" class="px-3.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-300">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Data
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="exportToExcel()" class="px-3.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border border-emerald-300">
+              <i class="fa-solid fa-file-excel text-emerald-600"></i> Ekspor Excel
+            </button>
+            <button onclick="cetakRekapF4('pdf')" class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-800 rounded-xl text-xs font-extrabold flex items-center gap-1.5 border border-rose-300">
+              <i class="fa-solid fa-file-pdf text-rose-600"></i> Ekspor PDF (F4)
+            </button>
+            <button onclick="cetakRekapF4('print')" class="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+              <i class="fa-solid fa-print"></i> Cetak Rekap F4
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Daftar Berkas & Dokumen -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold uppercase text-xs">
+                <th class="p-3.5 text-center w-14">Urut</th>
+                <th class="p-3.5">Jenis Naskah</th>
+                <th class="p-3.5">Nomor Dokumen</th>
+                <th class="p-3.5">Tanggal</th>
+                <th class="p-3.5">Perihal / Nama &amp; Keperluan SKD</th>
+                <th class="p-3.5">TTD / Dokter / Pengirim</th>
+                <th class="p-3.5 text-center">Aksi &amp; Berkas</th>
+              </tr>
+            </thead>
+            <tbody id="tabelBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="7" class="p-8 text-center text-slate-400">
+                  <i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-600 mb-2"></i>
+                  <p>Memuat data dari Google Sheets...</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= VIEW 2: FORM INPUT / EDIT DOKUMEN ================= -->
+    <div id="viewInput" class="hidden space-y-5">
+
+      <!-- Menu Tombol Pilih Jenis Input Terpisah -->
+      <div class="max-w-5xl mx-auto bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-2 px-1">Pilih Form Input Naskah:</span>
+        <div id="inputMenuButtons" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <div class="max-w-5xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
+        <div class="border-b border-slate-100 pb-4 mb-6 flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <h2 id="formTitle" class="text-xl font-black text-slate-800 flex items-center gap-2">
+              <i class="fa-solid fa-file-signature text-emerald-600"></i> Input Surat Keluar
+            </h2>
+            <p id="formSubtitle" class="text-xs text-slate-500">Nomor urut otomatis melanjutkan nomor terakhir yang sudah terpakai.</p>
+          </div>
+          <button onclick="resetFormToCreate(); switchTab('dashboard')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-xs text-rose-600 font-bold hover:bg-rose-100">
+            <i class="fa-solid fa-arrow-left"></i> Kembali ke Dashboard
+          </button>
+        </div>
+
+        <form id="docForm" onsubmit="handleFormSubmit(event)" class="space-y-5">
+          <input type="hidden" id="editRowIndex" value="">
+          <input type="hidden" id="inpJenisDokumen" value="SURAT KELUAR">
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Tanggal Dokumen / Surat *</label>
+              <input type="date" id="inpTanggal" required onchange="updateAutoNomor()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5 flex justify-between">
+                <span>Nomor Urut (Otomatis)</span>
+                <span id="btnHitungUlang" class="text-[11px] text-emerald-600 font-bold cursor-pointer hover:underline" onclick="updateAutoNomor(true)">
+                  <i class="fa-solid fa-arrows-rotate"></i> Cek Nomor Terakhir
+                </span>
+              </label>
+              <input type="number" id="inpNoUrut" required oninput="previewGeneratedNo()" class="w-full px-3.5 py-2.5 rounded-xl border border-emerald-400 bg-emerald-50/40 font-extrabold text-emerald-900 text-sm">
+            </div>
+          </div>
+
+          <div id="fieldKodeContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div id="wrapperKodeSuratKeluar">
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Kode Arsip / Klasifikasi *</label>
+              <input type="text" id="inpKode" value="900.1.3.5" oninput="previewGeneratedNo()" placeholder="Misal: 900.1.3.5 / 440 / 400.7.22.1" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div id="wrapperKodeSOP" class="hidden">
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Kode Puskesmas</label>
+              <input type="text" id="inpKodePuskesmas" value="SOP-MSk" oninput="previewGeneratedNo()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+            </div>
+            <div id="wrapperNomorSuratAsli" class="hidden sm:col-span-2">
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Nomor Surat Masuk (Dari Pengirim) *</label>
+              <input type="text" id="inpNomorSuratAsli" oninput="previewGeneratedNo()" placeholder="Contoh: 440/123/DINKES-STG/2026" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <div class="p-4 bg-emerald-50/80 rounded-xl border border-emerald-200">
+            <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">Preview Nomor Dokumen:</span>
+            <div id="previewNomor" class="text-base font-extrabold text-emerald-950 font-mono mt-1 break-all">
+              Menghitung...
+            </div>
+          </div>
+
+          <!-- ================= BLOK 1: FORM STANDAR (NON-SKD) ================= -->
+          <div id="standardDocFields" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Perihal / Uraian / Nama Naskah *</label>
+              <textarea id="inpPerihal" rows="2" placeholder="Tuliskan keterangan perihal atau judul naskah..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-emerald-500"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div id="wrapperTtd">
+                <label id="lblTtd" class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Pejabat Penandatangan *</label>
+                <input type="text" id="inpTtd" value="MARYONO, SKM" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div id="wrapperPengirim" class="hidden">
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Instansi / Pengirim Surat *</label>
+                <input type="text" id="inpPengirim" placeholder="Contoh: Dinas Kesehatan Kab. Sintang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              </div>
+              <div id="wrapperPenerima">
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Penerima Surat / Tujuan</label>
+                <input type="text" id="inpPenerima" placeholder="Contoh: Dinas Kesehatan Kab. Sintang" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              </div>
+            </div>
+
+            <div id="wrapperPemohon" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Yang Memerlukan Surat</label>
+                <input type="text" id="inpPemohon" placeholder="Nama staf / pemohon" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm">
+              </div>
+            </div>
+          </div>
+
+          <!-- ================= BLOK 2: FORM KHUSUS SKD (SURAT KETERANGAN DOKTER) ================= -->
+          <div id="skdFormSection" class="hidden space-y-5">
+
+            <!-- Identitas Pasien & Keperluan -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-800 flex items-center gap-2 border-b border-slate-200 pb-2">
+                <i class="fa-solid fa-user-check"></i> Data Identitas Pemohon &amp; Keperluan SKD
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Lengkap *</label>
+                  <input type="text" id="skdNama" placeholder="Contoh: ANIYATI AZIZAH" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase">
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tempat Lahir *</label>
+                  <input type="text" id="skdTempatLahir" placeholder="Contoh: BINJAI HULU" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tanggal Lahir *</label>
+                    <input type="date" id="skdTanggalLahir" onchange="hitungUmurOtomatis()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Umur (Thn)</label>
+                    <input type="text" id="skdUmur" placeholder="24 Thn" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jenis Kelamin *</label>
+                  <select id="skdJenisKelamin" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    <option value="LAKI-LAKI">LAKI-LAKI</option>
+                    <option value="PEREMPUAN">PEREMPUAN</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Agama *</label>
+                  <select id="skdAgama" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    <option value="ISLAM">ISLAM</option>
+                    <option value="KRISTEN PROTESTAN">KRISTEN PROTESTAN</option>
+                    <option value="KATOLIK">KATOLIK</option>
+                    <option value="HINDU">HINDU</option>
+                    <option value="BUDDHA">BUDDHA</option>
+                    <option value="KONGHUCU">KONGHUCU</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Status Perkawinan *</label>
+                  <select id="skdStatusPerkawinan" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    <option value="BELUM KAWIN">BELUM KAWIN</option>
+                    <option value="KAWIN">KAWIN</option>
+                    <option value="CERAI HIDUP">CERAI HIDUP</option>
+                    <option value="CERAI MATI">CERAI MATI</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Keperluan Surat *</label>
+                  <input type="text" id="skdKeperluan" placeholder="Contoh: MELAMAR KERJA / PERSYARATAN CPNS / PENDIDIKAN" class="w-full px-3.5 py-2 rounded-xl border border-teal-400 bg-teal-50/30 font-semibold text-sm uppercase">
+                </div>
+
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Alamat Lengkap *</label>
+                  <textarea id="skdAlamat" rows="2" placeholder="Contoh: DUSUN SIDO MAKMUR, RT/RW 014/004, DESA BINJAI HULU, KEC. BINJAI HULU, KAB. SINTANG" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm uppercase"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hasil Pemeriksaan Fisik Utama & Tambahan -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-800 flex items-center gap-2 border-b border-slate-200 pb-2">
+                <i class="fa-solid fa-heart-pulse"></i> Catatan Hasil Pemeriksaan Kesehatan
+              </h3>
+
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Tinggi Badan (cm)</label>
+                  <input type="text" id="skdTinggi" placeholder="158" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Berat Badan (kg)</label>
+                  <input type="text" id="skdBerat" placeholder="80" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Tekanan Darah (mmHg)</label>
+                  <input type="text" id="skdTensi" placeholder="110/80" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Golongan Darah</label>
+                  <select id="skdGolDarah" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <option value="-">-</option>
+                    <option value="A">A</option>
+                    <option value="B">B</option>
+                    <option value="AB">AB</option>
+                    <option value="O">O</option>
+                  </select>
+                </div>
+                <div class="col-span-2 sm:col-span-1">
+                  <label class="block text-[11px] font-bold text-slate-700 uppercase mb-1">Tes Buta Warna</label>
+                  <select id="skdButaWarna" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <option value="TIDAK BUTA WARNA">TIDAK BUTA WARNA</option>
+                    <option value="BUTA WARNA PARSIAL">BUTA WARNA PARSIAL</option>
+                    <option value="BUTA WARNA TOTAL">BUTA WARNA TOTAL</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Pemeriksaan Tambahan -->
+              <div class="pt-2 border-t border-slate-200/80">
+                <span class="text-[11px] font-bold text-slate-500 uppercase block mb-2">Pemeriksaan Tambahan (Opsional — Otomatis tampil di surat jika diisi):</span>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">GDS</label>
+                    <input type="text" id="skdGds" placeholder="Contoh: 98 mg/dL" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kolesterol</label>
+                    <input type="text" id="skdKolesterol" placeholder="Contoh: 170 mg/dL" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Suhu</label>
+                    <input type="text" id="skdSuhu" placeholder="Contoh: 36,5 °C" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Pemeriksaan Fisik Umum</label>
+                    <input type="text" id="skdFisikUmum" placeholder="Contoh: Dalam Batas Normal" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kaca Mata</label>
+                    <input type="text" id="skdKacaMata" placeholder="Contoh: Tidak / Ya" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">Tes Kehamilan</label>
+                    <input type="text" id="skdTesKehamilan" placeholder="Contoh: Negatif (-)" class="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pilihan Dokter Pemeriksa (Dropdown + Manual) -->
+            <div class="p-4 sm:p-5 rounded-2xl bg-teal-50/50 border border-teal-200 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-teal-200/70 pb-2">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-teal-900 flex items-center gap-2">
+                  <i class="fa-solid fa-user-doctor"></i> Dokter Pemeriksa / Penandatangan SKD
+                </h3>
+                <span class="text-[11px] text-teal-700 font-semibold">Pilih dari daftar atau pilih Input Manual jika ada dokter baru</span>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Pilih Dokter *</label>
+                <select id="skdSelectDokter" onchange="onPilihDokterChange()" class="w-full px-3.5 py-2.5 rounded-xl border border-teal-400 bg-white font-bold text-slate-800 text-sm">
+                  <option value="0">1. dr. DESY REBECA BELAVONIA (Penanggung Jawab Medis)</option>
+                  <option value="1">2. dr. EDY (Dokter Umum)</option>
+                  <option value="2" selected>3. dr. WENNI JUNIARNI TRIPANI (Dokter Umum)</option>
+                  <option value="MANUAL">+ Input Nama Dokter Baru (Manual)</option>
+                </select>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Dokter *</label>
+                  <input type="text" id="skdNamaDokter" oninput="sinkronkanJabatanDokter()" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Jabatan *</label>
+                  <input type="text" id="skdJabatanDokter" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Pangkat / Golongan / Status</label>
+                  <input type="text" id="skdPangkatDokter" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">NIP</label>
+                  <input type="text" id="skdNipDokter" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nomor SIP (SIPD)</label>
+                  <input type="text" id="skdSipDokter" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Lampiran Berkas -->
+          <div class="border-t border-slate-100 pt-4">
+            <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Lampiran Berkas PDF / Foto (Opsional)</label>
+            <div class="flex flex-wrap items-center gap-3">
+              <label class="cursor-pointer px-4 py-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-folder-open text-emerald-600"></i> Pilih PDF / Gambar
+                <input type="file" id="inpFile" accept="application/pdf,image/*" onchange="handleFileSelect(event)" class="hidden">
+              </label>
+
+              <label class="cursor-pointer px-4 py-2.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl text-xs font-bold text-emerald-800 flex items-center gap-2">
+                <i class="fa-solid fa-camera text-emerald-600"></i> Ambil Foto Dokumen
+                <input type="file" id="inpCamera" accept="image/*" capture="environment" onchange="handleFileSelect(event)" class="hidden">
+              </label>
+
+              <span id="labelFileName" class="text-xs text-slate-500 italic">Belum ada berkas dipilih</span>
+            </div>
+
+            <div id="imagePreviewContainer" class="hidden mt-3">
+              <img id="imagePreview" src="" class="max-h-48 rounded-lg border shadow-sm">
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <button type="button" onclick="resetFormToCreate(); switchTab('dashboard')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">
+              Batal
+            </button>
+            <button type="button" id="btnPreviewSkdForm" onclick="previewSkdDariForm()" class="hidden px-5 py-2.5 bg-teal-600 hover:bg-teal-700 text-white rounded-xl text-sm font-bold shadow-md flex items-center gap-2">
+              <i class="fa-solid fa-print"></i> Preview &amp; Cetak SKD
+            </button>
+            <button type="submit" id="btnSubmit" class="px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold shadow-md shadow-emerald-700/20 flex items-center gap-2">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Simpan Dokumen
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer Aplikasi dengan Branding BYOH TM (Tidak ikut tercetak) -->
+  <footer class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 text-xs text-slate-500 flex flex-wrap justify-between items-center gap-2 border-t border-slate-200/70 no-print">
+    <div>
+      <span class="font-extrabold text-emerald-800 tracking-wide">BYOH TM</span> &bull; Sistem E-Arsip &amp; SKD UPTD Puskesmas Mensiku
+    </div>
+    <div>Kabupaten Sintang, Kalimantan Barat</div>
+  </footer>
+
+  <!-- Overlay Cetak Rekap F4 / Surat Keterangan Dokter -->
+  <div id="printOverlay" class="fixed inset-0 bg-slate-900/75 z-50 overflow-y-auto p-4 sm:p-8">
+    <div class="max-w-[820px] mx-auto bg-white rounded-2xl shadow-2xl p-6 sm:p-10 text-slate-900">
+      <div class="flex justify-between items-center pb-4 mb-6 border-b border-slate-200 no-print">
+        <span id="printOverlayTitle" class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+          <i class="fa-solid fa-file-lines"></i> Pratinjau Cetak Kertas F4 (215mm x 330mm)
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="window.print()" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+            <i class="fa-solid fa-print"></i> Cetak / Simpan PDF
+          </button>
+          <button onclick="closePrintOverlay()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">
+            Tutup
+          </button>
+        </div>
+      </div>
+      <div id="printContentArea"></div>
+    </div>
+  </div>
+
+  <input type="file" id="quickUploadInput" class="hidden" accept="application/pdf,image/*" onchange="handleQuickUpload(event)">
+  <div id="toast" class="fixed bottom-5 right-5 max-w-sm px-5 py-4 rounded-xl shadow-2xl text-white font-medium text-sm transition-all transform translate-y-24 opacity-0 z-50 no-print"></div>
+
+  <script>
+    var FONT_BOOKMAN = "'Bookman Old Style', 'URW Bookman L', 'DejaVu Serif', Georgia, serif";
+
+    var KATEGORI_LIST = [
+      { id: "SURAT KELUAR", label: "Surat Keluar", icon: "fa-paper-plane" },
+      { id: "SURAT MASUK", label: "Surat Masuk", icon: "fa-inbox" },
+      { id: "SURAT KEPUTUSAN", label: "SK", icon: "fa-certificate" },
+      { id: "SOP", label: "SOP", icon: "fa-list-check" },
+      { id: "PEDOMAN", label: "Pedoman", icon: "fa-book" },
+      { id: "PANDUAN", label: "Panduan", icon: "fa-compass" },
+      { id: "KAK", label: "KAK", icon: "fa-file-lines" },
+      { id: "REKAM BUKTI", label: "Rekam Bukti", icon: "fa-folder-closed" },
+      { id: "SKD", label: "SKD", icon: "fa-stethoscope" }
+    ];
+
+    var DOKTER_LIST = [
+      {
+        jabatan: "PENANGGUNG JAWAB MEDIS",
+        nama: "dr. DESY REBECA BELAVONIA",
+        pangkat: "Penata Tk I/ IIId",
+        nip: "19871026 201503 2 004",
+        sip: "SIPD No. 893/150/SIPD/DINKES"
+      },
+      {
+        jabatan: "DOKTER UMUM",
+        nama: "dr. EDY",
+        pangkat: "Penata Tk I/ IIId",
+        nip: "19810718 201408 1 002",
+        sip: "SIPD No. MR 6105241000"
+      },
+      {
+        jabatan: "DOKTER UMUM",
+        nama: "dr. WENNI JUNIARNI TRIPANI",
+        pangkat: "Penata Muda Tk I/ IIIb",
+        nip: "199506072025042003",
+        sip: "SIPD No. MR6105250600"
+      }
+    ];
+
+    var kopAssets = { logoPemkab: "", logoPuskesmas: "" };
+    var cacheDataPerKategori = {};
+    var activeDashboardKategori = "SURAT KELUAR";
+    var currentFilteredRows = [];
+    var uploadedBase64 = null;
+    var uploadedFileName = "";
+    var currentQuickUploadJenis = "";
+    var currentQuickUploadRowIndex = 0;
+
+    document.addEventListener("DOMContentLoaded", function() {
+      startLiveClock();
+      var today = new Date().toISOString().split('T')[0];
+      document.getElementById("inpTanggal").value = today;
+      renderMenuButtons();
+      onPilihDokterChange();
+      muatKopAssets();
+      pilihDashboardKategori("SURAT KELUAR");
+    });
+
+    function muatKopAssets() {
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(function(res) {
+          if (res) {
+            kopAssets.logoPemkab = res.logoPemkab || "";
+            kopAssets.logoPuskesmas = res.logoPuskesmas || "";
+            if (res.dokterList && res.dokterList.length > 0) {
+              DOKTER_LIST = res.dokterList;
+            }
+          }
+        }).getKopAssets();
+      }
+    }
+
+    function startLiveClock() {
+      var days = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+      function tick() {
+        var now = new Date();
+        var hari = days[now.getDay()];
+        var tgl = now.getDate();
+        var bln = months[now.getMonth()];
+        var thn = now.getFullYear();
+
+        var jam = String(now.getHours()).padStart(2, "0");
+        var mnt = String(now.getMinutes()).padStart(2, "0");
+        var dtk = String(now.getSeconds()).padStart(2, "0");
+
+        document.getElementById("liveDate").innerText = hari + ", " + tgl + " " + bln + " " + thn;
+        document.getElementById("liveClock").innerText = jam + ":" + mnt + ":" + dtk + " WIB";
+      }
+
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    function renderMenuButtons() {
+      var dashHtml = '<button type="button" onclick="pilihDashboardKategori(\'ALL\')" id="dashBtn_ALL" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200">' +
+                     '<i class="fa-solid fa-layer-group"></i> Semua Data</button>';
+      var inputHtml = '';
+
+      KATEGORI_LIST.forEach(function(k) {
+        dashHtml += '<button type="button" onclick="pilihDashboardKategori(\'' + k.id + '\')" id="dashBtn_' + k.id.replace(/\s+/g, '_') + '" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200">' +
+                    '<i class="fa-solid ' + k.icon + '"></i> ' + k.label + '</button>';
+
+        inputHtml += '<button type="button" onclick="bukaFormInput(\'' + k.id + '\')" id="inpBtn_' + k.id.replace(/\s+/g, '_') + '" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200">' +
+                     '<i class="fa-solid ' + k.icon + '"></i> ' + k.label + '</button>';
+      });
+
+      document.getElementById("dashboardMenuButtons").innerHTML = dashHtml;
+      document.getElementById("inputMenuButtons").innerHTML = inputHtml;
+    }
+
+    function updateActiveButtonUI() {
+      var allBtn = document.getElementById("dashBtn_ALL");
+      if (allBtn) {
+        allBtn.className = (activeDashboardKategori === "ALL")
+          ? "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-700 text-white border-emerald-700 shadow-sm"
+          : "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+      }
+
+      var currentInpKat = document.getElementById("inpJenisDokumen").value;
+      KATEGORI_LIST.forEach(function(k) {
+        var key = k.id.replace(/\s+/g, '_');
+        var dBtn = document.getElementById("dashBtn_" + key);
+        if (dBtn) {
+          dBtn.className = (activeDashboardKategori === k.id)
+            ? "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-700 text-white border-emerald-700 shadow-sm"
+            : "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+        }
+
+        var iBtn = document.getElementById("inpBtn_" + key);
+        if (iBtn) {
+          iBtn.className = (currentInpKat === k.id)
+            ? "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-emerald-700 text-white border-emerald-700 shadow-sm"
+            : "px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200";
+        }
+      });
+
+      var found = KATEGORI_LIST.find(function(x) { return x.id === activeDashboardKategori; });
+      document.getElementById("lblQuickAdd").innerText = found ? found.label : "Surat Keluar";
+    }
+
+    function pilihDashboardKategori(kat) {
+      activeDashboardKategori = kat;
+      updateActiveButtonUI();
+      muatDataArsip(false);
+    }
+
+    function muatDataArsip(forceRefresh) {
+      var target = (activeDashboardKategori === "ALL") ? "" : activeDashboardKategori;
+      var cacheKey = activeDashboardKategori;
+
+      if (!forceRefresh && cacheDataPerKategori[cacheKey]) {
+        renderTable();
+        return;
+      }
+
+      var tbody = document.getElementById("tabelBody");
+      tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin text-2xl text-emerald-600 mb-2"></i><p>Memuat data ' + (target || 'semua kategori') + '...</p></td></tr>';
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        google.script.run.withSuccessHandler(function(data) {
+          cacheDataPerKategori[cacheKey] = data || [];
+          renderTable();
+        }).getDataArsipByKategori(target);
+      } else {
+        cacheDataPerKategori[cacheKey] = [];
+        renderTable();
+      }
+    }
+
+    function switchTab(tab) {
+      if (tab === 'dashboard') {
+        document.getElementById('viewDashboard').classList.remove('hidden');
+        document.getElementById('viewInput').classList.add('hidden');
+        document.getElementById('tabDashboardBtn').className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-emerald-900 shadow transition-all flex items-center gap-2";
+        document.getElementById('tabInputBtn').className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-emerald-100 hover:text-white transition-all flex items-center gap-2";
+      } else {
+        document.getElementById('viewDashboard').classList.add('hidden');
+        document.getElementById('viewInput').classList.remove('hidden');
+        document.getElementById('tabDashboardBtn').className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg text-emerald-100 hover:text-white transition-all flex items-center gap-2";
+        document.getElementById('tabInputBtn').className = "px-4 py-2 text-xs sm:text-sm font-semibold rounded-lg bg-white text-emerald-900 shadow transition-all flex items-center gap-2";
+      }
+    }
+
+    function bukaFormInput(jenis) {
+      resetFormToCreate();
+      document.getElementById("inpJenisDokumen").value = jenis;
+      var found = KATEGORI_LIST.find(function(x) { return x.id === jenis; });
+      document.getElementById("formTitle").innerHTML = '<i class="fa-solid fa-file-signature text-emerald-600"></i> Input ' + (found ? found.label : jenis) + ' Baru';
+      updateActiveButtonUI();
+      onJenisDokumenChange();
+      switchTab('input');
+    }
+
+    function toRoman(num) {
+      var r = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+      return r[num - 1] || "I";
+    }
+
+    function pad(n, len) {
+      var s = "0000" + n;
+      return s.substr(s.length - len);
+    }
+
+    function isDokterDesy(namaDokter) {
+      return String(namaDokter || "").toUpperCase().indexOf("DESY") !== -1;
+    }
+
+    function sinkronkanJabatanDokter() {
+      var nama = document.getElementById("skdNamaDokter").value;
+      document.getElementById("skdJabatanDokter").value = isDokterDesy(nama) ? "PENANGGUNG JAWAB MEDIS" : "DOKTER UMUM";
+    }
+
+    function onPilihDokterChange() {
+      var sel = document.getElementById("skdSelectDokter").value;
+      if (sel === "MANUAL") {
+        document.getElementById("skdNamaDokter").value = "";
+        document.getElementById("skdJabatanDokter").value = "DOKTER UMUM";
+        document.getElementById("skdPangkatDokter").value = "";
+        document.getElementById("skdNipDokter").value = "";
+        document.getElementById("skdSipDokter").value = "";
+        document.getElementById("skdNamaDokter").focus();
+      } else {
+        var idx = parseInt(sel, 10);
+        var dok = DOKTER_LIST[idx] || DOKTER_LIST[0];
+        document.getElementById("skdNamaDokter").value = dok.nama;
+        document.getElementById("skdJabatanDokter").value = isDokterDesy(dok.nama) ? "PENANGGUNG JAWAB MEDIS" : "DOKTER UMUM";
+        document.getElementById("skdPangkatDokter").value = dok.pangkat;
+        document.getElementById("skdNipDokter").value = dok.nip;
+        document.getElementById("skdSipDokter").value = dok.sip;
+      }
+    }
+
+    function hitungUmurOtomatis() {
+      var tglLahir = document.getElementById("skdTanggalLahir").value;
+      var tglSurat = document.getElementById("inpTanggal").value;
+      if (!tglLahir) return;
+
+      var lahir = new Date(tglLahir);
+      var ref = tglSurat ? new Date(tglSurat) : new Date();
+      var umur = ref.getFullYear() - lahir.getFullYear();
+      var m = ref.getMonth() - lahir.getMonth();
+      if (m < 0 || (m === 0 && ref.getDate() < lahir.getDate())) {
+        umur--;
+      }
+      if (umur >= 0) {
+        document.getElementById("skdUmur").value = umur + " Thn";
+      }
+    }
+
+    function onJenisDokumenChange() {
+      var kat = document.getElementById("inpJenisDokumen").value;
+      var wKode = document.getElementById("wrapperKodeSuratKeluar");
+      var wSOP = document.getElementById("wrapperKodeSOP");
+      var wNoAsli = document.getElementById("wrapperNomorSuratAsli");
+      var wPemohon = document.getElementById("wrapperPemohon");
+      var wPenerima = document.getElementById("wrapperPenerima");
+      var wTtd = document.getElementById("wrapperTtd");
+      var wPengirim = document.getElementById("wrapperPengirim");
+      var stdFields = document.getElementById("standardDocFields");
+      var skdSection = document.getElementById("skdFormSection");
+      var btnPreviewSkd = document.getElementById("btnPreviewSkdForm");
+
+      wKode.classList.add("hidden");
+      wSOP.classList.add("hidden");
+      wNoAsli.classList.add("hidden");
+      wPemohon.classList.add("hidden");
+      wPenerima.classList.add("hidden");
+      wPengirim.classList.add("hidden");
+      wTtd.classList.remove("hidden");
+
+      document.getElementById("inpPerihal").required = false;
+      document.getElementById("inpTtd").required = false;
+      document.getElementById("inpPengirim").required = false;
+      document.getElementById("skdNama").required = false;
+      document.getElementById("skdKeperluan").required = false;
+
+      var isEdit = document.getElementById("editRowIndex").value !== "";
+
+      if (kat === "SKD") {
+        stdFields.classList.add("hidden");
+        skdSection.classList.remove("hidden");
+        btnPreviewSkd.classList.remove("hidden");
+        wKode.classList.remove("hidden");
+        wKode.querySelector("label").innerText = "Kode Klasifikasi SKD *";
+        if (!isEdit) {
+          document.getElementById("inpKode").value = "400.7.22.1";
+          onPilihDokterChange();
+        }
+        document.getElementById("skdNama").required = true;
+        document.getElementById("skdKeperluan").required = true;
+      } else {
+        stdFields.classList.remove("hidden");
+        skdSection.classList.add("hidden");
+        btnPreviewSkd.classList.add("hidden");
+        document.getElementById("inpPerihal").required = true;
+
+        if (kat === "SURAT KELUAR") {
+          wKode.classList.remove("hidden");
+          wKode.querySelector("label").innerText = "Kode Arsip / Klasifikasi *";
+          if (!isEdit) document.getElementById("inpKode").value = "900.1.3.5";
+          wPemohon.classList.remove("hidden");
+          wPenerima.classList.remove("hidden");
+          document.getElementById("inpTtd").required = true;
+        } else if (kat === "SOP") {
+          wKode.classList.remove("hidden");
+          wKode.querySelector("label").innerText = "Kode Arsip SOP *";
+          if (!isEdit) document.getElementById("inpKode").value = "445";
+          wSOP.classList.remove("hidden");
+          document.getElementById("inpTtd").required = true;
+        } else if (kat === "SURAT MASUK") {
+          wNoAsli.classList.remove("hidden");
+          wTtd.classList.add("hidden");
+          wPengirim.classList.remove("hidden");
+          document.getElementById("inpPengirim").required = true;
+          wPenerima.classList.remove("hidden");
+        } else {
+          document.getElementById("inpTtd").required = true;
+        }
+      }
+
+      if (!isEdit) {
+        updateAutoNomor(false);
+      }
+    }
+
+    function updateAutoNomor(forceServer) {
+      if (document.getElementById("editRowIndex").value) return;
+      var kat = document.getElementById("inpJenisDokumen").value;
+      var tglVal = document.getElementById("inpTanggal").value;
+      var thn = tglVal ? new Date(tglVal).getFullYear() : new Date().getFullYear();
+
+      if (!forceServer && cacheDataPerKategori[kat]) {
+        var maxNo = 0;
+        cacheDataPerKategori[kat].forEach(function(item) {
+          var n = parseInt(item.noUrut, 10);
+          if (!isNaN(n) && (!item.tahun || String(item.tahun) === String(thn))) {
+            if (n > maxNo) maxNo = n;
+          }
+        });
+        document.getElementById("inpNoUrut").value = maxNo + 1;
+        previewGeneratedNo();
+        return;
+      }
+
+      if (typeof google !== "undefined" && google.script && google.script.run) {
+        document.getElementById("previewNomor").innerText = "Mengecek nomor terakhir...";
+        google.script.run.withSuccessHandler(function(nextNum) {
+          document.getElementById("inpNoUrut").value = nextNum;
+          previewGeneratedNo();
+        }).getNextAutoNumber(kat, thn);
+      } else {
+        document.getElementById("inpNoUrut").value = 1;
+        previewGeneratedNo();
+      }
+    }
+
+    function previewGeneratedNo() {
+      var kat = document.getElementById("inpJenisDokumen").value;
+      var tglVal = document.getElementById("inpTanggal").value;
+      var d = tglVal ? new Date(tglVal) : new Date();
+      var romawi = toRoman(d.getMonth() + 1);
+      var thn = d.getFullYear();
+      var urut = parseInt(document.getElementById("inpNoUrut").value, 10) || 1;
+      var kode = document.getElementById("inpKode").value || "900.1.3.5";
+
+      var res = "";
+      if (kat === "SURAT KELUAR") {
+        res = kode + "/" + pad(urut, 3) + "/PKM_MSK/" + romawi + "/" + thn;
+      } else if (kat === "SURAT KEPUTUSAN") {
+        res = pad(urut, 2) + " TAHUN " + thn;
+      } else if (kat === "SOP") {
+        var pkm = document.getElementById("inpKodePuskesmas").value || "SOP-MSk";
+        res = kode + "/" + urut + "/" + pkm + "/" + romawi + "/" + thn;
+      } else if (kat === "PEDOMAN") {
+        res = pad(urut, 3) + "/PED-MSK/" + thn;
+      } else if (kat === "PANDUAN") {
+        res = pad(urut, 3) + "/PAN-MSK/" + thn;
+      } else if (kat === "KAK") {
+        res = pad(urut, 3) + "/KAK-MSK/" + thn;
+      } else if (kat === "REKAM BUKTI") {
+        res = pad(urut, 4) + "/RB-MSK/" + romawi + "/" + thn;
+      } else if (kat === "SKD") {
+        var kodeSkd = (kode && kode.trim() !== "") ? kode.trim() : "400.7.22.1";
+        res = kodeSkd + "/" + urut + "/PKM-MSK/" + romawi + "/" + thn;
+      } else {
+        var noAsli = document.getElementById("inpNomorSuratAsli").value.trim();
+        res = noAsli || ("SM/" + pad(urut, 3) + "/PKM_MSK/" + thn);
+      }
+
+      document.getElementById("previewNomor").innerText = res;
+      return res;
+    }
+
+    function handleFileSelect(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+      uploadedFileName = file.name;
+      document.getElementById("labelFileName").innerText = "Berkas: " + file.name;
+
+      var reader = new FileReader();
+      reader.onload = function(evt) {
+        uploadedBase64 = evt.target.result;
+        if (file.type.indexOf("image") !== -1) {
+          document.getElementById("imagePreview").src = uploadedBase64;
+          document.getElementById("imagePreviewContainer").classList.remove("hidden");
+        } else {
+          document.getElementById("imagePreviewContainer").classList.add("hidden");
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function triggerQuickUpload(jenis, rowIndex) {
+      currentQuickUploadJenis = jenis;
+      currentQuickUploadRowIndex = rowIndex;
+      document.getElementById("quickUploadInput").click();
+    }
+
+    function handleQuickUpload(e) {
+      var file = e.target.files[0];
+      if (!file) return;
+
+      showToast("Mengunggah berkas...", "success");
+      var reader = new FileReader();
+      reader.onload = function(evt) {
+        var base64 = evt.target.result;
+        google.script.run.withSuccessHandler(function(res) {
+          if (res.success) {
+            showToast("Berkas berhasil diunggah!", "success");
+            cacheDataPerKategori = {};
+            muatDataArsip(true);
+          } else {
+            showToast("Gagal upload: " + res.message, "error");
+          }
+          document.getElementById("quickUploadInput").value = "";
+        }).uploadFileToRow(currentQuickUploadJenis, currentQuickUploadRowIndex, base64, file.name);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function editData(itemJsonStr) {
+      var item = JSON.parse(decodeURIComponent(itemJsonStr));
+      document.getElementById("editRowIndex").value = item.rowIndex;
+      document.getElementById("inpJenisDokumen").value = item.jenis;
+      document.getElementById("inpTanggal").value = item.tanggal || "";
+      document.getElementById("inpNoUrut").value = item.noUrut || 1;
+      if (item.kode) document.getElementById("inpKode").value = item.kode;
+      if (item.kodePuskesmas) document.getElementById("inpKodePuskesmas").value = item.kodePuskesmas;
+
+      if (item.jenis === "SKD" && item.skdDetail) {
+        var s = item.skdDetail;
+        document.getElementById("skdNama").value = s.namaPasien || "";
+        document.getElementById("skdTempatLahir").value = s.tempatLahir || "";
+        document.getElementById("skdTanggalLahir").value = s.tanggalLahir || "";
+        document.getElementById("skdUmur").value = s.umur || "";
+        document.getElementById("skdJenisKelamin").value = s.jenisKelamin || "LAKI-LAKI";
+        document.getElementById("skdAgama").value = s.agama || "ISLAM";
+        document.getElementById("skdStatusPerkawinan").value = s.statusPerkawinan || "BELUM KAWIN";
+        document.getElementById("skdAlamat").value = s.alamat || "";
+        document.getElementById("skdKeperluan").value = s.keperluan || "";
+        document.getElementById("skdTinggi").value = s.tinggiBadan || "";
+        document.getElementById("skdBerat").value = s.beratBadan || "";
+        document.getElementById("skdTensi").value = s.tekananDarah || "";
+        document.getElementById("skdGolDarah").value = s.golonganDarah || "-";
+        document.getElementById("skdButaWarna").value = s.tesButaWarna || "TIDAK BUTA WARNA";
+        document.getElementById("skdGds").value = s.gds || "";
+        document.getElementById("skdKolesterol").value = s.kolesterol || "";
+        document.getElementById("skdSuhu").value = s.suhu || "";
+        document.getElementById("skdFisikUmum").value = s.pemeriksaanFisik || "";
+        document.getElementById("skdKacaMata").value = s.kacaMata || "";
+        document.getElementById("skdTesKehamilan").value = s.tesKehamilan || "";
+
+        var matchIdx = DOKTER_LIST.findIndex(function(d) {
+          return d.nama.toUpperCase() === String(s.namaDokter || "").toUpperCase();
+        });
+        document.getElementById("skdSelectDokter").value = matchIdx !== -1 ? String(matchIdx) : "MANUAL";
+        document.getElementById("skdNamaDokter").value = s.namaDokter || "";
+        document.getElementById("skdJabatanDokter").value = s.jabatanDokter || (isDokterDesy(s.namaDokter) ? "PENANGGUNG JAWAB MEDIS" : "DOKTER UMUM");
+        document.getElementById("skdPangkatDokter").value = s.pangkatDokter || "";
+        document.getElementById("skdNipDokter").value = s.nipDokter || "";
+        document.getElementById("skdSipDokter").value = s.noSipDokter || "";
+      } else {
+        document.getElementById("inpPerihal").value = item.perihal || "";
+        document.getElementById("inpTtd").value = item.ttd || "MARYONO, SKM";
+        document.getElementById("inpPengirim").value = item.pengirim || item.ttd || "";
+        document.getElementById("inpPenerima").value = item.penerima || "";
+        document.getElementById("inpPemohon").value = item.pemohon || "";
+        document.getElementById("inpNomorSuratAsli").value = item.noSurat || "";
+      }
+
+      document.getElementById("inputMenuButtons").classList.add("opacity-50", "pointer-events-none");
+      document.getElementById("btnHitungUlang").classList.add("hidden");
+
+      var found = KATEGORI_LIST.find(function(x) { return x.id === item.jenis; });
+      document.getElementById("formTitle").innerHTML = '<i class="fa-solid fa-pen-to-square text-amber-600"></i> Edit ' + (found ? found.label : item.jenis) + ' (No. Urut ' + item.noUrut + ')';
+      document.getElementById("formSubtitle").innerText = "Memperbarui data yang sudah tersimpan di Google Sheets.";
+      document.getElementById("btnSubmit").innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+
+      updateActiveButtonUI();
+      onJenisDokumenChange();
+      previewGeneratedNo();
+      switchTab('input');
+    }
+
+    function resetFormToCreate() {
+      document.getElementById("editRowIndex").value = "";
+      document.getElementById("inputMenuButtons").classList.remove("opacity-50", "pointer-events-none");
+      document.getElementById("btnHitungUlang").classList.remove("hidden");
+      document.getElementById("docForm").reset();
+      var today = new Date().toISOString().split('T')[0];
+      document.getElementById("inpTanggal").value = today;
+      document.getElementById("formSubtitle").innerText = "Nomor urut otomatis melanjutkan nomor terakhir yang sudah terpakai.";
+      document.getElementById("btnSubmit").innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan Dokumen';
+      uploadedBase64 = null;
+      uploadedFileName = "";
+      document.getElementById("labelFileName").innerText = "Belum ada berkas dipilih";
+      document.getElementById("imagePreviewContainer").classList.add("hidden");
+      onPilihDokterChange();
+    }
+
+    function kumpulkanPayloadForm() {
+      var jenis = document.getElementById("inpJenisDokumen").value;
+      return {
+        rowIndex: document.getElementById("editRowIndex").value,
+        jenisDokumen: jenis,
+        tanggal: document.getElementById("inpTanggal").value,
+        noUrut: document.getElementById("inpNoUrut").value,
+        kode: document.getElementById("inpKode").value,
+        kodeArsip: document.getElementById("inpKode").value,
+        kodePuskesmas: document.getElementById("inpKodePuskesmas").value,
+        nomorSuratAsli: document.getElementById("inpNomorSuratAsli").value,
+        perihal: document.getElementById("inpPerihal").value,
+        uraian: document.getElementById("inpPerihal").value,
+        pejabatTtd: jenis === "SKD" ? document.getElementById("skdNamaDokter").value : document.getElementById("inpTtd").value,
+        pengirim: document.getElementById("inpPengirim").value,
+        penerima: document.getElementById("inpPenerima").value,
+        pemohon: document.getElementById("inpPemohon").value,
+        fileData: uploadedBase64,
+        fileName: uploadedFileName,
+        namaPasien: document.getElementById("skdNama").value.toUpperCase(),
+        tempatLahir: document.getElementById("skdTempatLahir").value.toUpperCase(),
+        tanggalLahir: document.getElementById("skdTanggalLahir").value,
+        umur: document.getElementById("skdUmur").value,
+        jenisKelamin: document.getElementById("skdJenisKelamin").value,
+        agama: document.getElementById("skdAgama").value,
+        statusPerkawinan: document.getElementById("skdStatusPerkawinan").value,
+        alamat: document.getElementById("skdAlamat").value.toUpperCase(),
+        keperluan: document.getElementById("skdKeperluan").value.toUpperCase(),
+        tinggiBadan: document.getElementById("skdTinggi").value,
+        beratBadan: document.getElementById("skdBerat").value,
+        tekananDarah: document.getElementById("skdTensi").value,
+        golonganDarah: document.getElementById("skdGolDarah").value,
+        tesButaWarna: document.getElementById("skdButaWarna").value,
+        gds: document.getElementById("skdGds").value,
+        kolesterol: document.getElementById("skdKolesterol").value,
+        suhu: document.getElementById("skdSuhu").value,
+        pemeriksaanFisik: document.getElementById("skdFisikUmum").value,
+        kacaMata: document.getElementById("skdKacaMata").value,
+        tesKehamilan: document.getElementById("skdTesKehamilan").value,
+        jabatanDokter: document.getElementById("skdJabatanDokter").value,
+        pangkatDokter: document.getElementById("skdPangkatDokter").value,
+        nipDokter: document.getElementById("skdNipDokter").value,
+        noSipDokter: document.getElementById("skdSipDokter").value
+      };
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      var btn = document.getElementById("btnSubmit");
+      var isEdit = document.getElementById("editRowIndex").value !== "";
+      var jenis = document.getElementById("inpJenisDokumen").value;
+      var formPayload = kumpulkanPayloadForm();
+      var nomorPreview = previewGeneratedNo();
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+
+      if (isEdit) {
+        google.script.run.withSuccessHandler(function(res) {
+          handleSuccess(res, jenis, formPayload, nomorPreview);
+        }).updateDokumen(formPayload);
+      } else {
+        google.script.run.withSuccessHandler(function(res) {
+          handleSuccess(res, jenis, formPayload, nomorPreview);
+        }).simpanDokumen(formPayload);
+      }
+    }
+
+    function handleSuccess(response, jenis, savedPayload, nomorPreview) {
+      var btn = document.getElementById("btnSubmit");
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Simpan Dokumen';
+
+      if (response.success) {
+        showToast("Berhasil disimpan! No: " + (response.nomorSurat || ""), "success");
+        cacheDataPerKategori = {};
+        resetFormToCreate();
+        activeDashboardKategori = jenis;
+        updateActiveButtonUI();
+        switchTab('dashboard');
+        muatDataArsip(true);
+
+        if (jenis === "SKD") {
+          renderSkdPrint({
+            noSurat: response.nomorSurat || nomorPreview,
+            tanggal: savedPayload.tanggal,
+            skdDetail: {
+              namaPasien: savedPayload.namaPasien,
+              tempatLahir: savedPayload.tempatLahir,
+              tanggalLahir: savedPayload.tanggalLahir,
+              umur: savedPayload.umur,
+              jenisKelamin: savedPayload.jenisKelamin,
+              agama: savedPayload.agama,
+              statusPerkawinan: savedPayload.statusPerkawinan,
+              alamat: savedPayload.alamat,
+              keperluan: savedPayload.keperluan,
+              tinggiBadan: savedPayload.tinggiBadan,
+              beratBadan: savedPayload.beratBadan,
+              tekananDarah: savedPayload.tekananDarah,
+              golonganDarah: savedPayload.golonganDarah,
+              tesButaWarna: savedPayload.tesButaWarna,
+              gds: savedPayload.gds,
+              kolesterol: savedPayload.kolesterol,
+              suhu: savedPayload.suhu,
+              pemeriksaanFisik: savedPayload.pemeriksaanFisik,
+              kacaMata: savedPayload.kacaMata,
+              tesKehamilan: savedPayload.tesKehamilan,
+              jabatanDokter: savedPayload.jabatanDokter,
+              namaDokter: savedPayload.pejabatTtd,
+              pangkatDokter: savedPayload.pangkatDokter,
+              nipDokter: savedPayload.nipDokter,
+              noSipDokter: savedPayload.noSipDokter
+            }
+          });
+        }
+      } else {
+        showToast("Gagal: " + response.message, "error");
+      }
+    }
+
+    function previewSkdDariForm() {
+      var p = kumpulkanPayloadForm();
+      var noSurat = previewGeneratedNo();
+      renderSkdPrint({
+        noSurat: noSurat,
+        tanggal: p.tanggal,
+        skdDetail: {
+          namaPasien: p.namaPasien,
+          tempatLahir: p.tempatLahir,
+          tanggalLahir: p.tanggalLahir,
+          umur: p.umur,
+          jenisKelamin: p.jenisKelamin,
+          agama: p.agama,
+          statusPerkawinan: p.statusPerkawinan,
+          alamat: p.alamat,
+          keperluan: p.keperluan,
+          tinggiBadan: p.tinggiBadan,
+          beratBadan: p.beratBadan,
+          tekananDarah: p.tekananDarah,
+          golonganDarah: p.golonganDarah,
+          tesButaWarna: p.tesButaWarna,
+          gds: p.gds,
+          kolesterol: p.kolesterol,
+          suhu: p.suhu,
+          pemeriksaanFisik: p.pemeriksaanFisik,
+          kacaMata: p.kacaMata,
+          tesKehamilan: p.tesKehamilan,
+          jabatanDokter: p.jabatanDokter,
+          namaDokter: p.pejabatTtd,
+          pangkatDokter: p.pangkatDokter,
+          nipDokter: p.nipDokter,
+          noSipDokter: p.noSipDokter
+        }
+      });
+    }
+
+    function cetakSkdBaris(itemJsonStr) {
+      var item = JSON.parse(decodeURIComponent(itemJsonStr));
+      renderSkdPrint(item);
+    }
+
+    function formatTanggalIndo(isoDate) {
+      if (!isoDate) return "-";
+      var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      var parts = String(isoDate).slice(0, 10).split("-");
+      if (parts.length !== 3) return isoDate;
+      var day = parseInt(parts[2], 10);
+      var month = months[parseInt(parts[1], 10) - 1] || "";
+      return day + " " + month + " " + parts[0];
+    }
+
+    function formatTanggalDDMMYYYY(isoDate) {
+      if (!isoDate) return "-";
+      var parts = String(isoDate).slice(0, 10).split("-");
+      if (parts.length !== 3) return isoDate;
+      return parts[2] + "-" + parts[1] + "-" + parts[0];
+    }
+
+    function renderSkdPrint(item) {
+      var s = item.skdDetail || {};
+      var tglSuratIndo = formatTanggalIndo(item.tanggal);
+      var tglLahirFmt = formatTanggalDDMMYYYY(s.tanggalLahir);
+      var ttlUmur = (s.tempatLahir || "-") + ", " + tglLahirFmt + (s.umur ? " (" + s.umur + ")" : "");
+
+      var desyMode = isDokterDesy(s.namaDokter);
+      var sebutanPembuka = desyMode ? "Dokter Penanggung Jawab Medis" : "Dokter Umum";
+      var jabatanTtd = s.jabatanDokter || (desyMode ? "PENANGGUNG JAWAB MEDIS" : "DOKTER UMUM");
+
+      var masaBerlakuStr = "-";
+      if (item.tanggal) {
+        var d = new Date(item.tanggal);
+        if (!isNaN(d.getTime())) {
+          d.setMonth(d.getMonth() + 3);
+          var dd = String(d.getDate()).padStart(2, "0");
+          var mm = String(d.getMonth() + 1).padStart(2, "0");
+          masaBerlakuStr = dd + "/" + mm + "/" + d.getFullYear();
+        }
+      }
+
+      var logoKiriHtml = kopAssets.logoPemkab
+        ? '<img src="' + kopAssets.logoPemkab + '" style="height:68px;width:auto;object-fit:contain;">'
+        : '<div style="width:60px;height:68px;border:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;text-align:center;">Logo<br>Pemkab</div>';
+
+      var logoKananHtml = kopAssets.logoPuskesmas
+        ? '<img src="' + kopAssets.logoPuskesmas + '" style="height:68px;width:auto;object-fit:contain;">'
+        : '<div style="width:60px;height:68px;border:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:9px;color:#94a3b8;text-align:center;">Logo<br>PKM</div>';
+
+      var tambahanRows = "";
+      if (s.gds) tambahanRows += '<tr><td style="padding:2px 0;width:185px;">GDS</td><td style="width:14px;">:</td><td>' + s.gds + '</td></tr>';
+      if (s.kolesterol) tambahanRows += '<tr><td style="padding:2px 0;">Kolesterol</td><td>:</td><td>' + s.kolesterol + '</td></tr>';
+      if (s.suhu) tambahanRows += '<tr><td style="padding:2px 0;">Suhu</td><td>:</td><td>' + s.suhu + '</td></tr>';
+      if (s.pemeriksaanFisik) tambahanRows += '<tr><td style="padding:2px 0;">Pemeriksaan Fisik Umum</td><td>:</td><td>' + s.pemeriksaanFisik + '</td></tr>';
+      if (s.kacaMata) tambahanRows += '<tr><td style="padding:2px 0;">Kaca Mata</td><td>:</td><td>' + s.kacaMata + '</td></tr>';
+      if (s.tesKehamilan) tambahanRows += '<tr><td style="padding:2px 0;">Tes Kehamilan</td><td>:</td><td>' + s.tesKehamilan + '</td></tr>';
+
+      var html = '<div style="font-family:' + FONT_BOOKMAN + ';color:#000;font-size:12pt;line-height:1.42;">' +
+        '<table style="width:100%;border-bottom:3px double #000;padding-bottom:6px;margin-bottom:14px;">' +
+          '<tr>' +
+            '<td style="width:75px;text-align:left;vertical-align:middle;">' + logoKiriHtml + '</td>' +
+            '<td style="text-align:center;vertical-align:middle;">' +
+              '<div style="font-size:13pt;font-weight:bold;letter-spacing:0.4px;">PEMERINTAH KABUPATEN SINTANG</div>' +
+              '<div style="font-size:12pt;font-weight:bold;">DINAS KESEHATAN</div>' +
+              '<div style="font-size:14.5pt;font-weight:bold;">UPTD PUSKESMAS MENSIKU</div>' +
+              '<div style="font-size:9.5pt;">Jalan Lintas Sintang - Ketungau Kecamatan Binjai Hulu</div>' +
+              '<div style="font-size:9.5pt;">Kabupaten Sintang Kode Pos 78651</div>' +
+              '<div style="font-size:9pt;">Email: pkm.mensiku@gmail.com Hp. 081256861210</div>' +
+            '</td>' +
+            '<td style="width:75px;text-align:right;vertical-align:middle;">' + logoKananHtml + '</td>' +
+          '</tr>' +
+        '</table>' +
+
+        '<div style="text-align:center;margin-bottom:14px;">' +
+          '<div style="font-size:13pt;font-weight:bold;text-decoration:underline;letter-spacing:0.5px;">SURAT KETERANGAN DOKTER</div>' +
+          '<div style="font-size:11pt;margin-top:2px;">Nomor: ' + (item.noSurat || "-") + '</div>' +
+        '</div>' +
+
+        '<p style="text-align:justify;text-indent:32px;margin-bottom:10px;">' +
+          'Yang bertanda tangan dibawah ini ' + sebutanPembuka + ' UPTD Puskesmas Mensiku Kecamatan Binjai Hulu Kabupaten Sintang. ' +
+          'Dalam hal ini menjalankan tugas dengan mengingat yang telah diucapkan pada waktu menerima jabatan, menerangkan dengan sesungguhnya bahwa :' +
+        '</p>' +
+
+        '<table style="width:100%;margin-left:18px;margin-bottom:12px;font-size:11.5pt;">' +
+          '<tr><td style="width:175px;padding:2.5px 0;vertical-align:top;">Nama</td><td style="width:14px;vertical-align:top;">:</td><td style="font-weight:bold;">' + (s.namaPasien || "-") + '</td></tr>' +
+          '<tr><td style="padding:2.5px 0;vertical-align:top;">TTL/Umur</td><td style="vertical-align:top;">:</td><td>' + ttlUmur + '</td></tr>' +
+          '<tr><td style="padding:2.5px 0;vertical-align:top;">Jenis Kelamin</td><td style="vertical-align:top;">:</td><td>' + (s.jenisKelamin || "-") + '</td></tr>' +
+          '<tr><td style="padding:2.5px 0;vertical-align:top;">Agama</td><td style="vertical-align:top;">:</td><td>' + (s.agama || "-") + '</td></tr>' +
+          '<tr><td style="padding:2.5px 0;vertical-align:top;">Status Perkawinan</td><td style="vertical-align:top;">:</td><td>' + (s.statusPerkawinan || "-") + '</td></tr>' +
+          '<tr><td style="padding:2.5px 0;vertical-align:top;">Alamat</td><td style="vertical-align:top;">:</td><td>' + (s.alamat || "-") + '</td></tr>' +
+        '</table>' +
+
+        '<p style="margin-bottom:6px;">Setelah dilakukan Pemeriksaan Kesehatan dinyatakan <b>Dalam Keadaan CAKAP</b> untuk:</p>' +
+        '<div style="text-align:center;font-weight:bold;font-size:12pt;margin:8px 0 12px 0;text-transform:uppercase;">' +
+          (s.keperluan || "-") +
+        '</div>' +
+
+        '<p style="margin-bottom:12px;">Demikian Surat Keterangan ini dibuat untuk dapat dipergunakan sebagaimana mestinya.</p>' +
+
+        '<div style="margin-bottom:14px;">' +
+          '<div style="font-weight:bold;text-decoration:underline;margin-bottom:4px;">Catatan:</div>' +
+          '<table style="margin-left:18px;font-size:11pt;">' +
+            '<tr><td style="width:185px;padding:2px 0;">Tinggi Badan</td><td style="width:14px;">:</td><td>' + (s.tinggiBadan || "-") + ' cm</td></tr>' +
+            '<tr><td style="padding:2px 0;">Berat badan</td><td>:</td><td>' + (s.beratBadan || "-") + ' kg</td></tr>' +
+            '<tr><td style="padding:2px 0;">Tekanan Darah</td><td>:</td><td>' + (s.tekananDarah || "-") + ' mmHg</td></tr>' +
+            '<tr><td style="padding:2px 0;">Golongan Darah</td><td>:</td><td>' + (s.golonganDarah || "-") + '</td></tr>' +
+            '<tr><td style="padding:2px 0;">Tes Buta Warna</td><td>:</td><td>' + (s.tesButaWarna || "-") + '</td></tr>' +
+            tambahanRows +
+          '</table>' +
+        '</div>' +
+
+        '<table style="width:100%;margin-top:16px;font-size:11pt;">' +
+          '<tr>' +
+            '<td style="width:52%;vertical-align:bottom;padding-bottom:12px;">' +
+              '<div style="font-size:10pt;font-style:italic;">Masa berlaku 3 (tiga) Bulan sejak tanggal dikeluarkan</div>' +
+              '<div style="font-weight:bold;margin-top:2px;">' + masaBerlakuStr + '</div>' +
+            '</td>' +
+            '<td style="width:48%;text-align:center;vertical-align:top;">' +
+              '<div>Binjai Hulu, ' + tglSuratIndo + '</div>' +
+              '<div style="font-weight:bold;margin-top:2px;">' + jabatanTtd + '</div>' +
+              '<div>UPTD Puskesmas Mensiku</div>' +
+              '<div style="height:64px;"></div>' +
+              '<div style="font-weight:bold;text-decoration:underline;">' + (s.namaDokter || "-") + '</div>' +
+              (s.nipDokter ? '<div>NIP. ' + s.nipDokter + '</div>' : '') +
+              (s.pangkatDokter ? '<div>' + s.pangkatDokter + '</div>' : '') +
+              (s.noSipDokter ? '<div style="font-size:10pt;">' + s.noSipDokter + '</div>' : '') +
+            '</td>' +
+          '</tr>' +
+        '</table>' +
+      '</div>';
+
+      document.getElementById("printOverlayTitle").innerHTML = '<i class="fa-solid fa-stethoscope"></i> Pratinjau Cetak Surat Keterangan Dokter (F4 - Margin 3,2,2,2 cm)';
+      document.getElementById("printContentArea").innerHTML = html;
+      document.getElementById("printOverlay").style.display = "block";
+      document.body.classList.add("printing-mode");
+    }
+
+    function resetFilters() {
+      document.getElementById("filterKeyword").value = "";
+      document.getElementById("filterTahun").value = "";
+      document.getElementById("filterBulan").value = "";
+      document.getElementById("filterTglMulai").value = "";
+      document.getElementById("filterTglAkhir").value = "";
+      renderTable();
+    }
+
+    function renderTable() {
+      var dataList = cacheDataPerKategori[activeDashboardKategori] || [];
+      var keyword = (document.getElementById("filterKeyword").value || "").toLowerCase();
+      var thn = document.getElementById("filterTahun").value;
+      var bln = document.getElementById("filterBulan").value;
+      var tglMulai = document.getElementById("filterTglMulai").value;
+      var tglAkhir = document.getElementById("filterTglAkhir").value;
+
+      var filtered = dataList.filter(function(item) {
+        var matchThn = !thn || String(item.tahun) === String(thn);
+        var matchBln = !bln || String(item.bulan) === String(bln);
+
+        var itemTgl = (item.tanggal || "").slice(0, 10);
+        var matchMulai = !tglMulai || (itemTgl && itemTgl >= tglMulai);
+        var matchAkhir = !tglAkhir || (itemTgl && itemTgl <= tglAkhir);
+
+        var matchKey = !keyword ||
+          (item.noSurat && item.noSurat.toLowerCase().indexOf(keyword) !== -1) ||
+          (item.perihal && item.perihal.toLowerCase().indexOf(keyword) !== -1) ||
+          (item.ttd && item.ttd.toLowerCase().indexOf(keyword) !== -1) ||
+          (item.penerima && item.penerima.toLowerCase().indexOf(keyword) !== -1);
+
+        return matchThn && matchBln && matchMulai && matchAkhir && matchKey;
+      });
+
+      currentFilteredRows = filtered;
+
+      var adaBerkas = filtered.filter(function(x) { return x.link && x.link.indexOf("http") !== -1; }).length;
+      var maxUrut = 0;
+      dataList.forEach(function(x) {
+        var u = parseInt(x.noUrut, 10);
+        if (!isNaN(u) && u > maxUrut) maxUrut = u;
+      });
+
+      document.getElementById("statTotal").innerText = filtered.length;
+      document.getElementById("statBerkasAda").innerText = adaBerkas;
+      document.getElementById("statBerkasKosong").innerText = filtered.length - adaBerkas;
+      document.getElementById("statLastNo").innerText = maxUrut > 0 ? maxUrut : "-";
+
+      var tbody = document.getElementById("tabelBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-slate-400">Belum ada data sesuai filter yang dipilih.</td></tr>';
+        return;
+      }
+
+      var html = "";
+      filtered.forEach(function(row) {
+        var badgeColor = "bg-slate-100 text-slate-700";
+        if (row.jenis === "SURAT KELUAR") badgeColor = "bg-blue-100 text-blue-800";
+        else if (row.jenis === "SURAT KEPUTUSAN") badgeColor = "bg-amber-100 text-amber-800";
+        else if (row.jenis === "SOP") badgeColor = "bg-emerald-100 text-emerald-800";
+        else if (row.jenis === "REKAM BUKTI") badgeColor = "bg-purple-100 text-purple-800";
+        else if (row.jenis === "SKD") badgeColor = "bg-teal-100 text-teal-800";
+
+        var berkasAction = '';
+        if (row.link && row.link.indexOf("http") !== -1) {
+          berkasAction = '<a href="' + row.link + '" target="_blank" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg text-xs font-bold border border-emerald-200 flex items-center gap-1" title="Lihat/Unduh Berkas"><i class="fa-solid fa-file-pdf"></i> Lihat</a>' +
+            '<button type="button" onclick="triggerQuickUpload(\'' + row.jenis + '\', ' + row.rowIndex + ')" class="px-2 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded-lg text-xs font-bold border border-slate-300" title="Ganti Berkas"><i class="fa-solid fa-upload"></i></button>';
+        } else {
+          berkasAction = '<button type="button" onclick="triggerQuickUpload(\'' + row.jenis + '\', ' + row.rowIndex + ')" class="px-2.5 py-1 bg-emerald-600 text-white hover:bg-emerald-700 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1" title="Upload Berkas"><i class="fa-solid fa-upload"></i> Upload</button>';
+        }
+
+        var encodedItem = encodeURIComponent(JSON.stringify(row));
+        var skdPrintBtn = (row.jenis === "SKD")
+          ? '<button type="button" onclick="cetakSkdBaris(\'' + encodedItem + '\')" class="px-2.5 py-1 bg-teal-600 text-white hover:bg-teal-700 rounded-lg text-xs font-bold shadow-sm flex items-center gap-1" title="Cetak SKD"><i class="fa-solid fa-print"></i> Cetak</button>'
+          : '';
+
+        html += '<tr class="hover:bg-slate-50/80 transition-colors">' +
+          '<td class="p-3.5 text-center font-mono font-bold text-slate-600 text-xs">' + (row.noUrut || "-") + '</td>' +
+          '<td class="p-3.5 whitespace-nowrap"><span class="px-2.5 py-1 rounded-md text-[11px] font-bold ' + badgeColor + '">' + row.jenis + '</span></td>' +
+          '<td class="p-3.5 font-mono text-xs font-bold text-slate-800 whitespace-nowrap">' + (row.noSurat || "-") + '</td>' +
+          '<td class="p-3.5 text-xs text-slate-600 whitespace-nowrap">' + (row.tanggal || "-") + '</td>' +
+          '<td class="p-3.5 text-xs text-slate-700 font-medium max-w-xs break-words">' + (row.perihal || "-") + '</td>' +
+          '<td class="p-3.5 text-xs text-slate-600">' + (row.ttd || "-") + '</td>' +
+          '<td class="p-3.5 text-center whitespace-nowrap">' +
+            '<div class="flex items-center justify-center gap-1.5">' +
+              skdPrintBtn +
+              berkasAction +
+              '<button type="button" onclick="editData(\'' + encodedItem + '\')" class="px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 rounded-lg text-xs font-bold border border-amber-200 flex items-center gap-1" title="Edit Data"><i class="fa-solid fa-pen"></i> Edit</button>' +
+            '</div>' +
+          '</td>' +
+        '</tr>';
+      });
+
+      tbody.innerHTML = html;
+    }
+
+    function getPeriodeLabel() {
+      var mulai = document.getElementById("filterTglMulai").value;
+      var akhir = document.getElementById("filterTglAkhir").value;
+      var thn = document.getElementById("filterTahun").value;
+      var bln = document.getElementById("filterBulan").value;
+      var namaBulan = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+      if (mulai || akhir) {
+        return "Rentang Tanggal: " + (mulai || "Awal") + " s/d " + (akhir || "Sekarang");
+      }
+      if (bln || thn) {
+        return "Periode: " + (bln ? namaBulan[parseInt(bln, 10)] + " " : "") + (thn || "Semua Tahun");
+      }
+      return "Periode: Semua Data";
+    }
+
+    function exportToExcel() {
+      if (!currentFilteredRows || currentFilteredRows.length === 0) {
+        showToast("Tidak ada data untuk diekspor ke Excel.", "error");
+        return;
+      }
+
+      var katLabel = (activeDashboardKategori === "ALL") ? "SEMUA ARSIP" : activeDashboardKategori;
+      var periode = getPeriodeLabel();
+
+      var tableHtml = '<html><head><meta charset="UTF-8"></head><body>' +
+        '<h3>REKAPITULASI ' + katLabel + ' - UPTD PUSKESMAS MENSIKU</h3>' +
+        '<p>' + periode + '</p>' +
+        '<table border="1" cellspacing="0" cellpadding="5">' +
+        '<thead><tr style="background:#d1fae5;font-weight:bold;">' +
+        '<th>No. Urut</th><th>Jenis Naskah</th><th>Nomor Dokumen</th><th>Tanggal</th><th>Perihal / Nama &amp; Keperluan</th><th>TTD / Dokter / Pengirim</th><th>Link Berkas</th>' +
+        '</tr></thead><tbody>';
+
+      currentFilteredRows.forEach(function(r) {
+        tableHtml += '<tr>' +
+          '<td>' + (r.noUrut || "-") + '</td>' +
+          '<td>' + (r.jenis || "-") + '</td>' +
+          '<td>' + (r.noSurat || "-") + '</td>' +
+          '<td>' + (r.tanggal || "-") + '</td>' +
+          '<td>' + (r.perihal || "-") + '</td>' +
+          '<td>' + (r.ttd || "-") + '</td>' +
+          '<td>' + (r.link || "-") + '</td>' +
+          '</tr>';
+      });
+
+      tableHtml += '</tbody></table></body></html>';
+
+      var blob = new Blob([tableHtml], { type: "application/vnd.ms-excel;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var safeKat = katLabel.toLowerCase().replace(/\s+/g, "_");
+      a.href = url;
+      a.download = "Rekap_" + safeKat + "_Puskesmas_Mensiku.xls";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("File Excel berhasil diunduh!", "success");
+    }
+
+    function cetakRekapF4(mode) {
+      if (!currentFilteredRows || currentFilteredRows.length === 0) {
+        showToast("Tidak ada data untuk dicetak/diekspor PDF.", "error");
+        return;
+      }
+
+      var katLabel = (activeDashboardKategori === "ALL") ? "SEMUA DOKUMEN & ARSIP" : "BUKU AGENDA " + activeDashboardKategori;
+      var periode = getPeriodeLabel();
+      var now = new Date();
+      var months = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+      var tglCetak = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+
+      var logoKiriHtml = kopAssets.logoPemkab
+        ? '<img src="' + kopAssets.logoPemkab + '" style="height:62px;width:auto;object-fit:contain;">'
+        : '';
+      var logoKananHtml = kopAssets.logoPuskesmas
+        ? '<img src="' + kopAssets.logoPuskesmas + '" style="height:62px;width:auto;object-fit:contain;">'
+        : '';
+
+      var rowsHtml = "";
+      currentFilteredRows.forEach(function(r, idx) {
+        rowsHtml += '<tr>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;text-align:center;">' + (idx + 1) + '</td>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;text-align:center;font-weight:bold;">' + (r.noUrut || "-") + '</td>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;font-family:monospace;font-size:11px;">' + (r.noSurat || "-") + '</td>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;white-space:nowrap;">' + (r.tanggal || "-") + '</td>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;">' + (r.perihal || "-") + '</td>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;">' + (r.ttd || "-") + '</td>' +
+          '<td style="border:1px solid #334155;padding:5px 6px;text-align:center;">' + (r.link && r.link.indexOf("http") !== -1 ? "Ada" : "Belum") + '</td>' +
+          '</tr>';
+      });
+
+      var html = '<div style="font-family:' + FONT_BOOKMAN + ';color:#0f172a;">' +
+        '<table style="width:100%;border-bottom:3px double #0f172a;padding-bottom:8px;margin-bottom:14px;">' +
+          '<tr>' +
+            '<td style="width:70px;text-align:left;vertical-align:middle;">' + logoKiriHtml + '</td>' +
+            '<td style="text-align:center;vertical-align:middle;">' +
+              '<div style="font-size:13.5px;font-weight:800;letter-spacing:0.5px;">PEMERINTAH KABUPATEN SINTANG</div>' +
+              '<div style="font-size:12.5px;font-weight:700;">DINAS KESEHATAN</div>' +
+              '<div style="font-size:15.5px;font-weight:900;">UPTD PUSKESMAS MENSIKU</div>' +
+              '<div style="font-size:10.5px;">Jalan Lintas Sintang - Ketungau Kecamatan Binjai Hulu, Kabupaten Sintang Kode Pos 78651</div>' +
+              '<div style="font-size:9.5px;color:#334155;">Email: pkm.mensiku@gmail.com | Hp. 081256861210</div>' +
+            '</td>' +
+            '<td style="width:70px;text-align:right;vertical-align:middle;">' + logoKananHtml + '</td>' +
+          '</tr>' +
+        '</table>' +
+        '<div style="text-align:center;margin-bottom:12px;">' +
+          '<div style="font-size:13.5px;font-weight:800;text-decoration:underline;">REKAPITULASI ' + katLabel + '</div>' +
+          '<div style="font-size:10.5px;color:#334155;margin-top:2px;">' + periode + ' &bull; Kertas F4 (215 x 330 mm)</div>' +
+        '</div>' +
+        '<table style="width:100%;border-collapse:collapse;font-size:10.5px;">' +
+          '<thead><tr style="background:#f1f5f9;">' +
+            '<th style="border:1px solid #334155;padding:6px;width:34px;">No</th>' +
+            '<th style="border:1px solid #334155;padding:6px;width:50px;">Urut</th>' +
+            '<th style="border:1px solid #334155;padding:6px;">Nomor Dokumen</th>' +
+            '<th style="border:1px solid #334155;padding:6px;width:82px;">Tanggal</th>' +
+            '<th style="border:1px solid #334155;padding:6px;">Perihal / Nama &amp; Keperluan</th>' +
+            '<th style="border:1px solid #334155;padding:6px;width:135px;">TTD / Dokter / Pengirim</th>' +
+            '<th style="border:1px solid #334155;padding:6px;width:54px;">Berkas</th>' +
+          '</tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+        '<div style="margin-top:24px;display:flex;justify-content:flex-end;">' +
+          '<div style="width:250px;text-align:center;font-size:11px;">' +
+            '<div>Binjai Hulu, ' + tglCetak + '</div>' +
+            '<div style="font-weight:700;margin-top:2px;">Kepala UPTD Puskesmas Mensiku</div>' +
+            '<div style="height:64px;"></div>' +
+            '<div style="font-weight:800;text-decoration:underline;">MARYONO, SKM</div>' +
+            '<div>Penata Tk I / IIId</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+
+      document.getElementById("printOverlayTitle").innerHTML = '<i class="fa-solid fa-file-lines"></i> Pratinjau Rekap Buku Agenda F4 (Margin 3,2,2,2 cm)';
+      document.getElementById("printContentArea").innerHTML = html;
+      document.getElementById("printOverlay").style.display = "block";
+      document.body.classList.add("printing-mode");
+
+      if (mode === "print" || mode === "pdf") {
+        setTimeout(function() {
+          window.print();
+        }, 200);
+      }
+    }
+
+    function closePrintOverlay() {
+      document.body.classList.remove("printing-mode");
+      document.getElementById("printOverlay").style.display = "none";
+    }
+
+    function showToast(msg, type) {
+      var t = document.getElementById("toast");
+      t.innerText = msg;
+      t.className = "fixed bottom-5 right-5 max-w-sm px-5 py-4 rounded-xl shadow-2xl text-white font-medium text-sm transition-all transform z-50 no-print " +
+                    (type === "success" ? "bg-emerald-600 translate-y-0 opacity-100" : "bg-rose-600 translate-y-0 opacity-100");
+      setTimeout(function() {
+        t.className += " translate-y-24 opacity-0";
+      }, 4000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="../config.js"></script>
+  <script src="./gas-bridge.js" data-gas-app="upload-kegiatan"></script>
+  <meta charset="UTF-8">
+  <title>Dokumentasi Kegiatan Puskesmas Mensiku - BYOH TM</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+  <style>
+    body {
+      background: linear-gradient(180deg, #eef4ff 0%, #f7f9fc 45%, #eef2f7 100%);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    .nav-tabs {
+      border-bottom: 2px solid #dbe4f0;
+      gap: 6px;
+    }
+    .nav-tabs .nav-link {
+      border: 1px solid transparent;
+      border-radius: 10px 10px 0 0;
+      color: #495057;
+      background-color: rgba(255, 255, 255, 0.75);
+      transition: all 0.2s ease;
+    }
+    .nav-tabs .nav-link:hover {
+      background-color: #ffffff;
+      color: #0d6efd;
+    }
+    .nav-tabs .nav-link.active {
+      font-weight: 700;
+      background: linear-gradient(135deg, #0d6efd 0%, #0096c7 100%);
+      color: #ffffff !important;
+      border-color: transparent;
+      box-shadow: 0 -2px 8px rgba(13, 110, 253, 0.18);
+    }
+    .card {
+      border-radius: 14px;
+      border: 1px solid rgba(13, 110, 253, 0.08);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+    .step-container { display: none; animation: fadeIn 0.35s ease; }
+    .step-container.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Form Upload Berwarna */
+    .form-hero-banner {
+      background: linear-gradient(135deg, #0d6efd 0%, #00b4d8 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 6px 16px rgba(13, 110, 253, 0.2);
+    }
+    .form-section-box {
+      background: linear-gradient(135deg, #f8fbff 0%, #f1f7ff 100%);
+      border: 1px solid #cfe2ff;
+      border-left: 5px solid #0d6efd;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .form-section-box.petugas-box {
+      background: linear-gradient(135deg, #f3fbf8 0%, #e9f7f2 100%);
+      border-color: #badbcc;
+      border-left-color: #198754;
+    }
+    .step-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #ff9f1c, #ff6b00);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 8px rgba(255, 107, 0, 0.25);
+    }
+    .form-control, .form-select {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: #0d6efd;
+      box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.16);
+    }
+
+    /* Dashboard Publik Banner & Ringkasan Bayar */
+    .publik-banner {
+      background: linear-gradient(135deg, #0f766e 0%, #0284c7 100%);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 16px;
+    }
+    .pay-check-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .pay-check-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    /* Tombol Upload Berwarna Gradien */
+    .btn-upload-warna {
+      background: linear-gradient(135deg, #00b09b 0%, #0d6efd 100%);
+      border: none;
+      color: #fff !important;
+      font-weight: 600;
+      box-shadow: 0 4px 10px rgba(13, 110, 253, 0.25);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-upload-warna:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(13, 110, 253, 0.35);
+    }
+    .btn-upload-warna:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Badge Brand BYOH TM (Hanya tampil di layar aplikasi) */
+    .byoh-badge {
+      background: linear-gradient(90deg, #ffb703, #fb8500);
+      color: #111;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      border-radius: 6px;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .byoh-screen-only {
+      display: block;
+    }
+
+    /* Penyesuaian Otomatis Layar HP / Mobile */
+    @media (max-width: 767.98px) {
+      body {
+        padding: 10px !important;
+      }
+      .card {
+        border-radius: 12px;
+      }
+      .card.p-4 {
+        padding: 14px !important;
+      }
+      .card.p-3 {
+        padding: 12px !important;
+      }
+      h4 {
+        font-size: 1.05rem !important;
+      }
+      h5 {
+        font-size: 0.98rem !important;
+      }
+      #realtimeClockBox {
+        font-size: 0.78rem !important;
+        padding: 6px 10px !important;
+        width: 100%;
+        text-align: center;
+      }
+      #roleTab {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+        padding-bottom: 4px;
+      }
+      #roleTab .nav-link {
+        white-space: nowrap;
+        font-size: 0.82rem;
+        padding: 8px 12px;
+      }
+      .step-pill {
+        font-size: 0.76rem;
+        padding: 5px 10px;
+      }
+      .form-section-box {
+        padding: 12px;
+      }
+      .btn, .btn-lg {
+        font-size: 0.86rem !important;
+      }
+      .table-responsive {
+        border-radius: 10px;
+      }
+      .table th, .table td {
+        white-space: nowrap;
+        font-size: 0.78rem !important;
+        padding: 6px 8px !important;
+      }
+      marquee {
+        font-size: 0.85rem !important;
+      }
+    }
+
+    /* Kop Surat & Area Cetak Bersih Tanpa Tumpukan */
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+      body > *:not(#printArea) { display: none !important; }
+      .byoh-screen-only { display: none !important; }
+      #printArea {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 12px 16px !important;
+        background: #fff !important;
+        color: #000 !important;
+        font-size: 11px !important;
+      }
+      #printArea .kop-header {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        border-bottom: 3px double #000 !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 14px !important;
+        gap: 10px !important;
+      }
+      #printArea .kop-logo-box {
+        width: 72px !important;
+        height: 72px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+      }
+      #printArea .kop-logo-box img {
+        max-width: 70px !important;
+        max-height: 70px !important;
+        width: auto !important;
+        height: auto !important;
+        object-fit: contain !important;
+      }
+      #printArea .kop-teks {
+        flex: 1 1 auto !important;
+        text-align: center !important;
+        line-height: 1.25 !important;
+      }
+      #printArea .no-print-col {
+        display: none !important;
+      }
+      .ttd-wrap {
+        margin-top: 28px !important;
+        display: flex !important;
+        justify-content: space-between !important;
+        page-break-inside: avoid !important;
+        font-size: 11px !important;
+      }
+      .ttd-kolom {
+        width: 44% !important;
+        text-align: center !important;
+      }
+      .ttd-spasi {
+        height: 56px !important;
+      }
+    }
+  </style>
+</head>
+<body class="p-3 p-md-4">
+  <div class="container-fluid max-w-7xl">
+    
+    <!-- BANNER PERINGATAN BERJALAN (MARQUEE) -->
+    <div class="byoh-screen-only" style="background-color: black; padding: 12px; margin-bottom: 15px; border-radius: 10px;">
+      <marquee style="color: red; font-weight: bold; font-style: italic; font-size: 1.1rem; letter-spacing: 1px;">
+        MOHON DI PERIKSA DAN DI CEK BUKTI DUKUNG LAPORAN DENGAN BENAR DAN TELITI SEBELUM MENGUPLOAD BERKAS, PASTIKAN DATA SUDAH SESUAI!!!!
+      </marquee>
+    </div>
+    
+    <div class="card p-3 mb-4 bg-primary text-white byoh-screen-only">
+      <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+        <div>
+          <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+            <h4 class="mb-0"><i class="bi bi-hospital me-2"></i>UPTD PUSKESMAS MENSIKU</h4>
+            <span class="byoh-badge small"><i class="bi bi-cpu-fill"></i> BYOH TM</span>
+          </div>
+          <small>Sistem Unggah Bukti Dukung (Format Full PDF) & Validasi Keuangan Lapangan</small>
+        </div>
+        <div class="d-flex flex-column align-items-md-end gap-1 w-100 w-md-auto">
+          <div class="badge bg-light text-dark fs-6 px-3 py-2 shadow-sm" id="realtimeClockBox">
+            <i class="bi bi-calendar3 me-1 text-primary"></i>
+            <span id="liveHariTanggal">Memuat tanggal...</span>
+            <span class="mx-1">|</span>
+            <i class="bi bi-clock-fill me-1 text-success"></i>
+            <span id="liveJam">--:--:--</span>
+          </div>
+          <div class="d-flex flex-wrap gap-1 justify-content-md-end">
+            <span class="badge bg-light text-primary fs-6">Kec. Binjai Hulu</span>
+            <span id="userBadge" class="badge bg-dark fs-6" style="display:none;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGASI UTAMA: DASHBOARD PUBLIK (PERTAMA) -> FORM UPLOAD -> MONITORING -> DASHBOARD VERIFIKATOR -->
+    <ul class="nav nav-tabs mb-4 byoh-screen-only" id="roleTab" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="publik-tab" data-bs-toggle="tab" data-bs-target="#publik-panel" type="button" role="tab" onclick="loadPublikRekapData()">
+          <i class="bi bi-bar-chart-line-fill me-1"></i> Dashboard Rekap Terima (Publik)
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="user-tab" data-bs-toggle="tab" data-bs-target="#user-panel" type="button" role="tab">
+          <i class="bi bi-cloud-arrow-up-fill me-1"></i> Form Upload Petugas
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="monitoring-tab" data-bs-toggle="tab" data-bs-target="#monitoring-panel" type="button" role="tab" onclick="loadMonitoringData()">
+          <i class="bi bi-eye-fill me-1"></i> Monitoring Berkas Upload
+        </button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="admin-tab" data-bs-toggle="tab" data-bs-target="#admin-panel" type="button" role="tab" onclick="checkAccessAndLoad()">
+          <i class="bi bi-shield-lock-fill me-1"></i> Dashboard Verifikator & Keuangan
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content byoh-screen-only" id="tabContent">
+      <!-- 0. DASHBOARD PUBLIK: REKAP HAK TERIMA BERDASARKAN NAMA (DATA APPROVED SAJA) -->
+      <div class="tab-pane fade show active" id="publik-panel" role="tabpanel">
+        <div class="card p-4">
+          <div class="publik-banner d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="mb-1"><i class="bi bi-wallet2 me-2"></i>Dashboard Publik Rekap Hak Terima Lapangan (Terverifikasi / Approved)</h5>
+              <small class="opacity-90">Dapat diakses semua pegawai untuk mengecek rekap hak terima serta status Sudah Dibayar / Belum Dibayar berdasarkan nama.</small>
+            </div>
+            <span class="badge bg-warning text-dark fs-6 px-3 py-2" id="publikTotalBadge">Total Terima: Rp 0</span>
+          </div>
+
+          <div class="row g-2 align-items-end mb-3 p-3 bg-light rounded-3 border">
+            <div class="col-12 col-md-3">
+              <label class="form-label small fw-bold text-primary"><i class="bi bi-person-badge-fill me-1"></i>Pilih Nama Pegawai</label>
+              <select class="form-select form-select-sm border-primary" id="publikFilterNama" onchange="renderPublikRekapTable()">
+                <option value="ALL">-- Semua Nama Pegawai --</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold text-info"><i class="bi bi-calendar-month me-1"></i>Filter Bulan</label>
+              <select class="form-select form-select-sm border-info" id="publikFilterBulan" onchange="loadPublikRekapData()">
+                <option value="ALL">Semua Bulan</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-3">
+              <label class="form-label small fw-bold text-success"><i class="bi bi-clipboard-check me-1"></i>Filter Nama Kegiatan</label>
+              <select class="form-select form-select-sm border-success" id="publikFilterKegiatan" onchange="renderPublikRekapTable()">
+                <option value="ALL">Semua Kegiatan</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <label class="form-label small fw-bold text-dark"><i class="bi bi-cash-coin me-1"></i>Status Bayar</label>
+              <select class="form-select form-select-sm border-dark" id="publikFilterBayar" onchange="renderPublikRekapTable()">
+                <option value="ALL">Semua Status Bayar</option>
+                <option value="Sudah Dibayar">Sudah Dibayar</option>
+                <option value="Belum Dibayar">Belum Dibayar</option>
+              </select>
+            </div>
+            <div class="col-6 col-md-2">
+              <button type="button" class="btn btn-sm btn-primary w-100" onclick="loadPublikRekapData()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh Data
+              </button>
+            </div>
+          </div>
+
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-md-4">
+              <div class="p-3 rounded-3 bg-primary-subtle border border-primary-subtle h-100">
+                <small class="text-primary fw-bold d-block">PEGAWAI TERPILIH</small>
+                <span class="fs-6 fw-bold text-dark" id="publikSelectedPegawaiText">Semua Nama Pegawai</span>
+                <div class="small text-muted mt-1" id="publikRingkasanCount">0 Item Kegiatan • Rp 0</div>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="p-3 rounded-3 bg-success-subtle border border-success-subtle h-100">
+                <small class="text-success fw-bold d-block"><i class="bi bi-check-circle-fill me-1"></i>SUDAH DIBAYAR</small>
+                <span class="fs-6 fw-bold text-success" id="publikSudahBayarText">0 Item • Rp 0</span>
+              </div>
+            </div>
+            <div class="col-6 col-md-4">
+              <div class="p-3 rounded-3 bg-warning-subtle border border-warning-subtle h-100">
+                <small class="text-warning-emphasis fw-bold d-block"><i class="bi bi-hourglass-split me-1"></i>BELUM DIBAYAR</small>
+                <span class="fs-6 fw-bold text-warning-emphasis" id="publikBelumBayarText">0 Item • Rp 0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-bordered table-hover table-striped table-sm text-center align-middle" style="font-size: 0.9rem;">
+              <thead class="table-primary">
+                <tr>
+                  <th>No</th>
+                  <th>Nama Pegawai</th>
+                  <th>Nama Kegiatan</th>
+                  <th>Tanggal</th>
+                  <th>Desa Tujuan</th>
+                  <th>Uang Saku</th>
+                  <th>Uang Makan</th>
+                  <th>Transport</th>
+                  <th>Total Diterima</th>
+                  <th>Status Pembayaran</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyPublikRekap">
+                <tr><td colspan="10" class="text-center py-3">Memuat rekap hak terima terverifikasi...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. FORM UPLOAD PETUGAS -->
+      <div class="tab-pane fade" id="user-panel" role="tabpanel">
+        <div class="card p-4">
+          <div id="bannerModeRevisi" class="alert alert-warning d-flex justify-content-between align-items-center" style="display:none !important;">
+            <div>
+              <strong><i class="bi bi-pencil-square me-1"></i> Mode Perbaikan Berkas Ditolak (<span id="revisiIdText"></span>)</strong><br>
+              <small>Catatan Verifikator: <span id="revisiCatatanText" class="fw-bold text-danger"></span></small>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-dark" onclick="batalModeRevisi()">Batal Revisi</button>
+          </div>
+
+          <div class="form-hero-banner d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="mb-1"><i class="bi bi-file-earmark-pdf-fill me-2"></i>Isian Pelaksanaan Kegiatan & Unggah Dokumen PDF Bertahap</h5>
+              <small class="opacity-90">Pastikan seluruh dokumen berformat <strong>.PDF</strong> sudah diperiksa sebelum dikirim.</small>
+            </div>
+            <span class="badge bg-light text-primary px-3 py-2 fw-bold"><i class="bi bi-shield-check me-1"></i>Format Full PDF</span>
+          </div>
+
+          <form id="formKegiatan">
+            
+            <div id="step1" class="step-container active">
+              <div class="step-pill"><i class="bi bi-1-circle-fill"></i> Tahap 1 dari 7 : Informasi Dasar Kegiatan</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-md-4"><label class="form-label fw-bold text-primary">Tanggal Kegiatan</label><input type="date" class="form-control" id="tglKegiatan" required></div>
+                  <div class="col-md-4"><label class="form-label fw-bold text-primary">Bulan Kegiatan</label><select class="form-select" id="bulanKegiatan" required></select></div>
+                  <div class="col-md-4"><label class="form-label fw-bold text-primary">Email Petugas Pengisi</label><input type="email" class="form-control" id="email" placeholder="nama@gmail.com" required></div>
+                  <div class="col-md-4"><label class="form-label fw-bold text-info">Nama / Judul Kegiatan</label><select class="form-select" id="namaKegiatan" onchange="onKegiatanChange()" required></select></div>
+                  <div class="col-md-4"><label class="form-label fw-bold text-info">Tempat Kegiatan</label><select class="form-select" id="tempatKegiatan" onchange="onTempatChange()" required></select></div>
+                  <div class="col-md-4"><label class="form-label fw-bold text-info">Desa Lokasi Tujuan</label><input type="text" class="form-control bg-light fw-semibold" id="desaTujuan" readonly required></div>
+                </div>
+              </div>
+
+              <div class="form-section-box petugas-box">
+                <div class="row g-3">
+                  <div class="col-12"><h6 class="text-success fw-bold border-bottom border-success-subtle pb-2 mb-1"><i class="bi bi-people-fill me-1"></i>Daftar Petugas Pelaksana (Maksimal 6 Orang)</h6></div>
+                  <div class="col-md-4"><label class="form-label fw-semibold">Petugas 1 (Wajib)</label><select class="form-select select-petugas" id="petugas1" required></select></div>
+                  <div class="col-md-4"><label class="form-label fw-semibold">Petugas 2</label><select class="form-select select-petugas" id="petugas2"></select></div>
+                  <div class="col-md-4"><label class="form-label fw-semibold">Petugas 3</label><select class="form-select select-petugas" id="petugas3"></select></div>
+                  <div class="col-md-4"><label class="form-label fw-semibold">Petugas 4</label><select class="form-select select-petugas" id="petugas4"></select></div>
+                  <div class="col-md-4"><label class="form-label fw-semibold">Petugas 5</label><select class="form-select select-petugas" id="petugas5"></select></div>
+                  <div class="col-md-4"><label class="form-label fw-semibold">Petugas 6</label><select class="form-select select-petugas" id="petugas6"></select></div>
+                </div>
+              </div>
+
+              <div class="col-12 text-end mt-3">
+                <button type="button" class="btn btn-upload-warna px-4 py-2" id="btnStep1" onclick="prosesStep1()">Simpan Data & Lanjut <i class="bi bi-arrow-right"></i></button>
+              </div>
+            </div>
+
+            <div id="step2" class="step-container">
+              <div class="step-pill"><i class="bi bi-2-circle-fill"></i> Tahap 2 dari 7 : Unggah Jadwal</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-12"><label class="form-label fw-bold text-primary">Upload Jadwal <span class="badge bg-danger ms-1">*PDF</span></label><input type="file" class="form-control" id="fileJadwal" accept=".pdf,application/pdf"></div>
+                </div>
+              </div>
+              <div class="col-12 text-end mt-3"><button type="button" class="btn btn-upload-warna px-4 py-2" id="btnStep2" onclick="prosesUploadFile('step2', 'step3', 'fileJadwal', 'jadwal', 'btnStep2')"><i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i></button></div>
+            </div>
+
+            <div id="step3" class="step-container">
+              <div class="step-pill"><i class="bi bi-3-circle-fill"></i> Tahap 3 dari 7 : Unggah SPT & SPD</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-12"><label class="form-label fw-bold text-primary">2. Upload SPT & SPD TTD <span class="badge bg-danger ms-1">*PDF (1 File Gabungan)</span></label><input type="file" class="form-control" id="fileSptSpd" accept=".pdf,application/pdf"></div>
+                </div>
+              </div>
+              <div class="col-12 text-end mt-3"><button type="button" class="btn btn-upload-warna px-4 py-2" id="btnStep3" onclick="prosesUploadFile('step3', 'step4', 'fileSptSpd', 'sptSpd', 'btnStep3')"><i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i></button></div>
+            </div>
+
+            <div id="step4" class="step-container">
+              <div class="step-pill"><i class="bi bi-4-circle-fill"></i> Tahap 4 dari 7 : Unggah Laporan UKM</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-12"><label class="form-label fw-bold text-primary">3. Upload Laporan UKM <span class="badge bg-danger ms-1">*PDF</span></label><input type="file" class="form-control" id="fileLaporan" accept=".pdf,application/pdf"></div>
+                </div>
+              </div>
+              <div class="col-12 text-end mt-3"><button type="button" class="btn btn-upload-warna px-4 py-2" id="btnStep4" onclick="prosesUploadFile('step4', 'step5', 'fileLaporan', 'laporan', 'btnStep4')"><i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i></button></div>
+            </div>
+
+            <div id="step5" class="step-container">
+              <div class="step-pill"><i class="bi bi-5-circle-fill"></i> Tahap 5 dari 7 : Unggah Daftar Hadir / Absen</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-12"><label class="form-label fw-bold text-primary">4. Upload Absen / Daftar Hadir <span class="badge bg-danger ms-1">*PDF</span></label><input type="file" class="form-control" id="fileAbsen" accept=".pdf,application/pdf"></div>
+                </div>
+              </div>
+              <div class="col-12 text-end mt-3"><button type="button" class="btn btn-upload-warna px-4 py-2" id="btnStep5" onclick="prosesUploadFile('step5', 'step6', 'fileAbsen', 'absen', 'btnStep5')"><i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i></button></div>
+            </div>
+
+            <div id="step6" class="step-container">
+              <div class="step-pill"><i class="bi bi-6-circle-fill"></i> Tahap 6 dari 7 : Unggah Dokumentasi Foto</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-12"><label class="form-label fw-bold text-primary">5. Foto Dokumentasi <span class="badge bg-danger ms-1">*PDF (Word di-PDF-kan)</span></label><input type="file" class="form-control" id="fileFoto" accept=".pdf,application/pdf"></div>
+                </div>
+              </div>
+              <div class="col-12 text-end mt-3"><button type="button" class="btn btn-upload-warna px-4 py-2" id="btnStep6" onclick="prosesUploadFile('step6', 'step7', 'fileFoto', 'foto', 'btnStep6')"><i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i></button></div>
+            </div>
+
+            <div id="step7" class="step-container">
+              <div class="step-pill"><i class="bi bi-7-circle-fill"></i> Tahap 7 dari 7 : Finalisasi & Pengiriman</div>
+              <div class="alert alert-info border-0 shadow-sm"><i class="bi bi-info-circle-fill me-1"></i> Silakan tambahkan catatan jika ada, lalu klik tombol Kirim.</div>
+              <div class="form-section-box">
+                <div class="row g-3">
+                  <div class="col-12"><label class="form-label fw-bold text-primary">Keterangan / Catatan Tambahan (Opsional)</label><textarea class="form-control" id="catatan" rows="3" placeholder="Tulis catatan di sini..."></textarea></div>
+                </div>
+              </div>
+              <div class="col-12 text-end mt-3"><button type="button" class="btn btn-upload-warna px-4 py-2 btn-lg" id="btnStep7" onclick="prosesFinal()"><i class="bi bi-send-fill me-1"></i> Kirim Laporan Lengkap</button></div>
+            </div>
+
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. MONITORING BERKAS UPLOAD -->
+      <div class="tab-pane fade" id="monitoring-panel" role="tabpanel">
+        <div class="card p-3 mb-3">
+          <div class="row g-2 align-items-end">
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Filter Bulan</label>
+              <select class="form-select form-select-sm" id="monFilterBulan" onchange="loadMonitoringData()">
+                <option value="ALL">Semua Bulan</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label small fw-bold">Filter Nama Kegiatan</label>
+              <select class="form-select form-select-sm" id="monFilterKegiatan" onchange="renderMonitoringTable()">
+                <option value="ALL">Semua Kegiatan</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold">Filter Status</label>
+              <select class="form-select form-select-sm" id="monFilterStatus" onchange="renderMonitoringTable()">
+                <option value="ALL">Semua Status</option>
+                <option value="Rejected">Ditolak / Perlu Perbaikan (Rejected)</option>
+                <option value="Pending">Menunggu Verifikasi (Pending)</option>
+                <option value="Approved">Disetujui (Approved)</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <label class="form-label small fw-bold">Cari ID / Desa</label>
+              <input type="text" class="form-control form-control-sm" id="monSearchText" placeholder="Kata kunci..." oninput="renderMonitoringTable()">
+            </div>
+            <div class="col-md-2">
+              <button type="button" class="btn btn-sm btn-outline-primary w-100" onclick="loadMonitoringData()">
+                <i class="bi bi-arrow-clockwise"></i> Refresh
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3 table-responsive">
+          <table class="table table-hover align-middle table-sm" style="font-size: 0.88rem;">
+            <thead class="table-light">
+              <tr>
+                <th>ID Trx</th>
+                <th>Tanggal / Desa</th>
+                <th>Kegiatan</th>
+                <th>Petugas</th>
+                <th>Status</th>
+                <th>Catatan Verifikator</th>
+                <th>Aksi Petugas</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyMonitoring">
+              <tr><td colspan="7" class="text-center py-3">Memuat daftar berkas upload...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3. DASHBOARD ADMIN -->
+      <div class="tab-pane fade" id="admin-panel" role="tabpanel">
+        <!-- PANEL LOGIN EMAIL ADMIN -->
+        <div id="adminLoginCard" class="card p-4 mb-3" style="display:none; max-width: 500px; margin: 0 auto;">
+          <h5 class="mb-3"><i class="bi bi-shield-lock-fill text-primary me-1"></i> Akses Khusus Verifikator & Keuangan</h5>
+          <div class="input-group mb-2">
+            <input type="email" class="form-control" id="inputAdminEmail" placeholder="Email verifikator" onkeydown="if(event.key==='Enter') submitAdminEmail()">
+            <button class="btn btn-primary" id="btnMasukAdmin" type="button" onclick="submitAdminEmail()">Masuk</button>
+          </div>
+          <div id="adminLoginError" class="text-danger small mt-1"></div>
+        </div>
+
+        <div id="accessDeniedBanner" class="alert alert-danger text-center py-4" style="display:none;">
+          <h5><i class="bi bi-exclamation-triangle-fill"></i> AKSES DITOLAK</h5>
+          <p class="mb-1">Email (<span id="userEmailSpan" class="fw-bold"></span>) tidak memiliki izin sebagai Verifikator.</p>
+          <small class="text-muted">Dashboard ini hanya dapat diakses oleh email admin yang telah didaftarkan.</small>
+        </div>
+
+        <div id="adminContentArea" style="display:none;">
+          <div class="card p-3 mb-3">
+            <div class="row g-2 align-items-end">
+              <div class="col-6 col-md-2">
+                <label class="form-label small fw-bold">Filter Bulan</label>
+                <select class="form-select form-select-sm border-primary" id="filterBulan" onchange="applyFilters()"><option value="ALL">Semua Bulan</option></select>
+              </div>
+              <div class="col-6 col-md-3">
+                <label class="form-label small fw-bold">Filter Nama Kegiatan</label>
+                <select class="form-select form-select-sm border-info" id="filterKegiatan" onchange="applyFilters()"><option value="ALL">Semua Kegiatan</option></select>
+              </div>
+              <div class="col-12 col-md-3">
+                <label class="form-label small fw-bold">Filter Nama Pegawai</label>
+                <select class="form-select form-select-sm border-success" id="filterNama" onchange="loadRekapData()"><option value="ALL">Semua Pegawai</option></select>
+              </div>
+              <div class="col-4 col-md-1">
+                <button class="btn btn-sm btn-outline-secondary w-100" title="Refresh" onclick="applyFilters()"><i class="bi bi-arrow-clockwise"></i></button>
+              </div>
+              <div class="col-8 col-md-3 d-flex justify-content-between align-items-center">
+                <span class="text-muted small fst-italic text-truncate me-1"><i class="bi bi-shield-check text-success"></i> <span id="verifiedEmailText" class="fw-semibold"></span></span>
+                <button class="btn btn-sm btn-outline-danger" type="button" onclick="logoutAdminEmail()"><i class="bi bi-lock-fill"></i> Kunci</button>
+              </div>
+            </div>
+          </div>
+
+          <ul class="nav nav-pills mb-3 flex-wrap gap-1" id="adminSubTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active btn-sm" id="tab-val" data-bs-toggle="pill" data-bs-target="#sub-validasi">Verifikasi Berkas Masuk (Pending)</button></li>
+            <li class="nav-item"><button class="nav-link btn-sm" id="tab-rek" data-bs-toggle="pill" data-bs-target="#sub-rekap" onclick="loadRekapData()">Rekapitulasi Hak Terima (Valid)</button></li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- TABEL VERIFIKASI -->
+            <div class="tab-pane fade show active" id="sub-validasi">
+              <div class="card p-3 table-responsive">
+                <table class="table table-hover align-middle table-sm" style="font-size: 0.9rem;">
+                  <thead class="table-light">
+                    <tr><th>ID Trx</th><th>Tanggal / Desa</th><th>Kegiatan</th><th>Petugas</th><th>Berkas PDF</th><th>Status</th><th>Aksi Validasi</th></tr>
+                  </thead>
+                  <tbody id="tbodyValidasi">
+                    <tr><td colspan="7" class="text-center py-3">Memuat data verifikasi...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- TABEL REKAP -->
+            <div class="tab-pane fade" id="sub-rekap">
+              <div class="card p-3">
+                <!-- PANEL FILTER RENTANG BULAN & PENGATURAN CETAK -->
+                <div class="row g-2 align-items-end mb-3 pb-3 border-bottom">
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-primary">Dari Bulan</label>
+                    <select class="form-select form-select-sm" id="filterBulanMulai" onchange="loadRekapData()">
+                      <option value="JANUARI">Januari</option>
+                      <option value="FEBRUARI">Februari</option>
+                      <option value="MARET">Maret</option>
+                      <option value="APRIL">April</option>
+                      <option value="MEI">Mei</option>
+                      <option value="JUNI">Juni</option>
+                      <option value="JULI">Juli</option>
+                      <option value="AGUSTUS">Agustus</option>
+                      <option value="SEPTEMBER">September</option>
+                      <option value="OKTOBER">Oktober</option>
+                      <option value="NOVEMBER" selected>November</option>
+                      <option value="DESEMBER">Desember</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-bold text-primary">Sampai Bulan</label>
+                    <select class="form-select form-select-sm" id="filterBulanSelesai" onchange="loadRekapData()">
+                      <option value="JANUARI">Januari</option>
+                      <option value="FEBRUARI">Februari</option>
+                      <option value="MARET">Maret</option>
+                      <option value="APRIL">April</option>
+                      <option value="MEI">Mei</option>
+                      <option value="JUNI">Juni</option>
+                      <option value="JULI">Juli</option>
+                      <option value="AGUSTUS">Agustus</option>
+                      <option value="SEPTEMBER">September</option>
+                      <option value="OKTOBER">Oktober</option>
+                      <option value="NOVEMBER" selected>November</option>
+                      <option value="DESEMBER">Desember</option>
+                    </select>
+                  </div>
+                  <div class="col-12 col-md-3">
+                    <label class="form-label small fw-bold text-dark">Tanggal Surat (Cetak)</label>
+                    <input type="text" class="form-control form-control-sm" id="inputTanggalSurat" value="Binjai Hulu, 19 November 2026">
+                  </div>
+                  <div class="col-12 col-md-5 text-md-end">
+                    <button class="btn btn-sm btn-outline-danger me-1" onclick="printPDF()">
+                      <i class="bi bi-file-earmark-pdf"></i> Cetak PDF / Print
+                    </button>
+                    <button class="btn btn-sm btn-outline-success" onclick="exportExcel()">
+                      <i class="bi bi-file-earmark-excel"></i> Download Excel
+                    </button>
+                  </div>
+                </div>
+
+                <!-- RINGKASAN SUDAH DIBAYAR & BELUM DIBAYAR -->
+                <div class="row g-2 mb-3">
+                  <div class="col-6 col-md-4">
+                    <div class="p-2 rounded-3 bg-success-subtle border border-success-subtle">
+                      <small class="text-success fw-bold d-block"><i class="bi bi-check-circle-fill me-1"></i>SUDAH DIBAYAR</small>
+                      <span class="fw-bold text-success small" id="rekapSudahBayarInfo">0 Item • Rp 0</span>
+                    </div>
+                  </div>
+                  <div class="col-6 col-md-4">
+                    <div class="p-2 rounded-3 bg-warning-subtle border border-warning-subtle">
+                      <small class="text-warning-emphasis fw-bold d-block"><i class="bi bi-hourglass-split me-1"></i>BELUM DIBAYAR</small>
+                      <span class="fw-bold text-warning-emphasis small" id="rekapBelumBayarInfo">0 Item • Rp 0</span>
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4 d-flex align-items-center justify-content-md-end">
+                    <span class="badge bg-success fs-6 px-3 py-2 w-100 w-md-auto text-center" id="grandTotalBadge">Total: Rp 0</span>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-1">
+                  <span class="fw-bold text-success small"><i class="bi bi-cash-stack"></i> Centang kolom "Sudah Dibayar" per nama/baris untuk menandai pencairan.</span>
+                </div>
+                
+                <div class="table-responsive">
+                  <table class="table table-bordered table-striped table-sm text-center align-middle" id="tabelRekapData" style="font-size: 0.9rem;">
+                    <thead class="table-dark">
+                      <tr>
+                        <th>No</th>
+                        <th>Nama Pegawai</th>
+                        <th>Nama Kegiatan</th>
+                        <th>Tanggal</th>
+                        <th>Tujuan Desa</th>
+                        <th>Uang Saku</th>
+                        <th>Uang Makan</th>
+                        <th>Transport</th>
+                        <th>Total Diterima</th>
+                        <th>Status Bayar</th>
+                        <th class="no-print-col">Centang Bayar</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbodyRekap">
+                      <tr><td colspan="11" class="text-center py-3">Memuat data rekap...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FOOTER BRAND BYOH TM (Hanya tampil di layar aplikasi) -->
+    <footer class="mt-4 pt-2 pb-3 text-center text-muted small byoh-screen-only">
+      <span class="byoh-badge small"><i class="bi bi-cpu-fill"></i> BYOH TM</span>
+      <span class="ms-2">Sistem Bukti Dukung Kegiatan • UPTD Puskesmas Mensiku</span>
+    </footer>
+  </div>
+
+  <!-- AREA KOP SURAT & TANDA TANGAN KHUSUS CETAK PDF / PRINT (KOP TUNGGAL) -->
+  <div id="printArea">
+    <div class="kop-header">
+      <div class="kop-logo-box">
+        <img id="logoPemkabImg" src="data:image/png;base64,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" alt="Logo Pemkab Sintang">
+      </div>
+      <div class="kop-teks">
+        <div style="font-size: 12px; font-weight: bold;">PEMERINTAH KABUPATEN SINTANG</div>
+        <div style="font-size: 11px; font-weight: bold;">DINAS KESEHATAN</div>
+        <div style="font-size: 14px; font-weight: bold; text-transform: uppercase;">UPTD PUSKESMAS MENSIKU</div>
+        <div style="font-size: 9px; color: #222;">Jalan Lintas Sintang - Ketungau Kecamatan Binjai Hulu Kabupaten Sintang Kode Pos 78651 | Email: pkm.mensiku@gmail.com</div>
+      </div>
+      <div class="kop-logo-box">
+        <img id="logoPuskesmasImg" src="data:image/webp;base64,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" alt="Logo Puskesmas Mensiku">
+      </div>
+    </div>
+    
+    <div style="text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 14px; text-transform: uppercase;">
+      REKAPITULASI HAK TERIMA KEUANGAN LAPANGAN (VALID)
+    </div>
+    
+    <div id="printTableContainer"></div>
+
+    <div class="ttd-wrap">
+      <div class="ttd-kolom">
+        <span>Mengetahui,</span><br>
+        <span style="font-weight: bold;">Kepala UPTD Puskesmas Mensiku</span>
+        <div class="ttd-spasi"></div>
+        <span style="font-weight: bold; text-decoration: underline;">MARYONO, SKM</span><br>
+        <span>Penata Tk I / IIId</span><br>
+        <span>NIP. 198211152006041009</span>
+      </div>
+
+      <div class="ttd-kolom">
+        <span id="printTanggalSurat">Binjai Hulu, 19 November 2026</span><br>
+        <span style="font-weight: bold;">Verifikator Keuangan</span>
+        <div class="ttd-spasi"></div>
+        <span style="font-weight: bold; text-decoration: underline;" id="printNamaVerifikator">DWI ANDRIANI, A. Md. Kep.</span><br>
+        <span>Penata Muda Tk I/IIId</span><br>
+        <span>NIP. 199207212014022003</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const ADMIN_EMAIL_STORAGE_KEY = "mensiku_admin_email_v1";
+    let masterState = {};
+    let monitoringCache = [];
+    let publikRekapCache = [];
+    let rekapAdminCache = [];
+    let modePerbaikanIdTrx = "";
+    let globalFormData = {};
+    let globalFolderId = "";
+    let globalIdTransaksi = "";
+    let globalFileUrls = {};
+    let currentUserIsAdmin = false;
+    let currentAdminEmail = "";
+    let loggedInUserLabel = "";
+
+    function updateRealtimeClock() {
+      const now = new Date();
+      const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      const bulanList = [
+        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      ];
+      const hari = hariList[now.getDay()];
+      const tgl = String(now.getDate()).padStart(2, '0');
+      const bln = bulanList[now.getMonth()];
+      const thn = now.getFullYear();
+
+      const jam = String(now.getHours()).padStart(2, '0');
+      const menit = String(now.getMinutes()).padStart(2, '0');
+      const detik = String(now.getSeconds()).padStart(2, '0');
+
+      const tglEl = document.getElementById('liveHariTanggal');
+      const jamEl = document.getElementById('liveJam');
+      if (tglEl) tglEl.innerText = `${hari}, ${tgl} ${bln} ${thn}`;
+      if (jamEl) jamEl.innerText = `${jam}:${menit}:${detik}`;
+    }
+
+    window.onload = function() {
+      updateRealtimeClock();
+      setInterval(updateRealtimeClock, 1000);
+
+      google.script.run.withSuccessHandler(initDropdowns).getMasterData();
+      loadPublikRekapData();
+
+      const tersimpan = localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY);
+      if (tersimpan) {
+        verifikasiAdminDenganEmail(tersimpan, true);
+      }
+    };
+
+    function initDropdowns(data) {
+      masterState = data;
+      const selectPetugas = document.querySelectorAll('.select-petugas');
+      selectPetugas.forEach((select) => {
+        select.innerHTML = '<option value="">-- Pilih Pegawai --</option>';
+        data.pegawai.forEach(p => { select.innerHTML += `<option value="${p.nama}">${p.nama}</option>`; });
+      });
+
+      const selBulan = document.getElementById('bulanKegiatan');
+      const filBulan = document.getElementById('filterBulan');
+      const monBulan = document.getElementById('monFilterBulan');
+      const pubBulan = document.getElementById('publikFilterBulan');
+
+      data.bulan.forEach(b => {
+        if (selBulan) selBulan.innerHTML += `<option value="${b}">${b}</option>`;
+        if (filBulan) filBulan.innerHTML += `<option value="${b}">${b}</option>`;
+        if (monBulan) monBulan.innerHTML += `<option value="${b}">${b}</option>`;
+        if (pubBulan) pubBulan.innerHTML += `<option value="${b}">${b}</option>`;
+      });
+
+      const filNama = document.getElementById('filterNama');
+      if (filNama) {
+        data.pegawai.forEach(p => { filNama.innerHTML += `<option value="${p.nama}">${p.nama}</option>`; });
+      }
+
+      const pubNama = document.getElementById('publikFilterNama');
+      if (pubNama) {
+        const currentVal = pubNama.value || 'ALL';
+        pubNama.innerHTML = '<option value="ALL">-- Semua Nama Pegawai --</option>';
+        data.pegawai.forEach(p => { pubNama.innerHTML += `<option value="${p.nama}">${p.nama}</option>`; });
+        pubNama.value = currentVal;
+      }
+
+      const uniqueKeg = [...new Set((data.lokasi || []).map(l => l.kegiatan))];
+
+      const selKegiatan = document.getElementById('namaKegiatan');
+      if (selKegiatan) {
+        selKegiatan.innerHTML = '<option value="">-- Pilih Kegiatan --</option>';
+        uniqueKeg.forEach(k => { selKegiatan.innerHTML += `<option value="${k}">${k}</option>`; });
+      }
+
+      const filKegiatan = document.getElementById('filterKegiatan');
+      if (filKegiatan) {
+        filKegiatan.innerHTML = '<option value="ALL">Semua Kegiatan</option>';
+        uniqueKeg.forEach(k => { filKegiatan.innerHTML += `<option value="${k}">${k}</option>`; });
+      }
+
+      const monKegiatan = document.getElementById('monFilterKegiatan');
+      if (monKegiatan) {
+        monKegiatan.innerHTML = '<option value="ALL">Semua Kegiatan</option>';
+        uniqueKeg.forEach(k => { monKegiatan.innerHTML += `<option value="${k}">${k}</option>`; });
+      }
+
+      const pubKegiatan = document.getElementById('publikFilterKegiatan');
+      if (pubKegiatan) {
+        pubKegiatan.innerHTML = '<option value="ALL">Semua Kegiatan</option>';
+        uniqueKeg.forEach(k => { pubKegiatan.innerHTML += `<option value="${k}">${k}</option>`; });
+      }
+    }
+
+    // --- DASHBOARD PUBLIK: REKAP HAK TERIMA BERDASARKAN NAMA ---
+    function loadPublikRekapData() {
+      const tbody = document.getElementById('tbodyPublikRekap');
+      if (!tbody) return;
+      tbody.innerHTML = '<tr><td colspan="10" class="text-center py-3">Memuat rekap hak terima terverifikasi... <span class="spinner-border spinner-border-sm text-primary"></span></td></tr>';
+
+      const bln = document.getElementById('publikFilterBulan') ? document.getElementById('publikFilterBulan').value : 'ALL';
+      google.script.run
+        .withSuccessHandler((data) => {
+          publikRekapCache = data || [];
+          sinkronkanDropdownPublikDariData(publikRekapCache);
+          renderPublikRekapTable();
+        })
+        .withFailureHandler((err) => {
+          tbody.innerHTML = `<tr><td colspan="10" class="text-center text-danger py-3"><b>Gagal memuat rekap publik:</b> ${err.message || err}</td></tr>`;
+        })
+        .getPublikRekapByNama('ALL', bln);
+    }
+
+    function sinkronkanDropdownPublikDariData(data) {
+      const pubNama = document.getElementById('publikFilterNama');
+      if (pubNama) {
+        const currentNama = pubNama.value || 'ALL';
+        const namaDariMaster = (masterState.pegawai || []).map(p => p.nama);
+        const namaDariData = (data || []).map(d => d.nama);
+        const semuaNama = [...new Set([...namaDariMaster, ...namaDariData].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'id'));
+
+        pubNama.innerHTML = '<option value="ALL">-- Semua Nama Pegawai --</option>';
+        semuaNama.forEach(n => {
+          pubNama.innerHTML += `<option value="${n}">${n}</option>`;
+        });
+        if ([...pubNama.options].some(o => o.value === currentNama)) {
+          pubNama.value = currentNama;
+        }
+      }
+
+      const pubKeg = document.getElementById('publikFilterKegiatan');
+      if (pubKeg) {
+        const currentKeg = pubKeg.value || 'ALL';
+        const kegDariMaster = (masterState.lokasi || []).map(l => l.kegiatan);
+        const kegDariData = (data || []).map(d => d.kegiatan);
+        const semuaKeg = [...new Set([...kegDariMaster, ...kegDariData].filter(k => k && k !== '-'))].sort((a, b) => a.localeCompare(b, 'id'));
+
+        pubKeg.innerHTML = '<option value="ALL">Semua Kegiatan</option>';
+        semuaKeg.forEach(k => {
+          pubKeg.innerHTML += `<option value="${k}">${k}</option>`;
+        });
+        if ([...pubKeg.options].some(o => o.value === currentKeg)) {
+          pubKeg.value = currentKeg;
+        }
+      }
+    }
+
+    function renderPublikRekapTable() {
+      const tbody = document.getElementById('tbodyPublikRekap');
+      if (!tbody) return;
+
+      const namaFilter = document.getElementById('publikFilterNama') ? document.getElementById('publikFilterNama').value : 'ALL';
+      const kegFilter = document.getElementById('publikFilterKegiatan') ? document.getElementById('publikFilterKegiatan').value : 'ALL';
+      const bayarFilter = document.getElementById('publikFilterBayar') ? document.getElementById('publikFilterBayar').value : 'ALL';
+
+      const selTextEl = document.getElementById('publikSelectedPegawaiText');
+      if (selTextEl) {
+        selTextEl.innerText = (!namaFilter || namaFilter === 'ALL') ? 'Semua Nama Pegawai' : namaFilter;
+      }
+
+      const filtered = (publikRekapCache || []).filter(r => {
+        if (namaFilter && namaFilter !== 'ALL') {
+          if ((r.nama || '').toString().trim().toLowerCase() !== namaFilter.toString().trim().toLowerCase()) return false;
+        }
+        if (kegFilter && kegFilter !== 'ALL') {
+          if ((r.kegiatan || '').toString().trim().toLowerCase() !== kegFilter.toString().trim().toLowerCase()) return false;
+        }
+        if (bayarFilter && bayarFilter !== 'ALL') {
+          if ((r.statusBayar || 'Belum Dibayar') !== bayarFilter) return false;
+        }
+        return true;
+      });
+
+      let sudahCount = 0;
+      let sudahNominal = 0;
+      let belumCount = 0;
+      let belumNominal = 0;
+
+      filtered.forEach(r => {
+        const nilai = Number(r.total) || 0;
+        if (r.statusBayar === 'Sudah Dibayar') {
+          sudahCount++;
+          sudahNominal += nilai;
+        } else {
+          belumCount++;
+          belumNominal += nilai;
+        }
+      });
+
+      document.getElementById('publikSudahBayarText').innerText = `${sudahCount} Item • Rp ${sudahNominal.toLocaleString('id-ID')}`;
+      document.getElementById('publikBelumBayarText').innerText = `${belumCount} Item • Rp ${belumNominal.toLocaleString('id-ID')}`;
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-3">Belum ada data hak terima terverifikasi (Approved) untuk filter ini.</td></tr>';
+        document.getElementById('publikTotalBadge').innerText = "Total Terima: Rp 0";
+        document.getElementById('publikRingkasanCount').innerText = "0 Item Kegiatan • Rp 0";
+        return;
+      }
+
+      let totalUang = 0;
+      filtered.forEach((r, idx) => {
+        const nilaiTotal = Number(r.total) || 0;
+        totalUang += nilaiTotal;
+        const isPaid = r.statusBayar === 'Sudah Dibayar';
+        const bayarBadge = isPaid
+          ? `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Sudah Dibayar</span>`
+          : `<span class="badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>Belum Dibayar</span>`;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="text-start fw-bold">${r.nama}</td>
+            <td class="text-start">${r.kegiatan}</td>
+            <td>${r.tanggal}</td>
+            <td>${r.desa}</td>
+            <td>Rp ${Number(r.saku).toLocaleString('id-ID')}</td>
+            <td>Rp ${Number(r.makan).toLocaleString('id-ID')}</td>
+            <td>Rp ${Number(r.transport).toLocaleString('id-ID')}</td>
+            <td class="fw-bold text-success">Rp ${nilaiTotal.toLocaleString('id-ID')}</td>
+            <td>${bayarBadge}</td>
+          </tr>`;
+      });
+
+      const formattedTotal = "Rp " + totalUang.toLocaleString('id-ID');
+      document.getElementById('publikTotalBadge').innerText = "Total Terima: " + formattedTotal;
+      document.getElementById('publikRingkasanCount').innerText = `${filtered.length} Item Kegiatan • ${formattedTotal}`;
+    }
+
+    function onKegiatanChange() {
+      const selectedKeg = document.getElementById('namaKegiatan').value;
+      const selTempat = document.getElementById('tempatKegiatan');
+      selTempat.innerHTML = '<option value="">-- Pilih Pos / Tempat --</option>';
+      document.getElementById('desaTujuan').value = "";
+      const filtered = (masterState.lokasi || []).filter(l => l.kegiatan === selectedKeg);
+      filtered.forEach(f => { selTempat.innerHTML += `<option value="${f.tempat}">${f.tempat}</option>`; });
+    }
+
+    function onTempatChange() {
+      const selectedKeg = document.getElementById('namaKegiatan').value;
+      const selectedTempat = document.getElementById('tempatKegiatan').value;
+      const item = (masterState.lokasi || []).find(l => l.kegiatan === selectedKeg && l.tempat === selectedTempat);
+      if (item) document.getElementById('desaTujuan').value = item.desa;
+    }
+
+    function prosesStep1() {
+      const tgl = document.getElementById('tglKegiatan').value;
+      const bln = document.getElementById('bulanKegiatan').value;
+      const email = document.getElementById('email').value;
+      const keg = document.getElementById('namaKegiatan').value;
+      const tpt = document.getElementById('tempatKegiatan').value;
+      const dsa = document.getElementById('desaTujuan').value;
+      const ptg1 = document.getElementById('petugas1').value;
+
+      if (!tgl || !bln || !email || !keg || !tpt || !dsa || !ptg1) {
+        alert("Peringatan: Pastikan semua isian wajib (termasuk Petugas 1) sudah terisi sebelum melanjutkan!");
+        return;
+      }
+
+      globalFormData = {
+        tglKegiatan: tgl, bulanKegiatan: bln, email: email, namaKegiatan: keg, tempatKegiatan: tpt, desaTujuan: dsa,
+        petugas1: ptg1, petugas2: document.getElementById('petugas2').value, petugas3: document.getElementById('petugas3').value,
+        petugas4: document.getElementById('petugas4').value, petugas5: document.getElementById('petugas5').value, petugas6: document.getElementById('petugas6').value
+      };
+
+      if (modePerbaikanIdTrx) {
+        globalIdTransaksi = modePerbaikanIdTrx;
+        document.getElementById('step1').classList.remove('active');
+        document.getElementById('step2').classList.add('active');
+        return;
+      }
+
+      const btn = document.getElementById('btnStep1');
+      btn.innerHTML = 'Membuat Folder... <span class="spinner-border spinner-border-sm"></span>';
+      btn.disabled = true;
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res.status === 'success') {
+            globalFolderId = res.folderId;
+            globalIdTransaksi = res.idTransaksi;
+            document.getElementById('step1').classList.remove('active');
+            document.getElementById('step2').classList.add('active');
+          } else {
+            alert('Gagal: ' + res.message);
+            btn.innerHTML = 'Simpan Data & Lanjut <i class="bi bi-arrow-right"></i>';
+            btn.disabled = false;
+          }
+        })
+        .withFailureHandler((err) => {
+          alert('Terjadi kesalahan server: ' + err);
+          btn.innerHTML = 'Simpan Data & Lanjut <i class="bi bi-arrow-right"></i>';
+          btn.disabled = false;
+        })
+        .buatFolderUtama(globalFormData.desaTujuan);
+    }
+
+    function getPdfFileData(fileInput) {
+      return new Promise((resolve, reject) => {
+        const file = fileInput && fileInput.files ? fileInput.files[0] : null;
+        if (!file) return resolve(null);
+        if (!file.name.toLowerCase().endsWith('.pdf')) return reject("Semua file wajib berekstensi .PDF");
+        const reader = new FileReader();
+        reader.onload = (e) => resolve({ filename: file.name, base64: e.target.result });
+        reader.onerror = () => reject("Gagal membaca berkas.");
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function prosesUploadFile(currentStepId, nextStepId, fileInputId, prefixData, btnId) {
+      const fileInput = document.getElementById(fileInputId);
+
+      if (modePerbaikanIdTrx && (!fileInput.files || fileInput.files.length === 0)) {
+        globalFileUrls[prefixData] = null;
+        document.getElementById(currentStepId).classList.remove('active');
+        document.getElementById(nextStepId).classList.add('active');
+        return;
+      }
+
+      if (!fileInput.files || fileInput.files.length === 0) {
+        alert("Silakan pilih file PDF terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById(btnId);
+      btn.innerHTML = 'Mengunggah... <span class="spinner-border spinner-border-sm"></span>';
+      btn.disabled = true;
+
+      try {
+        const fileData = await getPdfFileData(fileInput);
+        if (modePerbaikanIdTrx) {
+          globalFileUrls[prefixData] = fileData;
+          btn.innerHTML = '<i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i>';
+          btn.disabled = false;
+          document.getElementById(currentStepId).classList.remove('active');
+          document.getElementById(nextStepId).classList.add('active');
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler((urlUrl) => {
+            globalFileUrls[prefixData] = urlUrl; 
+            document.getElementById(currentStepId).classList.remove('active');
+            document.getElementById(nextStepId).classList.add('active');
+          })
+          .withFailureHandler((err) => {
+            alert('Gagal upload file: ' + err);
+            btn.innerHTML = '<i class="bi bi-cloud-upload-fill me-1"></i> Coba Lagi <i class="bi bi-arrow-right"></i>';
+            btn.disabled = false;
+          })
+          .uploadSatuFile(globalFolderId, fileData, prefixData);
+      } catch (err) {
+        alert(err);
+        btn.innerHTML = '<i class="bi bi-cloud-upload-fill me-1"></i> Unggah & Lanjut <i class="bi bi-arrow-right"></i>';
+        btn.disabled = false;
+      }
+    }
+
+    function prosesFinal() {
+      globalFormData.catatan = document.getElementById('catatan').value;
+      const btn = document.getElementById('btnStep7');
+      btn.innerHTML = 'Menyimpan Laporan... <span class="spinner-border spinner-border-sm"></span>';
+      btn.disabled = true;
+
+      if (modePerbaikanIdTrx) {
+        const payloadRevisi = {
+          idTransaksi: modePerbaikanIdTrx,
+          tglKegiatan: globalFormData.tglKegiatan,
+          bulanKegiatan: globalFormData.bulanKegiatan,
+          email: globalFormData.email,
+          namaKegiatan: globalFormData.namaKegiatan,
+          tempatKegiatan: globalFormData.tempatKegiatan,
+          desaTujuan: globalFormData.desaTujuan,
+          petugas: [
+            globalFormData.petugas1, globalFormData.petugas2, globalFormData.petugas3,
+            globalFormData.petugas4, globalFormData.petugas5, globalFormData.petugas6
+          ],
+          catatanPetugas: globalFormData.catatan,
+          files: {
+            jadwal: globalFileUrls.jadwal || null,
+            sptSpd: globalFileUrls.sptSpd || null,
+            laporan: globalFileUrls.laporan || null,
+            absen: globalFileUrls.absen || null,
+            foto: globalFileUrls.foto || null
+          }
+        };
+
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (res && res.status === 'success') {
+              alert(res.message);
+              batalModeRevisi();
+              resetForm();
+              loadMonitoringData();
+              loadPublikRekapData();
+            } else {
+              alert("Gagal: " + (res ? res.message : "Unknown error"));
+              btn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Kirim Laporan Lengkap';
+              btn.disabled = false;
+            }
+          })
+          .withFailureHandler((err) => {
+            alert('Terjadi kesalahan perbaikan: ' + (err.message || err));
+            btn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Kirim Laporan Lengkap';
+            btn.disabled = false;
+          })
+          .perbaikiBerkasDitolak(payloadRevisi);
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (res.status === 'success') {
+            alert("BERHASIL! Laporan Anda tersimpan dengan ID: " + globalIdTransaksi);
+            resetForm();
+            loadMonitoringData();
+          } else {
+            alert("Gagal: " + res.message);
+            btn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Kirim Laporan Lengkap';
+            btn.disabled = false;
+          }
+        })
+        .withFailureHandler((err) => {
+          alert('Terjadi kesalahan finalisasi: ' + err);
+          btn.innerHTML = '<i class="bi bi-send-fill me-1"></i> Kirim Laporan Lengkap';
+          btn.disabled = false;
+        })
+        .simpanKeSpreadsheet(globalFormData, globalFileUrls, globalIdTransaksi);
+    }
+
+    function resetForm() {
+      document.getElementById('formKegiatan').reset();
+      document.getElementById('desaTujuan').value = "";
+      document.getElementById('tempatKegiatan').innerHTML = '<option value="">-- Pilih Pos / Tempat --</option>';
+
+      globalFormData = {};
+      globalFolderId = "";
+      globalIdTransaksi = "";
+      globalFileUrls = {};
+
+      document.getElementById('btnStep1').innerHTML = 'Simpan Data & Lanjut <i class="bi bi-arrow-right"></i>';
+      document.getElementById('btnStep1').disabled = false;
+      document.getElementById('btnStep7').innerHTML = '<i class="bi bi-send-fill me-1"></i> Kirim Laporan Lengkap';
+      document.getElementById('btnStep7').disabled = false;
+
+      document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+      document.getElementById('step1').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function editDiFormUpload(idTrx) {
+      const item = monitoringCache.find(d => d.idTransaksi === idTrx);
+      if (!item) return;
+
+      modePerbaikanIdTrx = item.idTransaksi;
+      globalFormData = {};
+      globalFileUrls = {};
+
+      document.getElementById('bannerModeRevisi').style.setProperty('display', 'flex', 'important');
+      document.getElementById('revisiIdText').innerText = item.idTransaksi;
+      document.getElementById('revisiCatatanText').innerText = item.catatanVerifikator || "-";
+
+      const userTabBtn = document.getElementById('user-tab');
+      if (userTabBtn) {
+        bootstrap.Tab.getOrCreateInstance(userTabBtn).show();
+      }
+
+      document.querySelectorAll('.step-container').forEach(el => el.classList.remove('active'));
+      document.getElementById('step1').classList.add('active');
+
+      let tglVal = "";
+      if (/^\d{2}-\d{2}-\d{4}$/.test(item.tanggal)) {
+        const p = item.tanggal.split("-");
+        tglVal = `${p[2]}-${p[1]}-${p[0]}`;
+      } else if (/^\d{4}-\d{2}-\d{2}/.test(item.tanggal)) {
+        tglVal = item.tanggal.substring(0, 10);
+      }
+
+      document.getElementById('tglKegiatan').value = tglVal;
+      document.getElementById('bulanKegiatan').value = item.bulan || "";
+      document.getElementById('email').value = item.email || "";
+      document.getElementById('namaKegiatan').value = item.kegiatan !== "-" ? item.kegiatan : "";
+      onKegiatanChange();
+      if (item.tempat && item.tempat !== "-") {
+        document.getElementById('tempatKegiatan').value = item.tempat;
+        onTempatChange();
+      }
+      if (item.desa && item.desa !== "-") {
+        document.getElementById('desaTujuan').value = item.desa;
+      }
+
+      for (let i = 1; i <= 6; i++) {
+        const sel = document.getElementById('petugas' + i);
+        if (sel) sel.value = (item.petugas && item.petugas[i - 1]) ? item.petugas[i - 1] : "";
+      }
+
+      document.getElementById('catatan').value = item.catatanPetugas || "";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function batalModeRevisi() {
+      modePerbaikanIdTrx = "";
+      document.getElementById('bannerModeRevisi').style.setProperty('display', 'none', 'important');
+      document.getElementById('revisiIdText').innerText = "";
+      document.getElementById('revisiCatatanText').innerText = "";
+    }
+
+    // --- MONITORING BERKAS (SEMUA STAF) ---
+    function loadMonitoringData() {
+      const tbody = document.getElementById('tbodyMonitoring');
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3">Memuat daftar berkas upload... <span class="spinner-border spinner-border-sm text-primary"></span></td></tr>';
+
+      const bln = document.getElementById('monFilterBulan') ? document.getElementById('monFilterBulan').value : 'ALL';
+      google.script.run
+        .withSuccessHandler((data) => {
+          monitoringCache = data || [];
+          renderMonitoringTable();
+        })
+        .withFailureHandler((err) => {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-3"><b>Gagal memuat data:</b> ${err.message || err}</td></tr>`;
+        })
+        .getMonitoringBerkas(bln);
+    }
+
+    function renderMonitoringTable() {
+      const tbody = document.getElementById('tbodyMonitoring');
+      const kegFilter = document.getElementById('monFilterKegiatan') ? document.getElementById('monFilterKegiatan').value : 'ALL';
+      const stFilter = document.getElementById('monFilterStatus') ? document.getElementById('monFilterStatus').value : 'ALL';
+      const q = document.getElementById('monSearchText') ? document.getElementById('monSearchText').value.toLowerCase().trim() : '';
+
+      const filtered = (monitoringCache || []).filter(item => {
+        if (kegFilter && kegFilter !== 'ALL') {
+          if ((item.kegiatan || '').toString().trim().toLowerCase() !== kegFilter.toString().trim().toLowerCase()) return false;
+        }
+        if (stFilter !== 'ALL' && (item.status || 'Pending') !== stFilter) return false;
+        if (q) {
+          const hay = [item.idTransaksi, item.kegiatan, item.desa, item.petugasString, item.catatanVerifikator].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      tbody.innerHTML = '';
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3">Belum ada data berkas yang sesuai filter.</td></tr>';
+        return;
+      }
+
+      filtered.forEach(item => {
+        let badge = `<span class="badge bg-warning text-dark">${item.status || 'Pending'}</span>`;
+        if (item.status === 'Approved') badge = `<span class="badge bg-success">Approved</span>`;
+        if (item.status === 'Rejected') badge = `<span class="badge bg-danger">Rejected</span>`;
+
+        const aksiHtml = item.status === 'Rejected'
+          ? `<button type="button" class="btn btn-sm btn-warning fw-bold w-100" onclick="editDiFormUpload('${item.idTransaksi}')"><i class="bi bi-pencil-square"></i> Edit / Perbaiki</button>`
+          : `<span class="text-muted small fst-italic">${item.status === 'Approved' ? 'Selesai / Valid' : 'Menunggu Cek'}</span>`;
+
+        tbody.innerHTML += `
+          <tr>
+            <td><small class="fw-bold">${item.idTransaksi}</small></td>
+            <td>${item.tanggal}<br><span class="badge bg-secondary">${item.desa}</span></td>
+            <td><strong>${item.kegiatan}</strong><br><small class="text-muted">${item.tempat}</small></td>
+            <td><small>${item.petugasString ? "• " + item.petugasString : "-"}</small></td>
+            <td>${badge}</td>
+            <td class="text-start"><small class="${item.status === 'Rejected' ? 'text-danger fw-semibold' : 'text-muted'}">${item.catatanVerifikator || '-'}</small></td>
+            <td>${aksiHtml}</td>
+          </tr>`;
+      });
+    }
+
+    // --- LOGIN EMAIL ADMIN & DASHBOARD VERIFIKATOR ---
+    function checkAccessAndLoad() {
+      const tersimpan = localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY) || currentAdminEmail;
+      if (currentUserIsAdmin && currentAdminEmail) {
+        tampilkanDashboardAdmin(currentAdminEmail, loggedInUserLabel);
+        return;
+      }
+      if (tersimpan) {
+        verifikasiAdminDenganEmail(tersimpan, true);
+      } else {
+        tampilkanFormLoginAdmin("");
+      }
+    }
+
+    function submitAdminEmail() {
+      const inputEl = document.getElementById('inputAdminEmail');
+      const btnEl = document.getElementById('btnMasukAdmin');
+      const errEl = document.getElementById('adminLoginError');
+      const email = inputEl ? inputEl.value.toLowerCase().trim() : "";
+
+      if (!email) {
+        if (errEl) errEl.innerText = "Silakan ketik email admin terlebih dahulu.";
+        return;
+      }
+
+      if (errEl) errEl.innerText = "Memeriksa email admin...";
+      if (btnEl) btnEl.disabled = true;
+      verifikasiAdminDenganEmail(email, false);
+    }
+
+    function verifikasiAdminDenganEmail(email, isAutoCheck) {
+      const inputEl = document.getElementById('inputAdminEmail');
+      const btnEl = document.getElementById('btnMasukAdmin');
+      const errEl = document.getElementById('adminLoginError');
+
+      try {
+        google.script.run
+          .withSuccessHandler((auth) => {
+            if (btnEl) btnEl.disabled = false;
+            if (auth && auth.isAdmin) {
+              currentUserIsAdmin = true;
+              currentAdminEmail = auth.email;
+              loggedInUserLabel = auth.nama || auth.email;
+              localStorage.setItem(ADMIN_EMAIL_STORAGE_KEY, auth.email);
+              if (inputEl) inputEl.value = "";
+              if (errEl) errEl.innerText = "";
+              tampilkanDashboardAdmin(auth.email, loggedInUserLabel);
+            } else {
+              currentUserIsAdmin = false;
+              currentAdminEmail = "";
+              if (isAutoCheck) {
+                localStorage.removeItem(ADMIN_EMAIL_STORAGE_KEY);
+                tampilkanFormLoginAdmin("Sesi email tersimpan tidak lagi berlaku, silakan ketik email admin.");
+              } else {
+                if (errEl) errEl.innerText = (auth && auth.message) ? auth.message : "Email tidak terdaftar sebagai admin.";
+                document.getElementById('adminLoginCard').style.display = 'block';
+                document.getElementById('accessDeniedBanner').style.display = 'block';
+                document.getElementById('userEmailSpan').innerText = email;
+                document.getElementById('adminContentArea').style.display = 'none';
+              }
+            }
+          })
+          .withFailureHandler((err) => {
+            if (btnEl) btnEl.disabled = false;
+            if (errEl) errEl.innerText = "Gagal verifikasi: " + (err && err.message ? err.message : err);
+          })
+          .verifikasiEmailAdmin(email);
+      } catch (e) {
+        if (btnEl) btnEl.disabled = false;
+        if (errEl) errEl.innerText = "Error skrip: " + e.message;
+      }
+    }
+
+    function tampilkanFormLoginAdmin(pesan) {
+      document.getElementById('adminLoginCard').style.display = 'block';
+      document.getElementById('accessDeniedBanner').style.display = 'none';
+      document.getElementById('adminContentArea').style.display = 'none';
+      document.getElementById('adminLoginError').innerText = pesan || "";
+    }
+
+    function tampilkanDashboardAdmin(emailAdmin, namaAdmin) {
+      const badge = document.getElementById('userBadge');
+      badge.style.display = 'inline-block';
+      badge.innerText = "Admin: " + (namaAdmin || emailAdmin);
+
+      document.getElementById('adminLoginCard').style.display = 'none';
+      document.getElementById('accessDeniedBanner').style.display = 'none';
+      document.getElementById('adminContentArea').style.display = 'block';
+      document.getElementById('verifiedEmailText').innerText = (namaAdmin ? namaAdmin + " (" + emailAdmin + ")" : emailAdmin);
+
+      loadAdminData();
+      loadRekapData();
+    }
+
+    function logoutAdminEmail() {
+      localStorage.removeItem(ADMIN_EMAIL_STORAGE_KEY);
+      currentUserIsAdmin = false;
+      currentAdminEmail = "";
+      loggedInUserLabel = "";
+      document.getElementById('userBadge').style.display = 'none';
+      tampilkanFormLoginAdmin("Akses admin dikunci.");
+    }
+
+    function loadAdminData() { 
+      if (!currentUserIsAdmin) return;
+      const tbody = document.getElementById('tbodyValidasi');
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3">Memuat data verifikasi... <span class="spinner-border spinner-border-sm text-primary"></span></td></tr>';
+
+      const bln = document.getElementById('filterBulan').value;
+      const keg = document.getElementById('filterKegiatan') ? document.getElementById('filterKegiatan').value : 'ALL';
+      google.script.run
+        .withSuccessHandler(renderAdminTable)
+        .withFailureHandler((err) => {
+          tbody.innerHTML = `<tr><td colspan="7" class="text-center text-danger py-3"><b>Terjadi Kesalahan:</b> ${err}</td></tr>`;
+        })
+        .getAdminTransactions(bln, keg);
+    }
+
+    function renderAdminTable(data) {
+      const tbody = document.getElementById('tbodyValidasi');
+      tbody.innerHTML = '';
+      if (!data || data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-3">Tidak ada berkas Pending yang menunggu verifikasi pada filter ini.</td></tr>';
+        return;
+      }
+      
+      data.forEach(item => {
+        let statusBadge = `<span class="badge bg-warning text-dark">${item.status}</span>`;
+        if (item.status === 'Approved') statusBadge = `<span class="badge bg-success">Approved</span>`;
+        if (item.status === 'Rejected') statusBadge = `<span class="badge bg-danger">Rejected</span>`;
+
+        let actionButtons = `<span class="text-muted small fst-italic">Hanya Verifikator</span>`;
+        if (currentUserIsAdmin) {
+          actionButtons = `
+            <button class="btn btn-success btn-sm py-0 mb-1 w-100" onclick="updateStatus('${item.idTransaksi}', 'Approved')"><i class="bi bi-check-lg"></i> OK</button>
+            <button class="btn btn-danger btn-sm py-0 w-100" onclick="updateStatus('${item.idTransaksi}', 'Rejected')"><i class="bi bi-x-lg"></i> Tolak</button>
+          `;
+        }
+
+        tbody.innerHTML += `
+          <tr id="row-val-${item.idTransaksi}">
+            <td><small class="fw-bold">${item.idTransaksi}</small></td>
+            <td>${item.tanggal}<br><span class="badge bg-secondary">${item.desa}</span></td>
+            <td><strong>${item.kegiatan}</strong><br><small class="text-muted">Catatan: ${item.catatan || '-'}</small></td>
+            <td><small>${item.petugasString ? "• " + item.petugasString : "-"}</small></td>
+            <td>
+              <a href="${item.folderUrl}" target="_blank" class="btn btn-primary btn-sm mb-1">
+                <i class="bi bi-folder-fill"></i> Buka Folder Drive
+              </a><br>
+              <small class="text-muted" style="font-size: 0.75rem;">Langsung ke folder TRX</small>
+            </td>
+            <td>${statusBadge}</td>
+            <td>${actionButtons}</td>
+          </tr>`;
+      });
+    }
+
+    function updateStatus(idTrx, statusBaru) {
+      const emailAktif = currentAdminEmail || localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY) || "";
+      if (!currentUserIsAdmin || !emailAktif) {
+        alert("Akses ditolak! Silakan login email admin terlebih dahulu.");
+        return;
+      }
+      let catatan = "";
+      if (statusBaru === 'Rejected') {
+        catatan = prompt("Tuliskan alasan penolakan / bagian apa saja yang harus diganti oleh petugas:");
+        if (catatan === null) return;
+      }
+
+      const rowEl = document.getElementById("row-val-" + idTrx);
+      if (rowEl) rowEl.remove();
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          loadAdminData();
+          loadRekapData();
+          loadMonitoringData();
+          loadPublikRekapData();
+
+          if (statusBaru === 'Approved') {
+            const rekTabBtn = document.getElementById('tab-rek');
+            if (rekTabBtn) bootstrap.Tab.getOrCreateInstance(rekTabBtn).show();
+          } else if (statusBaru === 'Rejected') {
+            const monTabBtn = document.getElementById('monitoring-tab');
+            if (monTabBtn) bootstrap.Tab.getOrCreateInstance(monTabBtn).show();
+            if (res && res.emailSentTo) {
+              alert("Berkas ditolak (muncul di Monitoring Berkas Upload) & notifikasi terkirim ke: " + res.emailSentTo);
+            } else {
+              alert("Berkas ditolak dan diarahkan ke Monitoring Berkas Upload.");
+            }
+          }
+        })
+        .withFailureHandler((err) => {
+          alert("Gagal memperbarui status: " + (err.message || err));
+          loadAdminData();
+        })
+        .updateStatusTransaksi(idTrx, statusBaru, catatan, emailAktif);
+    }
+
+    function loadRekapData() {
+      if (!currentUserIsAdmin) return;
+      
+      const tbody = document.getElementById('tbodyRekap');
+      tbody.innerHTML = '<tr><td colspan="11" class="text-center py-3">Memuat data rekap... <span class="spinner-border spinner-border-sm text-success"></span></td></tr>';
+
+      const bulanMulai = document.getElementById('filterBulanMulai').value;
+      const bulanSelesai = document.getElementById('filterBulanSelesai').value;
+      
+      google.script.run
+        .withSuccessHandler((data) => {
+          rekapAdminCache = data || [];
+          renderRekapTable(rekapAdminCache);
+        })
+        .withFailureHandler((err) => {
+          tbody.innerHTML = `<tr><td colspan="11" class="text-center text-danger py-3"><b>Gagal memuat rekap:</b> ${err.message || err}</td></tr>`;
+        })
+        .getRekapKeuanganRentang(bulanMulai, bulanSelesai);
+    }
+
+    function renderRekapTable(data) {
+      const tbody = document.getElementById('tbodyRekap');
+      tbody.innerHTML = '';
+      let grandTotal = 0;
+      let sudahNominal = 0;
+      let sudahCount = 0;
+      let belumNominal = 0;
+      let belumCount = 0;
+
+      const filterNama = document.getElementById('filterNama').value;
+      const filterKegiatan = document.getElementById('filterKegiatan') ? document.getElementById('filterKegiatan').value : 'ALL';
+
+      let filteredData = data || [];
+      if (filterNama && filterNama !== "ALL") {
+        filteredData = filteredData.filter(r => (r.nama || '').toLowerCase() === filterNama.toLowerCase());
+      }
+      if (filterKegiatan && filterKegiatan !== "ALL") {
+        filteredData = filteredData.filter(r => (r.kegiatan || '').toString().trim().toLowerCase() === filterKegiatan.toString().trim().toLowerCase());
+      }
+
+      if (!filteredData || filteredData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-3">Tidak ada data terverifikasi (Approved) untuk rentang bulan dan filter ini.</td></tr>';
+        document.getElementById('grandTotalBadge').innerText = "Total: Rp 0";
+        document.getElementById('rekapSudahBayarInfo').innerText = "0 Item • Rp 0";
+        document.getElementById('rekapBelumBayarInfo').innerText = "0 Item • Rp 0";
+        return;
+      }
+
+      filteredData.forEach((r, idx) => {
+        const nilaiTotal = Number(r.total) || 0;
+        grandTotal += nilaiTotal;
+        const isPaid = r.statusBayar === 'Sudah Dibayar';
+        if (isPaid) {
+          sudahCount++;
+          sudahNominal += nilaiTotal;
+        } else {
+          belumCount++;
+          belumNominal += nilaiTotal;
+        }
+
+        const bayarBadge = isPaid
+          ? `<span class="badge bg-success"><i class="bi bi-check-circle-fill me-1"></i>Sudah Dibayar</span>`
+          : `<span class="badge bg-warning text-dark"><i class="bi bi-clock-history me-1"></i>Belum Dibayar</span>`;
+
+        const encodedTrx = encodeURIComponent(r.idTransaksi || "");
+        const encodedNama = encodeURIComponent(r.nama || "");
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td class="text-start fw-bold">${r.nama}</td>
+            <td class="text-start">${r.kegiatan}</td>
+            <td>${r.tanggal}</td>
+            <td>${r.desa}</td>
+            <td>Rp ${Number(r.saku).toLocaleString('id-ID')}</td>
+            <td>Rp ${Number(r.makan).toLocaleString('id-ID')}</td>
+            <td>Rp ${Number(r.transport).toLocaleString('id-ID')}</td>
+            <td class="fw-bold text-success">Rp ${nilaiTotal.toLocaleString('id-ID')}</td>
+            <td>${bayarBadge}</td>
+            <td class="no-print-col">
+              <label class="pay-check-box">
+                <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleCentangBayar('${encodedTrx}', '${encodedNama}', this.checked, this)">
+                <span class="small fw-semibold">${isPaid ? 'Dibayar' : 'Tandai'}</span>
+              </label>
+            </td>
+          </tr>`;
+      });
+
+      document.getElementById('grandTotalBadge').innerText = "Total: Rp " + grandTotal.toLocaleString('id-ID');
+      document.getElementById('rekapSudahBayarInfo').innerText = `${sudahCount} Item • Rp ${sudahNominal.toLocaleString('id-ID')}`;
+      document.getElementById('rekapBelumBayarInfo').innerText = `${belumCount} Item • Rp ${belumNominal.toLocaleString('id-ID')}`;
+    }
+
+    function toggleCentangBayar(encodedTrx, encodedNama, isChecked, checkboxEl) {
+      const emailAktif = currentAdminEmail || localStorage.getItem(ADMIN_EMAIL_STORAGE_KEY) || "";
+      if (!currentUserIsAdmin || !emailAktif) {
+        alert("Akses ditolak! Silakan login email admin terlebih dahulu.");
+        if (checkboxEl) checkboxEl.checked = !isChecked;
+        return;
+      }
+
+      const idTrx = decodeURIComponent(encodedTrx);
+      const namaPeg = decodeURIComponent(encodedNama);
+      if (checkboxEl) checkboxEl.disabled = true;
+
+      google.script.run
+        .withSuccessHandler((res) => {
+          if (checkboxEl) checkboxEl.disabled = false;
+          if (res && res.status === 'success') {
+            rekapAdminCache.forEach(item => {
+              if (item.idTransaksi === idTrx && item.nama === namaPeg) {
+                item.statusBayar = isChecked ? "Sudah Dibayar" : "Belum Dibayar";
+              }
+            });
+            renderRekapTable(rekapAdminCache);
+            loadPublikRekapData();
+          } else {
+            alert("Gagal menyimpan status pembayaran.");
+            if (checkboxEl) checkboxEl.checked = !isChecked;
+          }
+        })
+        .withFailureHandler((err) => {
+          if (checkboxEl) {
+            checkboxEl.disabled = false;
+            checkboxEl.checked = !isChecked;
+          }
+          alert("Gagal memperbarui status bayar: " + (err.message || err));
+        })
+        .updateStatusBayarRekap(idTrx, namaPeg, isChecked, emailAktif);
+    }
+
+    function applyFilters() { 
+      loadAdminData(); 
+      loadRekapData(); 
+    }
+
+    function exportExcel() {
+      let table = document.getElementById("tabelRekapData");
+      if (!table) return;
+      let html = table.outerHTML;
+      let url = 'data:application/vnd.ms-excel,' + encodeURIComponent(html);
+      let downloadLink = document.createElement("a");
+      document.body.appendChild(downloadLink);
+      downloadLink.href = url;
+      downloadLink.download = 'Rekap_Keuangan_Puskesmas_Mensiku.xls';
+      downloadLink.click();
+      document.body.removeChild(downloadLink);
+    }
+
+    function printPDF() {
+      const tglSurat = document.getElementById("inputTanggalSurat").value;
+      document.getElementById("printTanggalSurat").innerText = tglSurat;
+
+      const sourceTable = document.getElementById("tabelRekapData");
+      const tempContainer = document.createElement("div");
+      tempContainer.innerHTML = `<table class="table table-bordered table-sm text-center" style="width:100%; border-collapse: collapse; font-size: 10px; margin-bottom: 16px;">${sourceTable ? sourceTable.innerHTML : ""}</table>`;
+
+      tempContainer.querySelectorAll(".no-print-col").forEach(el => el.remove());
+      document.getElementById("printTableContainer").innerHTML = tempContainer.innerHTML;
+
+      window.print();
+    }
+  </script>
+</body>
+</html>
