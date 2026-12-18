@@ -1173,10 +1173,84 @@ function triggerConfetti() {
   if (typeof confetti === "function") confetti({ particleCount: 65, spread: 60, origin: { y: 0.65 } });
 }
 
+var tvSoundMuted = true;
+var tvSoundVolume = 80;
+try {
+  var savedVol = Number(localStorage.getItem("simpeg_tv_volume_v1"));
+  if (!Number.isNaN(savedVol) && savedVol >= 0 && savedVol <= 100) tvSoundVolume = savedVol;
+} catch (e) {}
+
+function sendYtPlayerCmd(funcName, args) {
+  var iframeEl = document.getElementById("tv-mini-iframe");
+  if (!iframeEl || !iframeEl.contentWindow) return;
+  try {
+    iframeEl.contentWindow.postMessage(
+      JSON.stringify({ event: "command", func: funcName, args: args || [] }),
+      "*"
+    );
+  } catch (e) {}
+}
+
+function updateTvSoundUi() {
+  var btn = document.getElementById("btn-tv-mute");
+  var ico = document.getElementById("tv-mute-icon");
+  var lbl = document.getElementById("tv-mute-label");
+  var slider = document.getElementById("tv-volume-slider");
+  var volLbl = document.getElementById("tv-volume-label");
+  if (slider && String(slider.value) !== String(tvSoundVolume)) slider.value = tvSoundVolume;
+  if (volLbl) volLbl.textContent = (tvSoundMuted ? 0 : tvSoundVolume) + "%";
+  if (btn) {
+    btn.className = tvSoundMuted
+      ? "btn btn-warning btn-sm py-0 px-2 fw-semibold text-dark"
+      : "btn btn-success btn-sm py-0 px-2 fw-semibold text-white";
+  }
+  if (ico) {
+    ico.className = tvSoundMuted ? "bi bi-volume-mute-fill me-1" : "bi bi-volume-up-fill me-1";
+  }
+  if (lbl) {
+    lbl.textContent = tvSoundMuted ? "Aktifkan Suara" : "Suara Aktif";
+  }
+}
+
+window.toggleTvSound = function () {
+  tvSoundMuted = !tvSoundMuted;
+  if (!tvSoundMuted && tvSoundVolume === 0) tvSoundVolume = 80;
+  updateTvSoundUi();
+  if (tvSoundMuted) {
+    sendYtPlayerCmd("mute", []);
+  } else {
+    sendYtPlayerCmd("unMute", []);
+    sendYtPlayerCmd("setVolume", [tvSoundVolume]);
+    sendYtPlayerCmd("playVideo", []);
+  }
+};
+
+window.setTvVolume = function (val) {
+  var v = Math.max(0, Math.min(100, Number(val) || 0));
+  tvSoundVolume = v;
+  try { localStorage.setItem("simpeg_tv_volume_v1", String(v)); } catch (e) {}
+  tvSoundMuted = v === 0;
+  updateTvSoundUi();
+  if (tvSoundMuted) {
+    sendYtPlayerCmd("mute", []);
+  } else {
+    sendYtPlayerCmd("unMute", []);
+    sendYtPlayerCmd("setVolume", [tvSoundVolume]);
+    sendYtPlayerCmd("playVideo", []);
+  }
+};
+
 function buildAutoplayEmbedUrl(item) {
   var ytId = String((item && item.youtubeId) || "").trim();
   if (!ytId) return (item && item.embedUrl) || "";
-  return "https://www.youtube.com/embed/" + ytId + "?autoplay=1&mute=1&loop=1&playlist=" + ytId + "&rel=0&modestbranding=1";
+  var muteFlag = tvSoundMuted ? "1" : "0";
+  var originParam = "";
+  try {
+    if (window.location && /^https?:/.test(window.location.origin)) {
+      originParam = "&origin=" + encodeURIComponent(window.location.origin);
+    }
+  } catch (e) {}
+  return "https://www.youtube.com/embed/" + ytId + "?autoplay=1&mute=" + muteFlag + "&loop=1&playlist=" + ytId + "&rel=0&modestbranding=1&playsinline=1&enablejsapi=1" + originParam;
 }
 
 async function loadGaleriMedia() {
@@ -1188,6 +1262,7 @@ async function loadGaleriMedia() {
     if (!ytItems.length) { boxEl.classList.add("d-none"); return; }
     galeriMediaList = ytItems;
     currentVideoIdx = 0;
+    updateTvSoundUi();
     renderCurrentMiniVideo(true);
     boxEl.classList.remove("d-none");
   } catch (e) { boxEl.classList.add("d-none"); }
@@ -1200,6 +1275,15 @@ function renderCurrentMiniVideo(forceSrcUpdate) {
   var targetUrl = buildAutoplayEmbedUrl(item);
   if (iframeEl && targetUrl && (forceSrcUpdate || activeYoutubeId !== item.youtubeId)) {
     activeYoutubeId = item.youtubeId;
+    iframeEl.onload = function () {
+      if (!tvSoundMuted) {
+        setTimeout(function () {
+          sendYtPlayerCmd("unMute", []);
+          sendYtPlayerCmd("setVolume", [tvSoundVolume]);
+          sendYtPlayerCmd("playVideo", []);
+        }, 450);
+      }
+    };
     iframeEl.src = targetUrl;
   }
   document.getElementById("tv-mini-tipe").textContent = item.tipeMedia || "VIDEO YOUTUBE";
