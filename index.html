@@ -217,60 +217,72 @@
         </div>
 
         <!-- ===============================================================
-             PAGE 1: MENU APLIKASI (SIMPEG UTAMA)
+             PAGE 1: MENU APLIKASI (SIMPEG UTAMA — LAYOUT 2 KOLOM KIRI INFO/JADWAL & KANAN MENU)
              =============================================================== -->
         <section id="page-menu" class="page-view">
-          <div class="surface-card p-4">
-            <div class="marquee-banner" title="Arahkan kursor untuk menjeda teks">
-              <span class="marquee-badge"><i class="bi bi-megaphone-fill me-1"></i>INFO UNIT</span>
-              <div class="marquee-viewport">
-                <div class="marquee-track">
-                  <span class="marquee-item"><i class="bi bi-heart-pulse-fill"></i><strong>UPTD Puskesmas Mensiku &bull; Kec. Binjai Hulu</strong> &mdash; Motto: <em>"Anda Sehat, Kami Bahagia"</em></span>
-                  <span class="marquee-item"><i class="bi bi-award-fill"></i><strong>Tata Nilai BINJAI:</strong> Berkesinambungan &bull; Inovatif &bull; Normatif &bull; Jujur &bull; Adil &bull; Integritas</span>
-                  <span class="marquee-item"><i class="bi bi-shield-check"></i>Melayani Dengan Hati &bull; Profesional dan Bermutu &bull; Bersama Untuk Masyarakat Sehat</span>
+          <div class="menu-split-layout">
+            <!-- KOLOM KIRI: INFO UNIT, PAPAN INFO TIM & JADWAL TL/POLI -->
+            <div class="menu-split-left">
+              <div class="surface-card p-3 p-md-4 h-100">
+                <div class="marquee-banner mb-3" title="Arahkan kursor untuk menjeda teks">
+                  <span class="marquee-badge"><i class="bi bi-megaphone-fill me-1"></i>INFO UNIT</span>
+                  <div class="marquee-viewport">
+                    <div class="marquee-track">
+                      <span class="marquee-item"><i class="bi bi-heart-pulse-fill"></i><strong>UPTD Puskesmas Mensiku &bull; Kec. Binjai Hulu</strong> &mdash; Motto: <em>"Anda Sehat, Kami Bahagia"</em></span>
+                      <span class="marquee-item"><i class="bi bi-award-fill"></i><strong>Tata Nilai BINJAI:</strong> Berkesinambungan &bull; Inovatif &bull; Normatif &bull; Jujur &bull; Adil &bull; Integritas</span>
+                      <span class="marquee-item"><i class="bi bi-shield-check"></i>Melayani Dengan Hati &bull; Profesional dan Bermutu &bull; Bersama Untuk Masyarakat Sehat</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-chat-square-heart-fill text-primary me-1"></i>Papan Info &amp; Kebersamaan Tim</h6>
+                    <small class="text-muted">Dikelola langsung melalui Cloudflare D1 &amp; Panel Admin</small>
+                  </div>
+                  <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.74rem;" onclick="loadPapanDanJadwal()">
+                    <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+                  </button>
+                </div>
+                <div id="team-feed-grid" class="feed-grid"></div>
+
+                <div class="jadwal-grid mt-3">
+                  <div class="jadwal-panel-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <div class="fw-bold small"><i class="bi bi-calendar2-event-fill text-success me-1"></i>Jadwal Kegiatan TL</div>
+                      <span id="jadwal-tl-count" class="badge bg-success-subtle text-success-emphasis border" style="font-size: 0.7rem;">0 agenda</span>
+                    </div>
+                    <div id="jadwal-tl-scroll" class="jadwal-scroll-box"></div>
+                  </div>
+                  <div class="jadwal-panel-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <div class="fw-bold small"><i class="bi bi-hospital-fill text-primary me-1"></i>Jadwal Jaga Poli Pelayanan</div>
+                      <span id="jadwal-poli-count" class="badge bg-primary-subtle text-primary-emphasis border" style="font-size: 0.7rem;">0 jadwal</span>
+                    </div>
+                    <div id="jadwal-poli-scroll" class="jadwal-scroll-box"></div>
+                  </div>
                 </div>
               </div>
             </div>
 
-            <div class="mb-4 pb-3 border-bottom">
-              <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
-                <div>
-                  <h6 class="fw-bold mb-0"><i class="bi bi-chat-square-heart-fill text-primary me-1"></i>Papan Info &amp; Kebersamaan Tim</h6>
-                  <small class="text-muted">Dikelola langsung melalui Cloudflare D1 &amp; Panel Admin</small>
-                </div>
-                <button type="button" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.74rem;" onclick="loadPapanDanJadwal()">
-                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh
-                </button>
-              </div>
-              <div id="team-feed-grid" class="feed-grid"></div>
-              <div class="jadwal-grid">
-                <div class="jadwal-panel-card">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="fw-bold small"><i class="bi bi-calendar2-event-fill text-success me-1"></i>Jadwal Kegiatan TL</div>
-                    <span id="jadwal-tl-count" class="badge bg-success-subtle text-success-emphasis border" style="font-size: 0.7rem;">0 agenda</span>
+            <!-- KOLOM KANAN: DAFTAR MENU & LAYANAN (BERDERET RAPI KE BAWAH) -->
+            <div class="menu-split-right">
+              <div class="surface-card p-3 p-md-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-grid-1x2-fill text-primary me-1"></i>Daftar Menu &amp; Layanan</h6>
+                    <small class="text-muted">Klik kartu untuk membuka aplikasi unit</small>
                   </div>
-                  <div id="jadwal-tl-scroll" class="jadwal-scroll-box"></div>
-                </div>
-                <div class="jadwal-panel-card">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <div class="fw-bold small"><i class="bi bi-hospital-fill text-primary me-1"></i>Jadwal Jaga Poli Pelayanan</div>
-                    <span id="jadwal-poli-count" class="badge bg-primary-subtle text-primary-emphasis border" style="font-size: 0.7rem;">0 jadwal</span>
+                  <div class="d-flex gap-1 align-items-center">
+                    <input type="text" id="menu-quick-search" class="form-control form-control-sm" style="width:155px;" placeholder="Cari menu..." oninput="filterMenuAplikasi(this.value)">
+                    <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadMenuAplikasi()" title="Refresh Menu">
+                      <i class="bi bi-arrow-clockwise"></i>
+                    </button>
                   </div>
-                  <div id="jadwal-poli-scroll" class="jadwal-scroll-box"></div>
                 </div>
+                <div id="daftar-menu" class="menu-grid"></div>
               </div>
             </div>
-
-            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-              <div>
-                <h5 class="fw-bold mb-0">Daftar Menu &amp; Layanan</h5>
-                <small class="text-muted">Dapat ditambah atau diubah kapan saja melalui Panel Admin</small>
-              </div>
-              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadMenuAplikasi()">
-                <i class="bi bi-arrow-clockwise me-1"></i>Refresh Menu
-              </button>
-            </div>
-            <div id="daftar-menu" class="menu-grid"></div>
           </div>
         </section>
 

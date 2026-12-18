@@ -1066,21 +1066,49 @@ function switchPage(pageKey, btnEl) {
   }
 }
 
+var cachedMenuAplikasi = [];
+
+function renderMenuAplikasiList(list) {
+  var container = document.getElementById("daftar-menu");
+  if (!container) return;
+  if (!list || !list.length) {
+    container.innerHTML = '<div class="text-muted small py-3">Tidak ada menu aplikasi yang cocok.</div>';
+    return;
+  }
+  container.innerHTML = list.map(function (item, idx) {
+    var palette = solidMenuPalettes[idx % solidMenuPalettes.length];
+    return '<a href="' + sanitizeUrl(item.url) + '" target="_blank" rel="noopener noreferrer" class="menu-card" style="background-color:' + palette.bg + ';color:' + palette.text + ';">' +
+      '<span class="menu-icon-badge" style="background-color:' + palette.badgeBg + ';color:' + palette.iconColor + ';"><i class="bi ' + sanitizeIconClass(item.ikon) + '"></i></span>' +
+      "<span>" + escapeHtml(item.nama) + "</span></a>";
+  }).join("");
+}
+
+window.filterMenuAplikasi = function (q) {
+  var kw = String(q || "").toLowerCase().trim();
+  if (!kw) return renderMenuAplikasiList(cachedMenuAplikasi);
+  var filtered = cachedMenuAplikasi.filter(function (m) {
+    return String(m.nama || "").toLowerCase().indexOf(kw) !== -1;
+  });
+  renderMenuAplikasiList(filtered);
+};
+
 async function loadMenuAplikasi() {
   var container = document.getElementById("daftar-menu");
   container.innerHTML = '<div class="text-muted small py-3">Memuat daftar menu...</div>';
   try {
     var res = await window.ApiClient.get("/api/menu");
     if (!res || !res.success || !res.menus || !res.menus.length) {
+      cachedMenuAplikasi = [];
       container.innerHTML = '<div class="text-muted small py-3">Belum ada menu aplikasi. Tambahkan dari Panel Admin.</div>';
       return;
     }
-    container.innerHTML = res.menus.map(function (item, idx) {
-      var palette = solidMenuPalettes[idx % solidMenuPalettes.length];
-      return '<a href="' + sanitizeUrl(item.url) + '" target="_blank" rel="noopener noreferrer" class="menu-card" style="background-color:' + palette.bg + ';color:' + palette.text + ';">' +
-        '<span class="menu-icon-badge" style="background-color:' + palette.badgeBg + ';color:' + palette.iconColor + ';"><i class="bi ' + sanitizeIconClass(item.ikon) + '"></i></span>' +
-        "<span>" + escapeHtml(item.nama) + "</span></a>";
-    }).join("");
+    cachedMenuAplikasi = res.menus;
+    var qEl = document.getElementById("menu-quick-search");
+    if (qEl && qEl.value.trim()) {
+      window.filterMenuAplikasi(qEl.value);
+    } else {
+      renderMenuAplikasiList(cachedMenuAplikasi);
+    }
   } catch (err) {
     container.innerHTML = '<div class="alert alert-danger py-2 small mb-0">' + escapeHtml(err.message) + "</div>";
   }

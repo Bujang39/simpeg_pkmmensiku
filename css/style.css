@@ -151,6 +151,7 @@
       left: 0;
       bottom: 0;
       z-index: 1040;
+      overflow: hidden;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow: 4px 0 22px rgba(15, 43, 91, 0.18);
     }
@@ -1237,6 +1238,57 @@
       border-radius: 14px;
       padding: 16px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    /* LAYOUT 2 KOLOM HALAMAN MENU APLIKASI (KIRI: PAPAN INFO & JADWAL | KANAN: MENU & LAYANAN) */
+    .menu-split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    .menu-split-left .feed-grid {
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .menu-split-left .jadwal-grid {
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .menu-split-right .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .menu-split-right .menu-card {
+      padding: 11px 12px;
+      gap: 10px;
+      font-size: 0.8rem;
+      line-height: 1.28;
+      border-radius: 11px;
+    }
+
+    .menu-split-right .menu-icon-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+    }
+
+    .menu-split-right .menu-card i {
+      font-size: 1.08rem;
+    }
+
+    @media (max-width: 991.98px) {
+      .menu-split-layout {
+        grid-template-columns: 1fr;
+      }
+      .menu-split-right .menu-grid {
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      }
     }
 
     .menu-grid {
