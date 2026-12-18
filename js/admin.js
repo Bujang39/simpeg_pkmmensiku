@@ -96,18 +96,25 @@
         var powerBtnHtml = (canManageRow && !isTargetSA)
           ? '<button type="button" class="btn btn-outline-' + (u.aktif ? "danger" : "success") + ' btn-sm py-0 px-2" onclick="adminQuickToggleActive(\'' + escapeHtml(u.idPegawai) + '\', ' + (u.aktif ? 0 : 1) + ')" title="Aktif/Nonaktif"><i class="bi bi-power"></i></button>'
           : "";
+        var editFullBtnHtml = canManageRow
+          ? '<button type="button" class="btn btn-outline-success btn-sm py-0 px-2 me-1" onclick="adminOpenEditFullPegawaiModal(\'' + escapeHtml(u.idPegawai) + '\')" title="Edit Data Lengkap Pegawai"><i class="bi bi-pencil-square"></i></button>'
+          : "";
+        var delBtnHtml = (canManageRow && !isTargetSA && (isSA || !u.isSystemAccount))
+          ? '<button type="button" class="btn btn-outline-danger btn-sm py-0 px-2 ms-1" onclick="adminDeletePegawai(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.nama).replace(/'/g, "\\'") + '\')" title="Hapus Permanen Pegawai"><i class="bi bi-trash"></i></button>'
+          : "";
         var actionButtons = canManageRow
-          ? '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 me-1" onclick="adminOpenEditShiftModal(\'' + escapeHtml(u.idPegawai) + '\')" title="Edit Shift R/PSM, Jam & Lokasi"><i class="bi bi-clock-history"></i></button>' +
+          ? editFullBtnHtml +
+            '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2 me-1" onclick="adminOpenEditShiftModal(\'' + escapeHtml(u.idPegawai) + '\')" title="Edit Shift R/PSM, Jam & Lokasi"><i class="bi bi-clock-history"></i></button>' +
             '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="adminQuickResetPass(\'' + escapeHtml(u.idPegawai) + '\', \'' + escapeHtml(u.nama).replace(/'/g, "\\'") + '\')" title="Reset Password"><i class="bi bi-key"></i></button>' +
-            roleBtnHtml + powerBtnHtml
+            roleBtnHtml + powerBtnHtml + delBtnHtml
           : '<span class="badge bg-light text-muted border"><i class="bi bi-lock-fill me-1"></i>Pemilik</span>';
 
         return (
           "<tr>" +
             '<td class="fw-semibold text-nowrap">' + escapeHtml(u.idPegawai) + (u.username ? '<div class="text-muted" style="font-size:0.7rem;">@' + escapeHtml(u.username) + "</div>" : "") + "</td>" +
-            '<td class="fw-semibold">' + escapeHtml(u.nama) + sysTag + '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(u.jabatan || "-") + "</div></td>" +
-            '<td><span class="badge ' + roleBadge + '">' + escapeHtml(u.roleAkses) + "</span></td>" +
-            '<td class="small"><span class="badge ' + (u.idShift === "PSM" ? "bg-info text-dark" : "bg-dark") + ' me-1">' + escapeHtml(u.idShift || "R") + "</span>" + escapeHtml(u.jamMasuk) + "-" + escapeHtml(u.jamPulang) + "</td>" +
+            '<td class="fw-semibold">' + escapeHtml(u.nama) + sysTag + '<div class="text-muted" style="font-size:0.72rem;">' + escapeHtml(u.jabatan || "-") + (u.unitPenempatan ? " &bull; " + escapeHtml(u.unitPenempatan) : "") + "</div></td>" +
+            '<td><span class="badge ' + roleBadge + '">' + escapeHtml(u.roleAkses) + '</span>' + (u.statusPegawai ? '<div class="text-muted" style="font-size:0.7rem;">' + escapeHtml(u.statusPegawai) + "</div>" : "") + "</td>" +
+            '<td class="small text-nowrap"><span class="badge ' + (u.idShift === "PSM" ? "bg-info text-dark" : "bg-dark") + ' me-1">' + escapeHtml(u.idShift || "R") + "</span>" + escapeHtml(u.jamMasuk) + "-" + escapeHtml(u.jamPulang) + "</td>" +
             '<td><span class="badge ' + (u.aktif ? "bg-success" : "bg-secondary") + '">' + (u.aktif ? "Aktif" : "Nonaktif") + "</span></td>" +
             '<td class="text-nowrap">' + actionButtons + "</td>" +
           "</tr>"
@@ -164,6 +171,104 @@
     if (res.success) {
       e.target.reset();
       window.loadAdminUsers();
+    }
+  };
+
+  window.adminOpenEditFullPegawaiModal = function (idPegawai) {
+    var u = adminUsersCache.find(function (x) { return x.idPegawai === idPegawai; });
+    if (!u) return;
+    var setV = function (id, val) { var el = document.getElementById(id); if (el) el.value = val == null ? "" : String(val); };
+    document.getElementById("fp-modal-title").textContent = "Edit Data Lengkap: " + u.nama + " (" + u.idPegawai + ")";
+    setV("fp-id-pegawai", u.idPegawai);
+    setV("fp-nama", u.nama);
+    setV("fp-nik", u.nik);
+    setV("fp-nip", u.nip);
+    setV("fp-status", u.statusPegawai);
+    setV("fp-pangkat-gol", u.pangkatGol);
+    setV("fp-jabatan", u.jabatan);
+    setV("fp-unit", u.unitPenempatan);
+    setV("fp-profesi", u.profesi);
+    setV("fp-pendidikan", u.pendidikan);
+    setV("fp-no-hp", u.noHp);
+    setV("fp-email", u.email);
+    setV("fp-no-rek", u.noRek);
+    setV("fp-npwp", u.npwp);
+    setV("fp-tempat-lahir", u.tempatLahir);
+    setV("fp-tgl-lahir", u.tglLahir);
+    setV("fp-tmt-pangkat", u.tmtPangkatTerakhir);
+    setV("fp-tmt-berkala", u.tmtBerkalaTerakhir);
+    setV("fp-shift", (u.idShift || "R").toUpperCase() === "PSM" ? "PSM" : "R");
+    setV("fp-masuk", u.jamMasuk || "08:00");
+    setV("fp-pulang", u.jamPulang || "13:00");
+    setV("fp-alamat", u.alamat);
+    setV("fp-link-foto", u.linkFotoInput);
+    setV("fp-password", "");
+
+    var lokSel = document.getElementById("fp-lokasi");
+    if (lokSel) {
+      var lokList = (adminAppsCache && adminAppsCache.lokasi) || [];
+      lokSel.innerHTML = lokList.map(function (l) {
+        var sel = String(l.nama_lokasi || "").toUpperCase() === String(u.namaLokasi || "").toUpperCase() ? " selected" : "";
+        return '<option value="' + escapeHtml(l.nama_lokasi) + '"' + sel + ">" + escapeHtml(l.nama_lokasi) + "</option>";
+      }).join("") || '<option value="UPTD PUSKESMAS MENSIKU">UPTD PUSKESMAS MENSIKU</option>';
+    }
+
+    var modalEl = document.getElementById("fullPegawaiModal");
+    if (modalEl && window.bootstrap) new window.bootstrap.Modal(modalEl).show();
+  };
+
+  window.submitFullPegawaiForm = async function (e) {
+    e.preventDefault();
+    var getV = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    var idPegawai = getV("fp-id-pegawai");
+    var payload = {
+      nama: getV("fp-nama"),
+      nik: getV("fp-nik"),
+      nip: getV("fp-nip"),
+      statusPegawai: getV("fp-status"),
+      pangkatGol: getV("fp-pangkat-gol"),
+      jabatan: getV("fp-jabatan"),
+      unitPenempatan: getV("fp-unit") || "UPTD PUSKESMAS MENSIKU",
+      profesi: getV("fp-profesi"),
+      pendidikan: getV("fp-pendidikan"),
+      noHp: getV("fp-no-hp"),
+      email: getV("fp-email"),
+      noRek: getV("fp-no-rek"),
+      npwp: getV("fp-npwp"),
+      tempatLahir: getV("fp-tempat-lahir"),
+      tglLahir: getV("fp-tgl-lahir"),
+      tmtPangkatTerakhir: getV("fp-tmt-pangkat"),
+      tmtBerkalaTerakhir: getV("fp-tmt-berkala"),
+      idShift: getV("fp-shift") || "R",
+      jamMasuk: getV("fp-masuk") || "08:00",
+      jamPulang: getV("fp-pulang") || "13:00",
+      namaLokasi: getV("fp-lokasi") || getV("fp-unit") || "UPTD PUSKESMAS MENSIKU",
+      alamat: getV("fp-alamat"),
+      linkFotoInput: getV("fp-link-foto")
+    };
+    var pw = getV("fp-password");
+    if (pw) payload.newPassword = pw;
+
+    var res = await window.ApiClient.put("/api/admin/pegawai/" + encodeURIComponent(idPegawai), payload);
+    showAdminToast(res.success ? "success" : "danger", res.message || "Data pegawai diperbarui");
+    if (res.success) {
+      var modalEl = document.getElementById("fullPegawaiModal");
+      if (modalEl && window.bootstrap) {
+        var inst = window.bootstrap.Modal.getInstance(modalEl);
+        if (inst) inst.hide();
+      }
+      window.loadAdminUsers();
+      if (typeof window.loadMonitoring === "function") window.loadMonitoring(true);
+    }
+  };
+
+  window.adminDeletePegawai = async function (idPegawai, nama) {
+    if (!confirm('Hapus permanen pegawai "' + nama + '" (' + idPegawai + ') dari database SIMPEG Mensiku?\n\nTindakan ini tidak dapat dibatalkan.')) return;
+    var res = await window.ApiClient.del("/api/admin/pegawai/" + encodeURIComponent(idPegawai));
+    showAdminToast(res.success ? "success" : "danger", res.message || "Pegawai dihapus");
+    if (res.success) {
+      window.loadAdminUsers();
+      if (typeof window.loadMonitoring === "function") window.loadMonitoring(true);
     }
   };
 

@@ -1306,6 +1306,53 @@
     </div>
   </div>
 
+  <!-- MODAL EDIT DATA LENGKAP PEGAWAI (PERSIS SENANING) -->
+  <div class="modal fade no-print" id="fullPegawaiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-primary text-white">
+          <h6 class="modal-title fw-bold" id="fp-modal-title">Edit Data Lengkap Pegawai</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form onsubmit="submitFullPegawaiForm(event)">
+          <div class="modal-body">
+            <input type="hidden" id="fp-id-pegawai">
+            <div class="row g-2">
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Nama Lengkap *</label><input type="text" id="fp-nama" class="form-control form-control-sm" required></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">NIK</label><input type="text" id="fp-nik" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">NIP (ASN)</label><input type="text" id="fp-nip" class="form-control form-control-sm"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Status Pegawai</label><input type="text" id="fp-status" class="form-control form-control-sm" placeholder="ASN (PNS) / PPPK / Kontrak BLUD"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Pangkat / Golongan</label><input type="text" id="fp-pangkat-gol" class="form-control form-control-sm" placeholder="Penata Muda Tk I / IIIb"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Jabatan</label><input type="text" id="fp-jabatan" class="form-control form-control-sm"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Unit Penempatan Tugas</label><input type="text" id="fp-unit" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Profesi</label><input type="text" id="fp-profesi" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Pendidikan</label><input type="text" id="fp-pendidikan" class="form-control form-control-sm"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">No. HP / WhatsApp</label><input type="text" id="fp-no-hp" class="form-control form-control-sm"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Email</label><input type="email" id="fp-email" class="form-control form-control-sm"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">No. Rekening</label><input type="text" id="fp-no-rek" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">NPWP</label><input type="text" id="fp-npwp" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Tempat Lahir</label><input type="text" id="fp-tempat-lahir" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Tanggal Lahir</label><input type="date" id="fp-tgl-lahir" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">TMT Pangkat Terakhir</label><input type="date" id="fp-tmt-pangkat" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">TMT Berkala / KGB</label><input type="date" id="fp-tmt-berkala" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Shift Kerja</label><select id="fp-shift" class="form-select form-select-sm"><option value="R">R (Reguler)</option><option value="PSM">PSM (24 Jam)</option></select></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Jam Masuk</label><input type="time" id="fp-masuk" class="form-control form-control-sm"></div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Jam Pulang</label><input type="time" id="fp-pulang" class="form-control form-control-sm"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Lokasi Master Absen</label><select id="fp-lokasi" class="form-select form-select-sm"></select></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Reset Password (kosongkan jika tetap)</label><input type="text" id="fp-password" class="form-control form-control-sm" placeholder="Password baru opsional"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Alamat</label><input type="text" id="fp-alamat" class="form-control form-control-sm"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Link / ID Foto</label><input type="text" id="fp-link-foto" class="form-control form-control-sm"></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Data Pegawai</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL EDIT SHIFT (R / PSM), JAM MASUK-PULANG & LOKASI TUGAS PEGAWAI (ADMIN) -->
   <div class="modal fade no-print" id="editShiftModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
