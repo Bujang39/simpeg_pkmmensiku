@@ -476,34 +476,223 @@
     }
   };
 
+  function renderEvaluasiCharts(data) {
+    var r = data.ringkasan || {};
+    var distEl = document.getElementById("dis-chart-distribusi");
+    var unitEl = document.getElementById("dis-chart-unit");
+
+    if (distEl) {
+      var segs = [
+        { label: "Tepat Waktu", val: Number(r.totalTepatWaktu || 0), color: "#16a34a" },
+        { label: "Terlambat", val: Number(r.totalTerlambat || 0), color: "#f59e0b" },
+        { label: "TL / Dinas Luar", val: Number(r.totalTugasLuar || 0) + Number(r.totalDinasLuar || 0), color: "#0284c7" },
+        { label: "Izin / Sakit / Cuti", val: Number(r.totalIzinSakitCuti || 0), color: "#7c3aed" },
+        { label: "Alpa / Belum Lengkap", val: Number(r.totalAlpa || 0), color: "#dc2626" }
+      ];
+      var totalAll = segs.reduce(function (acc, s) { return acc + s.val; }, 0) || 1;
+      var radius = 44, circ = 2 * Math.PI * radius;
+      var offset = 0;
+      var circles = segs.map(function (s) {
+        var frac = s.val / totalAll;
+        var dash = frac * circ;
+        var html = '<circle cx="58" cy="58" r="' + radius + '" fill="none" stroke="' + s.color + '" stroke-width="18" stroke-dasharray="' + dash.toFixed(2) + " " + circ.toFixed(2) + '" stroke-dashoffset="' + (-offset).toFixed(2) + '"/>';
+        offset += dash;
+        return html;
+      }).join("");
+
+      var legendHtml = segs.map(function (s) {
+        var pct = Math.round((s.val / totalAll) * 100);
+        return '<div class="d-flex justify-content-between align-items-center mb-1" style="font-size:0.78rem;">' +
+          '<span class="d-flex align-items-center gap-2"><span style="width:10px;height:10px;border-radius:3px;background:' + s.color + ';display:inline-block;"></span>' + escapeHtml(s.label) + "</span>" +
+          '<strong>' + s.val + ' <span class="text-muted fw-normal">(' + pct + "%)</span></strong></div>";
+      }).join("");
+
+      distEl.innerHTML =
+        '<div class="d-flex align-items-center gap-3 flex-wrap">' +
+          '<svg width="116" height="116" viewBox="0 0 116 116" style="transform:rotate(-90deg);flex-shrink:0;">' +
+            '<circle cx="58" cy="58" r="' + radius + '" fill="none" stroke="#e2e8f0" stroke-width="18"/>' +
+            circles +
+          "</svg>" +
+          '<div class="flex-grow-1" style="min-width:170px;">' +
+            '<div class="mb-2 small"><strong>Rata-rata Skor Disiplin:</strong> <span class="badge bg-primary">' + (r.rataRataSkor || 0) + ' / 100</span> &bull; <strong>Kehadiran:</strong> ' + (r.rataRataKehadiran || 0) + "%</div>" +
+            legendHtml +
+          "</div>" +
+        "</div>";
+    }
+
+    if (unitEl) {
+      var units = (data.unitRekap || []).slice(0, 10);
+      if (!units.length) {
+        unitEl.innerHTML = '<div class="text-muted small py-2">Belum ada statistik unit penempatan.</div>';
+      } else {
+        unitEl.innerHTML = units.map(function (u) {
+          var col = u.rataRataSkor >= 80 ? "#16a34a" : u.rataRataSkor >= 50 ? "#0284c7" : "#dc2626";
+          return '<div class="mb-2">' +
+            '<div class="d-flex justify-content-between align-items-center" style="font-size:0.76rem;">' +
+              '<span class="fw-semibold text-truncate" style="max-width:65%;">' + escapeHtml(u.unit) + ' <span class="text-muted fw-normal">(' + u.jumlahStaf + " staf)</span></span>" +
+              '<span class="fw-bold" style="color:' + col + ';">Skor ' + u.rataRataSkor + " &bull; Hadir " + u.totalHadir + " &bull; Telat " + u.totalTerlambat + "x</span>" +
+            "</div>" +
+            '<div class="eval-unit-bar-track mt-1"><div class="eval-unit-bar-fill" style="width:' + Math.max(4, u.rataRataSkor) + "%;background:" + col + ';"></div></div>' +
+          "</div>";
+        }).join("");
+      }
+    }
+  }
+
+  function renderTopAndBottom10(data) {
+    var topBody = document.getElementById("dis-top10-tbody");
+    var botBody = document.getElementById("dis-bottom10-tbody");
+    var topList = data.top10Best || [];
+    var botList = data.top10Bottom || [];
+
+    if (topBody) {
+      topBody.innerHTML = topList.length
+        ? topList.map(function (x, i) {
+            var isc = (x.izin || 0) + (x.sakit || 0) + (x.cuti || 0);
+            var medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : String(i + 1);
+            return "<tr>" +
+              '<td class="text-center fw-bold">' + medal + "</td>" +
+              '<td><div class="fw-bold">' + escapeHtml(x.nama) + '</div><div class="text-muted" style="font-size:0.7rem;">' + escapeHtml(x.jabatan) + " &bull; " + escapeHtml(x.unitPenempatan) + "</div></td>" +
+              '<td class="text-center">' + escapeHtml(x.idShift) + "</td>" +
+              '<td class="text-center fw-bold text-success">' + x.tepatWaktu + "</td>" +
+              '<td class="text-center">' + x.terlambat + "x</td>" +
+              '<td class="text-center">' + (x.totalMenitTelat > 0 ? formatMenitJam(x.totalMenitTelat) : "0") + "</td>" +
+              '<td class="text-center">' + (x.tlDlTotal || 0) + "</td>" +
+              '<td class="text-center">' + isc + "</td>" +
+              '<td class="text-center">' + x.alpa + "</td>" +
+              '<td class="text-center"><span class="badge bg-success">' + x.skorDisiplin + "</span></td>" +
+            "</tr>";
+          }).join("")
+        : '<tr><td colspan="10" class="text-center text-muted py-2">Belum ada data.</td></tr>';
+    }
+
+    if (botBody) {
+      botBody.innerHTML = botList.length
+        ? botList.map(function (x, i) {
+            var isc = (x.izin || 0) + (x.sakit || 0) + (x.cuti || 0);
+            var catatan = [];
+            if (x.alpa > 0) catatan.push("Alpa " + x.alpa + " hr");
+            if (x.terlambat > 0) catatan.push("Telat " + x.terlambat + "x (" + x.totalMenitTelat + " mnt)");
+            if (isc > 0) catatan.push("I/S/C " + isc + " hr");
+            if (!catatan.length) catatan.push("Perlu peningkatan kehadiran");
+            return "<tr>" +
+              '<td class="text-center fw-bold text-danger">' + (i + 1) + "</td>" +
+              '<td><div class="fw-bold">' + escapeHtml(x.nama) + '</div><div class="text-muted" style="font-size:0.7rem;">' + escapeHtml(x.jabatan) + " &bull; " + escapeHtml(x.unitPenempatan) + "</div></td>" +
+              '<td class="text-center">' + escapeHtml(x.idShift) + "</td>" +
+              '<td class="text-center">' + x.tepatWaktu + "</td>" +
+              '<td class="text-center fw-semibold text-warning-emphasis">' + x.terlambat + "x</td>" +
+              '<td class="text-center text-danger fw-semibold">' + (x.totalMenitTelat > 0 ? formatMenitJam(x.totalMenitTelat) : "0") + "</td>" +
+              '<td class="text-center">' + (x.tlDlTotal || 0) + "</td>" +
+              '<td class="text-center">' + isc + "</td>" +
+              '<td class="text-center fw-bold text-danger">' + x.alpa + "</td>" +
+              '<td class="text-center"><span class="badge bg-danger">' + x.skorDisiplin + "</span></td>" +
+              '<td class="small text-danger fw-semibold">' + escapeHtml(catatan.join(" • ")) + "</td>" +
+            "</tr>";
+          }).join("")
+        : '<tr><td colspan="11" class="text-center text-muted py-2">Belum ada data evaluasi.</td></tr>';
+    }
+  }
+
+  function renderUnifiedTransparencyLogs(data) {
+    var errs = data.errorLogs || [];
+    var knds = data.kendalaList || [];
+    var auds = data.auditLogs || [];
+    var errSum = data.errorSummaryByCode || [];
+
+    var badgesEl = document.getElementById("dis-logs-badges");
+    if (badgesEl) {
+      badgesEl.innerHTML =
+        '<span class="badge bg-danger">Error Absen: ' + errs.length + "</span>" +
+        '<span class="badge bg-warning text-dark">Kendala: ' + knds.length + "</span>" +
+        '<span class="badge bg-primary">Audit Log: ' + auds.length + "</span>";
+    }
+
+    var errPillsEl = document.getElementById("dis-err-summary-pills");
+    if (errPillsEl) {
+      errPillsEl.innerHTML = errSum.length
+        ? errSum.map(function (s) {
+            return '<span class="badge bg-danger-subtle text-danger-emphasis border" style="font-size:0.7rem;">' + escapeHtml(s.kode) + ": " + s.jumlah + "</span>";
+          }).join("")
+        : '<span class="badge bg-success-subtle text-success-emphasis border" style="font-size:0.7rem;">0 Error</span>';
+    }
+
+    var errBody = document.getElementById("dis-error-logs-tbody");
+    if (errBody) {
+      errBody.innerHTML = errs.length
+        ? errs.map(function (e) {
+            return "<tr>" +
+              '<td class="text-nowrap small">' + escapeHtml(e.waktu) + "</td>" +
+              '<td class="fw-semibold">' + escapeHtml(e.namaPegawai) + ' <span class="text-muted small">(' + escapeHtml(e.idPegawai) + ")</span></td>" +
+              '<td><span class="badge bg-danger">' + escapeHtml(e.kodeError) + "</span></td>" +
+              '<td class="small">' + escapeHtml(e.pesanError) + "</td>" +
+              '<td class="text-center"><span class="badge ' + (e.statusPenanganan === "Selesai" ? "bg-success" : "bg-warning text-dark") + '">' + escapeHtml(e.statusPenanganan) + "</span></td>" +
+            "</tr>";
+          }).join("")
+        : '<tr><td colspan="5" class="text-center text-muted py-2">Tidak ada Log Error Absen pada periode ini.</td></tr>';
+    }
+
+    var kndBody = document.getElementById("dis-kendala-logs-tbody");
+    if (kndBody) {
+      kndBody.innerHTML = knds.length
+        ? knds.map(function (k) {
+            var cls = k.statusProses === "Disetujui" ? "bg-success" : k.statusProses === "Ditolak" ? "bg-danger" : "bg-warning text-dark";
+            return "<tr>" +
+              '<td class="text-nowrap fw-semibold">' + escapeHtml(k.tanggalKejadian) + "</td>" +
+              '<td class="fw-semibold">' + escapeHtml(k.namaPegawai) + ' <span class="text-muted small">(' + escapeHtml(k.idPegawai) + ")</span></td>" +
+              '<td><span class="badge bg-info text-dark">' + escapeHtml(k.jenisKendala) + "</span></td>" +
+              '<td class="small">' + escapeHtml(k.keterangan) + "</td>" +
+              '<td class="text-center"><span class="badge ' + cls + '">' + escapeHtml(k.statusProses) + "</span>" + (k.diprosesOleh && k.diprosesOleh !== "-" ? '<div class="text-muted" style="font-size:0.68rem;">' + escapeHtml(k.diprosesOleh) + "</div>" : "") + "</td>" +
+            "</tr>";
+          }).join("")
+        : '<tr><td colspan="5" class="text-center text-muted py-2">Tidak ada laporan kendala absen pada periode ini.</td></tr>';
+    }
+
+    var audBody = document.getElementById("dis-audit-logs-tbody");
+    if (audBody) {
+      audBody.innerHTML = auds.length
+        ? auds.map(function (a) {
+            return "<tr>" +
+              '<td class="text-nowrap small">' + escapeHtml(a.waktu) + "</td>" +
+              '<td class="fw-semibold small">' + escapeHtml(a.actorNama) + " (" + escapeHtml(a.actorId) + ")</td>" +
+              '<td><span class="badge bg-secondary">' + escapeHtml(a.aksi) + "</span></td>" +
+              '<td class="small">' + escapeHtml(a.detail) + "</td>" +
+            "</tr>";
+          }).join("")
+        : '<tr><td colspan="4" class="text-center text-muted py-2">Tidak ada catatan audit log pada periode ini.</td></tr>';
+    }
+  }
+
   function renderAnalisisDashboard(data) {
     var r = data.ringkasan || {};
     var kpiEl = document.getElementById("analisis-kpi-row");
     var kpis = [
-      { label: "TOTAL PEGAWAI", val: String(r.totalStaf || 0), bg: "linear-gradient(135deg,#0284c7,#0369a1)" },
-      { label: "TOTAL HARI HADIR", val: String(r.totalHadir || 0), bg: "linear-gradient(135deg,#16a34a,#15803d)" },
-      { label: "KEJADIAN TERLAMBAT", val: String(r.totalTerlambat || 0), bg: "linear-gradient(135deg,#f59e0b,#d97706)" },
-      { label: "TOTAL MENIT TELAT", val: (r.totalMenitTelat || 0) + " mnt", bg: "linear-gradient(135deg,#ea580c,#c2410c)" },
-      { label: "TOTAL ALPA", val: String(r.totalAlpa || 0), bg: "linear-gradient(135deg,#dc2626,#b91c1c)" },
-      { label: "IZIN / SAKIT / CUTI", val: String(r.totalIzinSakitCuti || 0), bg: "linear-gradient(135deg,#9333ea,#6b21a8)" }
+      { label: "TOTAL PEGAWAI", val: String(r.totalStaf || 0), bg: "linear-gradient(135deg,#0f2b5b,#1d4ed8)" },
+      { label: "TOTAL HARI HADIR", val: String(r.totalHadir || 0), bg: "linear-gradient(135deg,#15803d,#16a34a)" },
+      { label: "KEJADIAN TERLAMBAT", val: String(r.totalTerlambat || 0), bg: "linear-gradient(135deg,#d97706,#f59e0b)" },
+      { label: "TOTAL MENIT TELAT", val: (r.totalMenitTelat || 0) + " mnt", bg: "linear-gradient(135deg,#c2410c,#ea580c)" },
+      { label: "TOTAL ALPA", val: String(r.totalAlpa || 0), bg: "linear-gradient(135deg,#b91c1c,#dc2626)" },
+      { label: "IZIN / SAKIT / CUTI", val: String(r.totalIzinSakitCuti || 0), bg: "linear-gradient(135deg,#0369a1,#0284c7)" }
     ];
 
     if (kpiEl) {
       kpiEl.innerHTML = kpis.map(function (k) {
-        return '<div class="col-6 col-md-4 col-xl-2"><div class="kpi-solid-card h-100" style="background:' + k.bg + ';">' +
-          '<div class="kpi-solid-label">' + escapeHtml(k.label) + "</div>" +
-          '<div class="kpi-solid-val">' + escapeHtml(k.val) + "</div></div></div>";
+        return '<div class="eval-kpi-mini" style="background:' + k.bg + ';">' +
+          '<div class="lbl">' + escapeHtml(k.label) + "</div>" +
+          '<div class="val">' + escapeHtml(k.val) + "</div></div>";
       }).join("");
     }
 
     var metaEl = document.getElementById("dis-periode-meta");
-    if (metaEl) metaEl.textContent = "Periode: " + data.dari + " s/d " + data.sampai + " • Update: " + (data.updateWib || "-") + " WIB";
+    if (metaEl) metaEl.textContent = "Periode: " + data.dari + " s/d " + data.sampai + " • Hari Kerja Efektif: " + (data.hariKerjaEfektif || 0) + " hr • Update: " + (data.updateWib || "-") + " WIB";
 
     var kopEl = document.getElementById("print-kop-resmi");
-    if (kopEl) kopEl.innerHTML = buildKopSuratHtml(data.pengaturan, "REKAPITULASI KEHADIRAN & KETERLAMBATAN PEGAWAI", "Periode: " + data.dari + " s/d " + data.sampai);
+    if (kopEl) kopEl.innerHTML = buildKopSuratHtml(data.pengaturan, "LAPORAN ANALISIS & EVALUASI KEDISIPLINAN PEGAWAI", "Periode: " + data.dari + " s/d " + data.sampai + " • Hari Kerja Efektif: " + (data.hariKerjaEfektif || 0) + " Hari");
     var ttdEl = document.getElementById("print-ttd-resmi");
     if (ttdEl) ttdEl.innerHTML = buildTtdHtml(data.pengaturan);
 
+    renderEvaluasiCharts(data);
+    renderTopAndBottom10(data);
+    renderUnifiedTransparencyLogs(data);
     window.renderKedisiplinanTable();
   }
 

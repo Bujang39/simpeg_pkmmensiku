@@ -814,6 +814,7 @@ window.handleUnauthorizedSession = function (msg) {
 document.addEventListener("DOMContentLoaded", function () {
   startLiveClock();
   restoreDarkModePreference();
+  restoreSidebarState();
   applyBuildingBackground();
   renderTeamFeed(currentInfoPosts);
   renderJadwalLists(currentJadwalTl, currentJadwalPoli);
@@ -946,13 +947,87 @@ function logoutUser() {
   document.getElementById("login-section").classList.remove("d-none");
 }
 
+var SIDEBAR_COLLAPSE_KEY = "simpeg_mensiku_sidebar_collapsed_v1";
+
+function restoreSidebarState() {
+  var shell = document.getElementById("app-section");
+  if (!shell) return;
+  try {
+    var saved = localStorage.getItem(SIDEBAR_COLLAPSE_KEY);
+    // Default di desktop: auto-sembunyi saat pertama kali tidak diset atau jika user memilih tersembunyi
+    if (saved === "1") shell.classList.add("sidebar-collapsed");
+  } catch (e) {}
+}
+
 function toggleSidebar(forceState) {
+  var isDesktop = window.innerWidth >= 992;
+  var shell = document.getElementById("app-section");
   var sidebar = document.getElementById("sidebar");
   var backdrop = document.getElementById("sidebar-backdrop");
+
+  if (isDesktop && shell) {
+    var shouldCollapse = typeof forceState === "boolean" ? !forceState : !shell.classList.contains("sidebar-collapsed");
+    shell.classList.toggle("sidebar-collapsed", shouldCollapse);
+    try { localStorage.setItem(SIDEBAR_COLLAPSE_KEY, shouldCollapse ? "1" : "0"); } catch (e) {}
+    return;
+  }
+
   var shouldOpen = typeof forceState === "boolean" ? forceState : !sidebar.classList.contains("open");
   sidebar.classList.toggle("open", shouldOpen);
   backdrop.classList.toggle("show", shouldOpen);
 }
+
+window.handleUploadFotoProfilWeb = async function (ev) {
+  var file = ev.target && ev.target.files && ev.target.files[0];
+  if (!file) return;
+  var statusEl = document.getElementById("profil-upload-status");
+  if (statusEl) {
+    statusEl.className = "text-primary fw-semibold";
+    statusEl.textContent = "Mengompres & mengunggah foto...";
+  }
+  try {
+    var dataUrl = await new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("Gagal membaca file foto.")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onerror = function () { reject(new Error("Format gambar tidak valid.")); };
+        img.onload = function () {
+          var maxW = 480;
+          var w = img.width, h = img.height;
+          if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+          var canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL("image/jpeg", 0.78));
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    var res = await window.ApiClient.put("/api/profil/foto", { fotoBase64: dataUrl });
+    if (!res || !res.success) throw new Error((res && res.message) || "Gagal upload foto profil");
+    if (res.pegawai) {
+      currentUser = res.pegawai;
+      saveSession(res.pegawai);
+      fillProfilForm(res.pegawai);
+      monitoringLoaded = false;
+    }
+    if (statusEl) {
+      statusEl.className = "text-success fw-semibold";
+      statusEl.textContent = "Foto profil berhasil diperbarui!";
+      setTimeout(function () { statusEl.textContent = ""; }, 4000);
+    }
+  } catch (err) {
+    if (statusEl) {
+      statusEl.className = "text-danger fw-semibold";
+      statusEl.textContent = err.message || "Gagal mengunggah foto";
+    }
+  } finally {
+    ev.target.value = "";
+  }
+};
 
 function toggleAplikasiPelayanan() {
   var btn = document.getElementById("btn-aplikasi-pelayanan");
@@ -984,6 +1059,7 @@ function switchPage(pageKey, btnEl) {
   else if (pageKey === "monitoring" && !monitoringLoaded) loadMonitoring(false);
   else if (pageKey === "rekap-sheet" && !sheetDashboardLoaded) loadSheetDashboard(false);
 
+  // Auto-sembunyi sidebar saat pindah halaman agar layar kerja/tabel analisis lebih lebar
   toggleSidebar(false);
 }
 

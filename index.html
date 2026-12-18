@@ -128,12 +128,13 @@
     <div class="main-wrapper">
       <header class="topbar no-print">
         <div class="d-flex align-items-center gap-2">
-          <button type="button" class="btn btn-outline-secondary btn-sm d-lg-none" onclick="toggleSidebar()">
-            <i class="bi bi-list fs-5"></i>
+          <button type="button" id="btn-sidebar-toggle" class="btn btn-outline-primary btn-sm d-flex align-items-center gap-1 fw-semibold" onclick="toggleSidebar()" title="Sembunyikan / Tampilkan Sidebar agar layar lebih lebar">
+            <i class="bi bi-layout-sidebar-inset fs-6"></i>
+            <span class="d-none d-xl-inline small" id="sidebar-toggle-lbl">Menu</span>
           </button>
-          <div>
-            <h6 id="page-title" class="fw-bold mb-0">Menu Aplikasi</h6>
-            <small id="page-subtitle" class="text-muted">Papan info tim, jadwal TL/poli &amp; akses cepat aplikasi unit</small>
+          <div class="min-w-0">
+            <h6 id="page-title" class="fw-bold mb-0 text-truncate">Menu Aplikasi</h6>
+            <small id="page-subtitle" class="text-muted d-none d-sm-block text-truncate">Papan info tim, jadwal TL/poli &amp; akses cepat aplikasi unit</small>
           </div>
         </div>
         <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
@@ -478,55 +479,195 @@
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" onclick="setDisiplinHariIni()">Hari Ini</button>
                     <button type="button" class="btn btn-success btn-sm" onclick="exportAnalisisCsv()" title="Export Excel CSV"><i class="bi bi-file-earmark-excel-fill"></i></button>
-                    <button type="button" class="btn btn-danger btn-sm" onclick="printLaporanResmiDinas()" title="Cetak PDF Resmi"><i class="bi bi-file-earmark-pdf-fill"></i></button>
+                    <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="printLaporanResmiDinas()" title="Cetak Laporan Evaluasi Kedisiplinan PDF Resmi">
+                      <i class="bi bi-file-earmark-pdf-fill me-1"></i>Cetak PDF
+                    </button>
                   </div>
                 </div>
               </div>
 
-              <!-- 6 KPI SOLID WARNA-WARNI -->
-              <div id="analisis-kpi-row" class="row g-2 mb-3 no-print"></div>
-
-              <!-- TABEL REKAP KETERLAMBATAN PER PEGAWAI (+ PRINT AREA) -->
+              <!-- AREA LAPORAN EVALUASI LENGKAP (+ KOP RESMI, GRAFIK, TOP/BOTTOM 10, 3-IN-1 LOG, & TTD KAPUS) -->
               <div id="analisis-print-area" class="surface-card p-3 p-md-4">
                 <div id="print-kop-resmi" class="print-only-resmi"></div>
-                <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 no-print">
+
+                <!-- 6 KPI SOLID WARNA-WARNI (TAMPIL DI WEB & IKUT TERCETAK DI PDF) -->
+                <div id="analisis-kpi-row" class="eval-kpi-print-grid"></div>
+
+                <!-- BAGIAN 1: GRAFIK ANALISIS KEDISIPLINAN & SKOR PER UNIT -->
+                <div id="dis-charts-section" class="row g-3 mb-3">
+                  <div class="col-lg-5">
+                    <div class="eval-section-box h-100 mb-0">
+                      <div class="eval-section-hdr">
+                        <h6 class="eval-section-title"><i class="bi bi-pie-chart-fill text-primary me-1"></i>Grafik Distribusi Kehadiran &amp; Keterlambatan</h6>
+                      </div>
+                      <div id="dis-chart-distribusi" class="small text-muted">Memuat grafik...</div>
+                    </div>
+                  </div>
+                  <div class="col-lg-7">
+                    <div class="eval-section-box h-100 mb-0">
+                      <div class="eval-section-hdr">
+                        <h6 class="eval-section-title"><i class="bi bi-bar-chart-fill text-primary me-1"></i>Grafik Skor Kedisiplinan per Unit Penempatan</h6>
+                      </div>
+                      <div id="dis-chart-unit" class="small text-muted">Memuat grafik unit...</div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- BAGIAN 2: EVALUASI 10 BESAR TERBAIK & 10 BESAR TERBAWAH -->
+                <div id="dis-topbottom-section" class="row g-3 mb-3">
+                  <div class="col-12">
+                    <div class="eval-section-box mb-0">
+                      <div class="eval-section-hdr">
+                        <h6 class="eval-section-title"><i class="bi bi-trophy-fill text-warning me-1"></i>10 Besar Terbaik (Pegawai Paling Disiplin)</h6>
+                        <span class="badge bg-success-subtle text-success-emphasis border">Apresiasi &amp; Teladan</span>
+                      </div>
+                      <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle small mb-0">
+                          <thead class="table-light">
+                            <tr>
+                              <th class="text-center" style="width:36px;">#</th>
+                              <th>Nama Pegawai &amp; Unit</th>
+                              <th class="text-center">Shift</th>
+                              <th class="text-center">Tepat</th>
+                              <th class="text-center">Telat</th>
+                              <th class="text-center">Menit Telat</th>
+                              <th class="text-center">TL/DL</th>
+                              <th class="text-center">I/S/C</th>
+                              <th class="text-center">Alpa</th>
+                              <th class="text-center">Skor</th>
+                            </tr>
+                          </thead>
+                          <tbody id="dis-top10-tbody"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="eval-section-box mb-0">
+                      <div class="eval-section-hdr">
+                        <h6 class="eval-section-title"><i class="bi bi-exclamation-octagon-fill text-danger me-1"></i>10 Besar Terbawah (Prioritas Evaluasi &amp; Pembinaan)</h6>
+                        <span class="badge bg-danger-subtle text-danger-emphasis border">Perlu Evaluasi</span>
+                      </div>
+                      <div class="table-responsive">
+                        <table class="table table-sm table-bordered align-middle small mb-0">
+                          <thead class="table-light">
+                            <tr>
+                              <th class="text-center" style="width:36px;">#</th>
+                              <th>Nama Pegawai &amp; Unit</th>
+                              <th class="text-center">Shift</th>
+                              <th class="text-center">Tepat</th>
+                              <th class="text-center">Telat</th>
+                              <th class="text-center">Menit Telat</th>
+                              <th class="text-center">TL/DL</th>
+                              <th class="text-center">I/S/C</th>
+                              <th class="text-center">Alpa</th>
+                              <th class="text-center">Skor</th>
+                              <th>Catatan Evaluasi</th>
+                            </tr>
+                          </thead>
+                          <tbody id="dis-bottom10-tbody"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- BAGIAN 3: REKAPITULASI LENGKAP SELURUH PEGAWAI -->
+                <div class="eval-section-box print-page-break">
+                  <div class="eval-section-hdr">
+                    <div>
+                      <h6 class="eval-section-title"><i class="bi bi-table text-primary me-1"></i>Rekapitulasi Kehadiran &amp; Keterlambatan Seluruh Pegawai</h6>
+                      <small id="dis-periode-meta" class="text-muted">Periode: -</small>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 no-print">
+                      <span class="small text-muted">Urutkan:</span>
+                      <select id="dis-sort" class="form-select form-select-sm" style="width:190px;" onchange="renderKedisiplinanTable()">
+                        <option value="telat_desc">Menit Telat Terbanyak</option>
+                        <option value="alpa_desc">Alpa Terbanyak</option>
+                        <option value="tepat_desc">Tepat Waktu Terbanyak</option>
+                        <option value="nama_asc">Nama A - Z</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Nama Pegawai</th>
+                          <th class="text-center">Shift</th>
+                          <th class="text-center">Tepat Waktu</th>
+                          <th class="text-center">Terlambat (Kali)</th>
+                          <th class="text-center">Total Telat (Menit)</th>
+                          <th class="text-center">Rata-rata Telat</th>
+                          <th class="text-center">Alpa</th>
+                          <th class="text-center">Izin</th>
+                          <th class="text-center">Sakit</th>
+                          <th class="text-center">Cuti</th>
+                          <th class="text-center">TL / DL</th>
+                          <th class="text-center no-print">Detail</th>
+                        </tr>
+                      </thead>
+                      <tbody id="analisis-table-tbody">
+                        <tr><td colspan="12" class="text-center text-muted py-4">Memuat data kedisiplinan...</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <!-- BAGIAN 4: LAPORAN TRANSPARANSI TERPADU (3 MENU JADI 1: LOG ERROR + KENDALA + AUDIT LOG) -->
+                <div id="dis-unified-logs-section" class="eval-section-box print-page-break">
+                  <div class="eval-section-hdr">
+                    <div>
+                      <h6 class="eval-section-title"><i class="bi bi-shield-check text-primary me-1"></i>Laporan Transparansi Terpadu: Log Error Absen, Verifikasi Kendala &amp; Audit Log</h6>
+                      <small class="text-muted">Otomatis real-time mengikuti filter periode terpilih &bull; Terbuka untuk seluruh pegawai &amp; ikut tercetak di PDF</small>
+                    </div>
+                    <div id="dis-logs-badges" class="d-flex flex-wrap gap-1"></div>
+                  </div>
+
+                  <!-- Sub 4A: Log Error Absen -->
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                      <div class="fw-bold small text-danger"><i class="bi bi-bug-fill me-1"></i>1. Log Error Absen (GPS / Radius / Perangkat)</div>
+                      <div id="dis-err-summary-pills" class="d-flex flex-wrap gap-1"></div>
+                    </div>
+                    <div class="table-responsive" style="max-height:240px;">
+                      <table class="table table-sm table-bordered align-middle small mb-0">
+                        <thead class="table-light">
+                          <tr><th>Waktu WIB</th><th>Pegawai</th><th>Kode Error</th><th>Pesan Detail</th><th class="text-center">Status</th></tr>
+                        </thead>
+                        <tbody id="dis-error-logs-tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- Sub 4B: Verifikasi Kendala Absen -->
+                  <div class="mb-3">
+                    <div class="fw-bold small text-warning-emphasis mb-2"><i class="bi bi-check2-square me-1"></i>2. Laporan &amp; Verifikasi Kendala Absen Pegawai</div>
+                    <div class="table-responsive" style="max-height:240px;">
+                      <table class="table table-sm table-bordered align-middle small mb-0">
+                        <thead class="table-light">
+                          <tr><th>Tanggal</th><th>Pegawai</th><th>Jenis Kendala</th><th>Keterangan</th><th class="text-center">Status &amp; Verifikator</th></tr>
+                        </thead>
+                        <tbody id="dis-kendala-logs-tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- Sub 4C: Audit Log Sistem -->
                   <div>
-                    <h6 class="fw-bold mb-0">Rekapitulasi Kehadiran &amp; Keterlambatan Per Pegawai</h6>
-                    <small id="dis-periode-meta" class="text-muted">Periode: -</small>
-                  </div>
-                  <div class="d-flex align-items-center gap-2">
-                    <span class="small text-muted">Urutkan:</span>
-                    <select id="dis-sort" class="form-select form-select-sm" style="width:190px;" onchange="renderKedisiplinanTable()">
-                      <option value="telat_desc">Menit Telat Terbanyak</option>
-                      <option value="alpa_desc">Alpa Terbanyak</option>
-                      <option value="tepat_desc">Tepat Waktu Terbanyak</option>
-                      <option value="nama_asc">Nama A - Z</option>
-                    </select>
+                    <div class="fw-bold small text-primary mb-2"><i class="bi bi-journal-check me-1"></i>3. Audit Log Aktivitas Sistem &amp; Admin</div>
+                    <div class="table-responsive" style="max-height:220px;">
+                      <table class="table table-sm table-bordered align-middle small mb-0">
+                        <thead class="table-light">
+                          <tr><th>Waktu WIB</th><th>Pelaksana</th><th>Aksi</th><th>Detail Perubahan</th></tr>
+                        </thead>
+                        <tbody id="dis-audit-logs-tbody"></tbody>
+                      </table>
+                    </div>
                   </div>
                 </div>
-                <div class="table-responsive">
-                  <table class="table table-bordered align-middle small pegawai-table mb-0">
-                    <thead class="table-light">
-                      <tr>
-                        <th>Nama Pegawai</th>
-                        <th class="text-center">Shift</th>
-                        <th class="text-center">Tepat Waktu</th>
-                        <th class="text-center">Terlambat (Kali)</th>
-                        <th class="text-center">Total Telat (Menit)</th>
-                        <th class="text-center">Rata-rata Telat</th>
-                        <th class="text-center">Alpa</th>
-                        <th class="text-center">Izin</th>
-                        <th class="text-center">Sakit</th>
-                        <th class="text-center">Cuti</th>
-                        <th class="text-center">TL / DL</th>
-                        <th class="text-center no-print">Detail</th>
-                      </tr>
-                    </thead>
-                    <tbody id="analisis-table-tbody">
-                      <tr><td colspan="12" class="text-center text-muted py-4">Memuat data kedisiplinan...</td></tr>
-                    </tbody>
-                  </table>
-                </div>
+
+                <!-- TTD KEPALA UPTD PUSKESMAS MENSIKU -->
                 <div id="print-ttd-resmi" class="print-only-resmi"></div>
               </div>
             </div>
@@ -540,10 +681,17 @@
           <div class="surface-card p-4 mb-4">
             <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom flex-wrap">
               <img id="profil-foto-preview" src="https://via.placeholder.com/120?text=FOTO" alt="Foto Profil" class="profile-avatar-lg">
-              <div>
+              <div class="flex-grow-1">
                 <h5 id="profil-header-nama" class="fw-bold mb-1">-</h5>
                 <div id="profil-header-jabatan" class="text-muted small">-</div>
-                <span id="profil-header-status" class="badge bg-info text-dark mt-1">-</span>
+                <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
+                  <span id="profil-header-status" class="badge bg-info text-dark">-</span>
+                  <label for="profil-foto-upload" class="btn btn-primary btn-sm fw-semibold mb-0" style="cursor:pointer;">
+                    <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Foto dari Perangkat
+                  </label>
+                  <input type="file" id="profil-foto-upload" accept="image/*" class="d-none" onchange="handleUploadFotoProfilWeb(event)">
+                  <small id="profil-upload-status" class="text-muted"></small>
+                </div>
               </div>
             </div>
             <div id="profil-alert" class="alert d-none py-2 small" role="alert"></div>
