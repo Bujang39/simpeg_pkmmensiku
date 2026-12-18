@@ -1496,9 +1496,10 @@
                     <small class="text-muted">Edit poin SK di sebelah kiri, sinkronkan dengan SOTK &amp; PJ Program, lalu cetak resmi F4 Bookman Old Style di sebelah kanan</small>
                   </div>
                   <div class="d-flex gap-2 flex-wrap">
-                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="sotkSyncSkFromSotk()"><i class="bi bi-arrow-repeat me-1"></i>Sync SOTK &amp; PJ Program</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="sotkSyncSkFromSotk()"><i class="bi bi-arrow-repeat me-1"></i>Sync SOTK, PJ &amp; Tugas Staf</button>
                     <button type="button" class="btn btn-success btn-sm fw-semibold sotk-admin-only d-none" onclick="sotkSaveSkConfig()"><i class="bi bi-save me-1"></i>Simpan SK ke D1</button>
-                    <button type="button" class="btn btn-warning btn-sm text-dark fw-bold" onclick="sotkPrintSkTim()"><i class="bi bi-printer-fill me-1"></i>Cetak SK Resmi (F4)</button>
+                    <button type="button" class="btn btn-outline-danger btn-sm fw-semibold" onclick="sotkPrintLampiranPegawai()" title="Cetak Lampiran IV &amp; V (Daftar &amp; Uraian Tugas Seluruh Staf)"><i class="bi bi-people-fill me-1"></i>Cetak Lampiran IV &amp; V</button>
+                    <button type="button" class="btn btn-warning btn-sm text-dark fw-bold" onclick="sotkPrintSkTim()"><i class="bi bi-printer-fill me-1"></i>Cetak SK Lengkap (F4)</button>
                   </div>
                 </div>
 
@@ -1547,9 +1548,21 @@
                         <label class="form-label small fw-semibold mb-1">Lampiran II: Uraian Tugas Tim (A–L)</label>
                         <textarea id="sk-lamp2" rows="4" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
                       </div>
-                      <div class="mb-0">
+                      <div class="mb-2">
                         <label class="form-label small fw-semibold mb-1">Lampiran III: Uraian Tugas Klaster ILP (A–H)</label>
                         <textarea id="sk-lamp3" rows="4" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="p-2 rounded-3 border bg-primary-subtle bg-opacity-25 mt-2">
+                        <div class="fw-bold small text-primary mb-1"><i class="bi bi-magic me-1"></i>Lampiran Otomatis Multi-Tugas Seluruh Staf</div>
+                        <div id="sk-lamp-tugas-info" class="text-muted mb-2" style="font-size:0.72rem;">Otomatis menarik semua staf aktif &amp; uraian tugas yang sudah disetujui Admin.</div>
+                        <div class="form-check form-switch mb-1">
+                          <input class="form-check-input" type="checkbox" id="sk-inc-lamp4" checked onchange="sotkRenderSkPreview()">
+                          <label class="form-check-label small fw-semibold" for="sk-inc-lamp4">Lampiran IV: Tabel Pembagian Tugas Seluruh Staf (Tugas 1, 2, 3...)</label>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                          <input class="form-check-input" type="checkbox" id="sk-inc-lamp5" checked onchange="sotkRenderSkPreview()">
+                          <label class="form-check-label small fw-semibold" for="sk-inc-lamp5">Lampiran V: Rincian Uraian Tugas Lengkap Per Pegawai (Otomatis)</label>
+                        </div>
                       </div>
                     </div>
                   </div>

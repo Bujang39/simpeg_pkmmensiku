@@ -570,9 +570,200 @@
     }
     document.getElementById("sk-lamp1-text").value = updated.map(function (r) { return r.kedudukan + " | " + r.nama; }).join("\n");
     sotkState.syncTupoksiInSk = true;
-    window.sotkRenderSkPreview();
-    alert("Susunan Tim & Lampiran Tupoksi berhasil disinkronkan dengan data SOTK & PJ Program terbaru!");
+    if (typeof window.loadRekapTugasPerPegawai === "function") {
+      window.loadRekapTugasPerPegawai(true).then(function () {
+        window.sotkRenderSkPreview();
+      });
+    } else {
+      window.sotkRenderSkPreview();
+    }
+    alert("Susunan Tim, Lampiran Tupoksi, serta Lampiran IV & V (Multi-Tugas Seluruh Staf) berhasil disinkronkan!");
   };
+
+  function cleanNipSk(nip) {
+    var s = String(nip || "").trim();
+    if (!s || s === "-") return "-";
+    return s.replace(/^NIP\.?\s*/i, "").trim();
+  }
+
+  function kategoriSkLabel(kat) {
+    var k = String(kat || "TAMBAHAN").toUpperCase();
+    if (k === "UTAMA") return "Jabatan Utama";
+    if (k === "SOTK") return "SOTK / Klaster";
+    if (k === "PROGRAM") return "PJ Program";
+    return "Tugas Tambahan";
+  }
+
+  function buildLampiranPegawaiHtml(sk, ttdHtml, incLamp4, incLamp5) {
+    var pegList = typeof window.getCachedRekapTugasPegawai === "function" ? window.getCachedRekapTugasPegawai() : [];
+    var totalPeran = 0;
+    pegList.forEach(function (p) { totalPeran += (p.tugasList || []).length; });
+
+    var infoEl = document.getElementById("sk-lamp-tugas-info");
+    if (infoEl) {
+      infoEl.textContent = pegList.length
+        ? "Tersinkron otomatis: " + pegList.length + " pegawai aktif • " + totalPeran + " tugas/peran disetujui Admin."
+        : "Memuat data multi-tugas seluruh staf dari Cloudflare D1...";
+    }
+
+    if (!incLamp4 && !incLamp5) return "";
+
+    var out = "";
+
+    // LAMPIRAN IV: TABEL PEMBAGIAN TUGAS SELURUH STAF (TUGAS 1, 2, 3, ...)
+    if (incLamp4) {
+      var rows4 = pegList.length
+        ? pegList
+            .map(function (p, idx) {
+              var nipClean = cleanNipSk(p.nip);
+              var nipLine = nipClean !== "-" ? "<br>NIP. " + esc(nipClean) : "<br>ID. " + esc(p.idPegawai);
+              var pangkatLine = p.pangkatGol && p.pangkatGol !== "-" ? "<br><span style='font-size:8.5pt;'>" + esc(p.pangkatGol) + "</span>" : "";
+              var tugasArr = p.tugasList || [];
+              var tugasHtml = tugasArr.length
+                ? tugasArr
+                    .map(function (t, ti) {
+                      return (
+                        "<div style='margin-bottom:3px;'><strong>Tugas " +
+                        (ti + 1) +
+                        " (" +
+                        esc(kategoriSkLabel(t.kategori)) +
+                        "):</strong> " +
+                        esc(t.namaPeran) +
+                        "</div>"
+                      );
+                    })
+                    .join("")
+                : "<div style='color:#64748b;font-style:italic;'>1. " + esc(p.jabatan || "Pelaksana Unit") + "</div>";
+
+              return (
+                "<tr>" +
+                "<td style='text-align:center;width:36px;'>" +
+                (idx + 1) +
+                "</td>" +
+                "<td style='width:28%;'><strong>" +
+                esc(p.nama) +
+                "</strong>" +
+                nipLine +
+                pangkatLine +
+                "</td>" +
+                "<td style='width:24%;'>" +
+                esc(p.jabatan || "-") +
+                (p.unitPenempatan ? "<br><span style='font-size:8.5pt;'>(" + esc(p.unitPenempatan) + ")</span>" : "") +
+                "</td>" +
+                "<td>" +
+                tugasHtml +
+                "</td>" +
+                "</tr>"
+              );
+            })
+            .join("")
+        : "<tr><td colspan='4' style='text-align:center;font-style:italic;'>Data pegawai sedang dimuat...</td></tr>";
+
+      out +=
+        '<div class="sk-page-break"></div>' +
+        '<div style="margin-top:20px;">' +
+        '<div style="font-weight:bold;">LAMPIRAN IV</div>' +
+        '<div style="font-weight:bold;">KEPUTUSAN KEPALA UPTD PUSKESMAS MENSIKU</div>' +
+        "<div>Nomor : " +
+        esc(sk.nomorKeputusan) +
+        "</div>" +
+        "<div>Tanggal : " +
+        esc(sk.padaTanggal) +
+        "</div>" +
+        "<div>Tentang : " +
+        esc(sk.tentang) +
+        "</div>" +
+        '<div style="text-align:center;font-weight:bold;margin:12px 0;">DAFTAR PEMBAGIAN TUGAS, TANGGUNG JAWAB, DAN PENUGASAN GANDA SELURUH PEGAWAI UPTD PUSKESMAS MENSIKU</div>' +
+        '<table class="sk-tbl"><thead><tr><th>No.</th><th>Nama Pegawai / NIP / Pangkat</th><th>Jabatan Utama &amp; Unit</th><th>Tugas &amp; Tanggung Jawab yang Dibebankan</th></tr></thead><tbody>' +
+        rows4 +
+        "</tbody></table>" +
+        (!incLamp5 ? ttdHtml : "") +
+        "</div>";
+    }
+
+    // LAMPIRAN V: RINCIAN URAIAN TUGAS, TANGGUNG JAWAB & WEWENANG PER PEGAWAI (OTOMATIS DARI ISIAN PEGAWAI DISETUJUI ADMIN)
+    if (incLamp5) {
+      var blocks5 = pegList.length
+        ? pegList
+            .map(function (p, idx) {
+              var nipClean = cleanNipSk(p.nip);
+              var idMeta =
+                (nipClean !== "-" ? "NIP. " + esc(nipClean) : "ID. " + esc(p.idPegawai)) +
+                (p.pangkatGol && p.pangkatGol !== "-" ? " &bull; " + esc(p.pangkatGol) : "") +
+                " &bull; " +
+                esc(p.jabatan || "-");
+              var tugasArr = p.tugasList || [];
+              var tugasDetailHtml = tugasArr.length
+                ? tugasArr
+                    .map(function (t, ti) {
+                      var rincianHtml = t.rincianPekerjaan
+                        ? formatTupoksiHtml(t.rincianPekerjaan)
+                        : "<div style='font-style:italic;color:#64748b;'>Melaksanakan tugas dan fungsi sebagai " + esc(t.namaPeran) + ".</div>";
+                      var tjHtml = t.tanggungJawab
+                        ? "<div style='margin-top:4px;'><strong>Tanggung Jawab:</strong>" + formatTupoksiHtml(t.tanggungJawab) + "</div>"
+                        : "";
+                      var wwHtml = t.wewenang
+                        ? "<div style='margin-top:4px;'><strong>Wewenang:</strong>" + formatTupoksiHtml(t.wewenang) + "</div>"
+                        : "";
+                      return (
+                        "<div style='margin-top:6px;margin-left:14px;padding:6px 10px;border-left:2px solid #334155;'>" +
+                        "<div style='font-weight:bold;margin-bottom:3px;'>Tugas " +
+                        (ti + 1) +
+                        ": " +
+                        esc(t.namaPeran) +
+                        " <span style='font-weight:normal;font-size:8.8pt;'>[" +
+                        esc(kategoriSkLabel(t.kategori)) +
+                        (t.klaster ? " &bull; " + esc(t.klaster) : "") +
+                        "]</span></div>" +
+                        "<div style='text-align:justify;font-size:9.5pt;'>" +
+                        rincianHtml +
+                        tjHtml +
+                        wwHtml +
+                        "</div>" +
+                        "</div>"
+                      );
+                    })
+                    .join("")
+                : "<div style='margin-left:14px;font-style:italic;color:#64748b;'>Belum ada rincian uraian tugas tambahan yang diinput.</div>";
+
+              return (
+                "<div style='margin-top:14px;page-break-inside:avoid;'>" +
+                "<div style='font-weight:bold;background:#f1f5f9;border:1px solid #cbd5e1;padding:5px 8px;'>" +
+                (idx + 1) +
+                ". " +
+                esc(p.nama) +
+                " <span style='font-weight:normal;font-size:9pt;'>(" +
+                idMeta +
+                ")</span></div>" +
+                tugasDetailHtml +
+                "</div>"
+              );
+            })
+            .join("")
+        : "<div style='text-align:center;font-style:italic;padding:16px;'>Data uraian tugas pegawai sedang dimuat...</div>";
+
+      out +=
+        '<div class="sk-page-break"></div>' +
+        '<div style="margin-top:20px;">' +
+        '<div style="font-weight:bold;">LAMPIRAN V</div>' +
+        '<div style="font-weight:bold;">KEPUTUSAN KEPALA UPTD PUSKESMAS MENSIKU</div>' +
+        "<div>Nomor : " +
+        esc(sk.nomorKeputusan) +
+        "</div>" +
+        "<div>Tanggal : " +
+        esc(sk.padaTanggal) +
+        "</div>" +
+        "<div>Tentang : " +
+        esc(sk.tentang) +
+        "</div>" +
+        '<div style="text-align:center;font-weight:bold;margin:12px 0;">RINCIAN URAIAN TUGAS, TANGGUNG JAWAB, DAN WEWENANG PER PEGAWAI UPTD PUSKESMAS MENSIKU</div>' +
+        blocks5 +
+        ttdHtml +
+        "</div>";
+    }
+
+    return out;
+  }
 
   function buildSkDocumentHtml(sk) {
     var logoPemda = sotkState.pengaturan.LOGO_PEMDA_URL || (typeof IDCARD_PEMDA_SVG !== "undefined" ? IDCARD_PEMDA_SVG : "");
@@ -643,8 +834,14 @@
         '<div style="font-weight:bold;margin-top:8px;">KEPALA UPTD PUSKESMAS MENSIKU</div>' +
         '<div style="height:56px;"></div>' +
         '<div style="font-weight:bold;text-decoration:underline;">' + esc(sk.namaKapus || "MARYONO, SKM") + "</div>" +
-        "<div>NIP. " + esc(sk.nipKapus || "19821115 200604 1 009") + "</div>" +
+        "<div>NIP. " + esc(cleanNipSk(sk.nipKapus || "19821115 200604 1 009")) + "</div>" +
       "</div>";
+
+    var chk4 = document.getElementById("sk-inc-lamp4");
+    var chk5 = document.getElementById("sk-inc-lamp5");
+    var incLamp4 = chk4 ? chk4.checked : true;
+    var incLamp5 = chk5 ? chk5.checked : true;
+    var lampiranPegawaiHtml = buildLampiranPegawaiHtml(sk, ttdHtml, incLamp4, incLamp5);
 
     return (
       kopHtml +
@@ -685,10 +882,35 @@
         '<div style="font-weight:bold;">LAMPIRAN III</div>' +
         '<div style="text-align:center;font-weight:bold;margin:8px 0 12px;">URAIAN TUGAS PENANGGUNG JAWAB KLASTER INTEGRASI LAYANAN PRIMER (ILP)</div>' +
         '<div style="text-align:justify;">' + formatTupoksiHtml(sk.lampiran3Text) + "</div>" +
-        ttdHtml +
-      "</div>"
+        (!lampiranPegawaiHtml ? ttdHtml : "") +
+      "</div>" +
+      lampiranPegawaiHtml
     );
   }
+
+  window.sotkPrintLampiranPegawai = function () {
+    var sk = readSkFormData();
+    var ttdHtml =
+      '<div class="sk-ttd">' +
+        "<div>Ditetapkan di : " + esc(sk.ditetapkanDi || "Binjai Hulu") + "</div>" +
+        "<div>Pada tanggal : " + esc(sk.padaTanggal || "-") + "</div>" +
+        '<div style="font-weight:bold;margin-top:8px;">KEPALA UPTD PUSKESMAS MENSIKU</div>' +
+        '<div style="height:56px;"></div>' +
+        '<div style="font-weight:bold;text-decoration:underline;">' + esc(sk.namaKapus || "MARYONO, SKM") + "</div>" +
+        "<div>NIP. " + esc(cleanNipSk(sk.nipKapus || "19821115 200604 1 009")) + "</div>" +
+      "</div>";
+    var chk4 = document.getElementById("sk-inc-lamp4");
+    var chk5 = document.getElementById("sk-inc-lamp5");
+    var inc4 = chk4 ? chk4.checked : true;
+    var inc5 = chk5 ? chk5.checked : true;
+    if (!inc4 && !inc5) {
+      alert("Centang minimal Lampiran IV atau Lampiran V terlebih dahulu.");
+      return;
+    }
+    var html = buildLampiranPegawaiHtml(sk, ttdHtml, inc4, inc5).replace(/^\s*<div class="sk-page-break"><\/div>/, "");
+    if (!window.SkpPrintEngine) return;
+    window.SkpPrintEngine.printSkResmiF4(html, "Lampiran_IV_V_Pembagian_dan_Uraian_Tugas_Staf_Mensiku");
+  };
 
   window.sotkRenderSkPreview = function () {
     var box = document.getElementById("sk-live-preview");

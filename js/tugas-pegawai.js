@@ -497,6 +497,10 @@
     }
   };
 
+  window.getCachedRekapTugasPegawai = function () {
+    return tugasState.rekapItems || [];
+  };
+
   window.loadRekapTugasPerPegawai = async function (force) {
     try {
       if (!tugasState.rekapLoaded || force) {
@@ -508,6 +512,9 @@
         updatePendingBadges(res.pendingCount || 0, Boolean(res.canApprove));
       }
       renderRekapPerPegawaiGrid();
+      if (typeof window.sotkRenderSkPreview === "function") {
+        window.sotkRenderSkPreview();
+      }
     } catch (e) {
       console.warn("Rekap tugas per pegawai error:", e);
     }
