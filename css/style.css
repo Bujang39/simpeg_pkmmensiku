@@ -2269,3 +2269,61 @@ body.dark-mode .eval-section-title {
     padding: 18px 16px;
   }
 }
+
+/* ============================================================================
+   MULTI-TUGAS & URAIAN PEKERJAAN PEGAWAI (KLIK FOTO & APPROVAL)
+   ============================================================================ */
+.clickable-user-card {
+  cursor: pointer;
+  transition: background-color 0.16s ease, transform 0.16s ease;
+}
+.clickable-user-card:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+.clickable-avatar {
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+.clickable-avatar:hover {
+  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55);
+}
+.tugas-role-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.tugas-detail-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+}
+.tugas-rincian-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 10px 13px;
+  color: #1e293b;
+}
+.approval-diff-box {
+  border-radius: 9px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.approval-diff-old {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+.approval-diff-new {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}

@@ -64,11 +64,12 @@
         </div>
       </div>
 
-      <div class="sidebar-user">
-        <img id="side-avatar" src="https://via.placeholder.com/80?text=USER" alt="Avatar" class="sidebar-avatar">
+      <div class="sidebar-user clickable-user-card" onclick="openTugasPegawaiModal(typeof currentUser!=='undefined'&&currentUser?currentUser.idPegawai:'')" title="Klik foto untuk melihat &amp; kelola Daftar Tugas, Program &amp; Uraian Pekerjaan Saya">
+        <img id="side-avatar" src="https://via.placeholder.com/80?text=USER" alt="Avatar" class="sidebar-avatar clickable-avatar">
         <div class="min-w-0">
           <div id="side-nama" class="fw-semibold small text-white text-truncate">Nama Pegawai</div>
           <div id="side-jabatan" class="text-truncate" style="font-size: 0.72rem; color: #94a3b8;">Jabatan</div>
+          <div style="font-size: 0.64rem; color: #7dd3fc;"><i class="bi bi-list-task me-1"></i>Klik foto: Lihat Tugas &amp; Uraian</div>
         </div>
       </div>
 
@@ -85,6 +86,7 @@
         <button type="button" class="side-link" data-page="sotk" onclick="switchPage('sotk', this)">
           <i class="bi bi-diagram-3-fill menu-main-icon"></i>
           <span>SOTK &amp; SK Tim</span>
+          <span id="side-sotk-pending-badge" class="badge bg-danger rounded-pill ms-auto d-none" style="font-size:0.65rem;">0</span>
         </button>
         <button type="button" class="side-link" data-page="ekinerja" onclick="switchPage('ekinerja', this)">
           <i class="bi bi-journal-check menu-main-icon"></i>
@@ -766,12 +768,15 @@
         <section id="page-profil" class="page-view d-none">
           <div class="surface-card p-4 mb-4">
             <div class="d-flex align-items-center gap-3 mb-4 pb-3 border-bottom flex-wrap">
-              <img id="profil-foto-preview" src="https://via.placeholder.com/120?text=FOTO" alt="Foto Profil" class="profile-avatar-lg">
+              <img id="profil-foto-preview" src="https://via.placeholder.com/120?text=FOTO" alt="Foto Profil" class="profile-avatar-lg clickable-avatar" onclick="openTugasPegawaiModal(typeof currentUser!=='undefined'&&currentUser?currentUser.idPegawai:'')" title="Klik foto untuk melihat &amp; kelola Tugas, Program &amp; Uraian Pekerjaan Saya">
               <div class="flex-grow-1">
                 <h5 id="profil-header-nama" class="fw-bold mb-1">-</h5>
                 <div id="profil-header-jabatan" class="text-muted small">-</div>
                 <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
                   <span id="profil-header-status" class="badge bg-info text-dark">-</span>
+                  <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="openTugasPegawaiModal(typeof currentUser!=='undefined'&&currentUser?currentUser.idPegawai:'')">
+                    <i class="bi bi-briefcase-fill me-1"></i>Tugas &amp; Uraian Pekerjaan Saya
+                  </button>
                   <label for="profil-foto-upload" class="btn btn-primary btn-sm fw-semibold mb-0" style="cursor:pointer;">
                     <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Foto dari Perangkat
                   </label>
@@ -1432,6 +1437,7 @@
                   <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-sotk-bagan" type="button"><i class="bi bi-diagram-3 me-1"></i>Bagan SOTK</button></li>
                   <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-sotk-pj" type="button"><i class="bi bi-people-fill me-1"></i>Daftar PJ Program</button></li>
                   <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-sotk-sk" type="button" onclick="sotkRenderSkPreview()"><i class="bi bi-file-earmark-text-fill me-1"></i>SK Tim &amp; Akreditasi</button></li>
+                  <li class="nav-item d-none" id="sotk-tab-approval-li"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-sotk-approval" type="button" onclick="loadApprovalTugasQueue()"><i class="bi bi-patch-check-fill me-1"></i>Persetujuan Tugas <span id="sotk-approval-badge" class="badge bg-danger rounded-pill ms-1 d-none">0</span></button></li>
                 </ul>
                 <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadSotkModule(true)" title="Muat Ulang Data">
                   <i class="bi bi-arrow-clockwise"></i>
@@ -1458,19 +1464,26 @@
               </div>
             </div>
 
-            <!-- TAB 2: DAFTAR PJ PROGRAM -->
+            <!-- TAB 2: DAFTAR PJ PROGRAM & MULTI-TUGAS PER PEGAWAI -->
             <div class="tab-pane fade" id="tab-sotk-pj">
               <div class="surface-card p-3 p-md-4">
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                   <div>
-                    <h6 class="fw-bold mb-0"><i class="bi bi-person-lines-fill text-success me-1"></i>Daftar Pemegang / Penanggung Jawab Program &amp; Sub-Program</h6>
-                    <small class="text-muted">Klik tombol Tupoksi untuk membaca Rincian Tugas, Tanggung Jawab, dan Wewenang</small>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-person-lines-fill text-success me-1"></i>Daftar Pemegang / Penanggung Jawab Program &amp; Multi-Tugas Pegawai</h6>
+                    <small class="text-muted">Klik foto pegawai untuk melihat seluruh peran rangkap &amp; uraian pekerjaannya, atau ganti mode tampilan di sebelah kanan</small>
                   </div>
-                  <button type="button" class="btn btn-warning btn-sm text-dark fw-semibold sotk-admin-only d-none" onclick="sotkOpenEditPjModal('')">
-                    <i class="bi bi-plus-lg me-1"></i>Input PJ Program Baru
-                  </button>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Mode Tampilan PJ">
+                      <button type="button" id="btn-pj-mode-program" class="btn btn-primary fw-semibold" onclick="setSotkPjViewMode('program')"><i class="bi bi-grid-3x3-gap-fill me-1"></i>Per Program</button>
+                      <button type="button" id="btn-pj-mode-pegawai" class="btn btn-outline-primary fw-semibold" onclick="setSotkPjViewMode('pegawai')"><i class="bi bi-people-fill me-1"></i>Per Pegawai (Multi-Tugas)</button>
+                    </div>
+                    <button type="button" class="btn btn-warning btn-sm text-dark fw-semibold sotk-admin-only d-none" onclick="sotkOpenEditPjModal('')">
+                      <i class="bi bi-plus-lg me-1"></i>Input PJ Program Baru
+                    </button>
+                  </div>
                 </div>
                 <div id="sotk-pj-grid" class="row g-3"></div>
+                <div id="sotk-per-pegawai-grid" class="row g-3 d-none"></div>
               </div>
             </div>
 
@@ -1546,6 +1559,31 @@
                 </div>
               </div>
             </div>
+
+            <!-- TAB 4: PERSETUJUAN USULAN URAIAN TUGAS PEGAWAI (APPROVER ONLY) -->
+            <div class="tab-pane fade" id="tab-sotk-approval">
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-patch-check-fill text-primary me-1"></i>Persetujuan Usulan Tambah / Edit / Hapus Uraian Tugas Pegawai</h6>
+                    <small class="text-muted">Usulan yang disetujui otomatis tampil pada Profil Pegawai (klik foto) dan terhubung ke pilihan Kinerja Harian</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <select id="sotk-approval-status-filter" class="form-select form-select-sm" style="width:165px;" onchange="loadApprovalTugasQueue()">
+                      <option value="">Semua Status</option>
+                      <option value="Menunggu" selected>Menunggu Persetujuan</option>
+                      <option value="Disetujui">Sudah Disetujui</option>
+                      <option value="Ditolak">Ditolak</option>
+                    </select>
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadApprovalTugasQueue()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                  </div>
+                </div>
+                <div id="sotk-approval-alert" class="alert d-none py-2 small"></div>
+                <div id="sotk-approval-list">
+                  <div class="text-center text-muted py-4 small">Memuat antrean persetujuan...</div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
@@ -1590,8 +1628,11 @@
                     <h6 class="fw-bold mb-0"><i class="bi bi-journal-plus text-primary me-1"></i>Form Input Kinerja Harian</h6>
                     <small class="text-muted">Isi capaian kerja harian berdasarkan Bank Tupoksi Jabatan (69 jabatan) &amp; unggah bukti dukung otomatis ke Google Drive</small>
                   </div>
-                  <div class="d-flex align-items-center gap-2">
-                    <select id="ekin-jabatan-filter" class="form-select form-select-sm" style="max-width:260px;" onchange="onEkinJabatanFilterChange()" title="Ganti Bank Tupoksi Jabatan"></select>
+                  <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-success btn-sm fw-semibold" onclick="openTugasPegawaiModal(typeof currentUser!=='undefined'&&currentUser?currentUser.idPegawai:'')" title="Lihat atau ajukan perubahan daftar tugas &amp; program Anda">
+                      <i class="bi bi-briefcase-fill me-1"></i>Kelola Tugas Saya
+                    </button>
+                    <select id="ekin-jabatan-filter" class="form-select form-select-sm" style="max-width:250px;" onchange="onEkinJabatanFilterChange()" title="Ganti Bank Tupoksi Jabatan"></select>
                     <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadEkinerjaModule(true)" title="Muat Ulang"><i class="bi bi-arrow-clockwise"></i></button>
                   </div>
                 </div>
@@ -2192,6 +2233,7 @@
         </div>
         <div class="modal-body small" id="sotk-tupoksi-body"></div>
         <div class="modal-footer py-2">
+          <button type="button" id="sotk-tupoksi-alltugas-btn" class="btn btn-outline-primary btn-sm fw-semibold me-auto d-none"><i class="bi bi-briefcase-fill me-1"></i>Lihat Semua Tugas Pegawai Ini</button>
           <button type="button" id="sotk-tupoksi-edit-btn" class="btn btn-warning btn-sm text-dark fw-semibold d-none"><i class="bi bi-pencil me-1"></i>Edit Data</button>
           <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
         </div>
@@ -2321,6 +2363,134 @@
     </div>
   </div>
 
+  <!-- MODAL PORTOFOLIO MULTI-TUGAS & URAIAN PEKERJAAN PEGAWAI (KLIK FOTO) -->
+  <div class="modal fade no-print" id="tugasPegawaiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-3 text-white" style="background:linear-gradient(135deg,#0f2b5b,#0284c7);">
+          <div class="d-flex align-items-center gap-3 min-w-0">
+            <div id="tugas-m-avatar" class="flex-shrink-0"></div>
+            <div class="min-w-0">
+              <div class="small text-warning fw-bold text-uppercase" style="font-size:0.7rem;letter-spacing:0.05em;">Portofolio Tugas, Program &amp; Uraian Pekerjaan Pegawai</div>
+              <h5 id="tugas-m-nama" class="modal-title fw-bold mb-0 text-truncate">-</h5>
+              <div id="tugas-m-meta" class="small opacity-90 text-truncate">-</div>
+              <div id="tugas-m-unit" class="opacity-75 text-truncate" style="font-size:0.74rem;">-</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="tugas-pegawai-alert" class="alert d-none py-2 small"></div>
+          <div id="tugas-pegawai-modal-body"></div>
+        </div>
+        <div class="modal-footer py-2 d-flex justify-content-between flex-wrap gap-2">
+          <button type="button" id="tugas-m-btn-tambah" class="btn btn-primary btn-sm fw-semibold d-none">
+            <i class="bi bi-plus-circle-fill me-1"></i>Ajukan Tambah Tugas / Program Baru
+          </button>
+          <div class="d-flex gap-2 ms-auto">
+            <button type="button" id="tugas-m-btn-print" class="btn btn-outline-danger btn-sm fw-semibold">
+              <i class="bi bi-file-earmark-pdf-fill me-1"></i>Cetak Lembar Uraian Tugas (PDF)
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL FORM USULAN TAMBAH / EDIT / HAPUS URAIAN TUGAS -->
+  <div class="modal fade no-print" id="usulanTugasModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-primary text-white">
+          <div>
+            <h6 class="modal-title fw-bold mb-0" id="usulan-modal-title">Ajukan Perubahan Tugas</h6>
+            <small id="usulan-target-nama" class="opacity-75" style="font-size:0.74rem;">-</small>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form onsubmit="submitFormUsulanTugas(event)">
+          <div class="modal-body small">
+            <input type="hidden" id="usulan-jenis">
+            <input type="hidden" id="usulan-id-pegawai">
+            <input type="hidden" id="usulan-target-tugas-id">
+
+            <div id="usulan-hapus-warning" class="alert alert-danger d-none py-2 small"></div>
+
+            <div id="usulan-fields-detail">
+              <div class="row g-2 mb-2">
+                <div class="col-md-5">
+                  <label class="form-label fw-semibold mb-1">Kategori Tugas / Peran *</label>
+                  <select id="usulan-kategori" class="form-select form-select-sm">
+                    <option value="UTAMA">UTAMA — Jabatan Fungsional / Pelaksana</option>
+                    <option value="SOTK">SOTK — Struktural / PJ Klaster / Sub-Unit</option>
+                    <option value="PROGRAM">PROGRAM — Pemegang / PJ Program</option>
+                    <option value="TAMBAHAN">TAMBAHAN — Bendahara / Tim / Tugas Khusus</option>
+                  </select>
+                </div>
+                <div class="col-md-7">
+                  <label class="form-label fw-semibold mb-1">Klaster / Unit Kerja</label>
+                  <select id="usulan-klaster" class="form-select form-select-sm">
+                    <option value="KLASTER 1 - MANAJEMEN">KLASTER 1 - MANAJEMEN</option>
+                    <option value="KLASTER 2 - IBU DAN ANAK">KLASTER 2 - IBU DAN ANAK</option>
+                    <option value="KLASTER 3 - USIA DEWASA & LANSIA">KLASTER 3 - USIA DEWASA &amp; LANSIA</option>
+                    <option value="KLASTER 4 - P2P & KESLING">KLASTER 4 - P2P &amp; KESLING</option>
+                    <option value="LINTAS KLASTER">LINTAS KLASTER</option>
+                    <option value="JABATAN FUNGSIONAL / PELAKSANA">JABATAN FUNGSIONAL / PELAKSANA</option>
+                    <option value="PIMPINAN">PIMPINAN</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label fw-semibold mb-1">Nama Peran / Program / Tanggung Jawab *</label>
+                <input type="text" id="usulan-nama-peran" class="form-control form-control-sm" placeholder="Contoh: Bendahara Pengeluaran Pembantu / PJ Program TB / Pranata Labkes">
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label fw-semibold mb-1">Ringkasan Singkat Peran (Opsional)</label>
+                <input type="text" id="usulan-ringkasan" class="form-control form-control-sm" placeholder="Ringkasan 1-2 kalimat mengenai peran ini...">
+              </div>
+
+              <div class="mb-2">
+                <label class="form-label fw-semibold mb-1">Rincian Pekerjaan / Uraian Tugas (Tulis 1 butir per baris) *</label>
+                <textarea id="usulan-rincian" rows="6" class="form-control form-control-sm" placeholder="1. Melaksanakan ...&#10;2. Menyusun laporan ...&#10;3. Melakukan verifikasi ..."></textarea>
+                <div class="form-text" style="font-size:0.72rem;">Setiap baris uraian otomatis menjadi pilihan di menu <strong>Eviden Kinerja &rarr; Input Kinerja Harian</strong> setelah disetujui Admin.</div>
+              </div>
+
+              <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold mb-1">Tanggung Jawab (Opsional)</label>
+                  <textarea id="usulan-tanggung-jawab" rows="3" class="form-control form-control-sm" placeholder="Bertanggung jawab atas ketepatan..."></textarea>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-semibold mb-1">Wewenang (Opsional)</label>
+                  <textarea id="usulan-wewenang" rows="3" class="form-control form-control-sm" placeholder="Berwenang melakukan koordinasi..."></textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label fw-semibold mb-1">Alasan Pengajuan / Dasar SK (Untuk Review Admin)</label>
+              <input type="text" id="usulan-alasan" class="form-control form-control-sm" placeholder="Contoh: Penyesuaian SK Tim Puskesmas Tahun 2026 / Penambahan tugas baru">
+            </div>
+
+            <div id="usulan-admin-direct-box" class="form-check p-2 ps-4 rounded-2 border bg-warning-subtle d-none mt-2">
+              <input class="form-check-input" type="checkbox" id="usulan-langsung-aktif" checked>
+              <label class="form-check-label fw-semibold text-dark" for="usulan-langsung-aktif">
+                Mode Admin: Simpan &amp; Langsung Aktifkan Sekarang (tanpa menunggu antrean persetujuan)
+              </label>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" id="btn-submit-usulan-tugas" class="btn btn-primary btn-sm fw-semibold">Kirim Usulan Tugas</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="./config.js"></script>
   <script src="./js/api.js"></script>
@@ -2330,6 +2500,7 @@
   <script src="./js/skp-print.js"></script>
   <script src="./js/sotk.js"></script>
   <script src="./js/ekinerja.js"></script>
+  <script src="./js/tugas-pegawai.js"></script>
   <script src="./js/admin.js"></script>
 </body>
 </html>

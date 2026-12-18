@@ -1254,6 +1254,9 @@ function fillProfilForm(p) {
   document.getElementById("p-pendidikan").value = p.pendidikan || "";
   document.getElementById("p-alamat").value = p.alamat || "";
   document.getElementById("p-link-foto").value = p.linkFotoInput || "";
+  if (typeof window.refreshApprovalTugasBadge === "function") {
+    window.refreshApprovalTugasBadge();
+  }
 }
 
 async function handleUpdateProfil(e) {
@@ -1540,7 +1543,8 @@ function renderPegawaiIdCards(filtered) {
         "</div>" +
       "</div>" +
       '<div class="idcard-actions no-print">' +
-        '<button type="button" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold" style="font-size:0.72rem;" onclick="downloadIdCardPng(' + idx + ')"><i class="bi bi-download me-1"></i>Simpan PNG</button>' +
+        '<button type="button" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold" style="font-size:0.72rem;" onclick="downloadIdCardPng(' + idx + ')"><i class="bi bi-download me-1"></i>PNG</button>' +
+        '<button type="button" class="btn btn-outline-info btn-sm fw-semibold" style="font-size:0.72rem;" onclick="openTugasPegawaiModal(\'' + escapeHtml(p.idPegawai) + '\')" title="Lihat Tugas &amp; Uraian Pekerjaan Pegawai"><i class="bi bi-briefcase-fill me-1"></i>Tugas</button>' +
         '<a href="' + qrInfo.publicUrl + '" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm fw-semibold" style="font-size:0.72rem;" title="Buka Halaman Scan QR"><i class="bi bi-qr-code-scan me-1"></i>QR</a>' +
         '<button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" style="font-size:0.72rem;" onclick="window.print()" title="Cetak ID Card"><i class="bi bi-printer"></i></button>' +
       "</div></div>";

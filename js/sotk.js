@@ -102,6 +102,9 @@
       renderSotkBagan();
       renderSotkPjPrograms();
       populateSkFormAndPreview();
+      if (typeof window.loadRekapTugasPerPegawai === "function") {
+        window.loadRekapTugasPerPegawai(true);
+      }
     } catch (err) {
       wrap.innerHTML = '<div class="alert alert-danger small">' + esc(err.message) + "</div>";
     }
@@ -160,6 +163,7 @@
     sotkState.search = String(val || "").toLowerCase().trim();
     renderSotkBagan();
     renderSotkPjPrograms();
+    if (typeof window.tugasOnSotkSearch === "function") window.tugasOnSotkSearch(val);
   };
 
   function matchesSearch(objText) {
@@ -280,7 +284,9 @@
           '<div class="col-md-6 col-xl-4">' +
             '<div class="sotk-prog-card h-100 ' + (isOff ? "opacity-50" : "") + '" style="border-top:4px solid ' + th.bg + ';">' +
               '<div class="d-flex align-items-start gap-2 mb-2">' +
-                avatarHtml(p.fotoProfil, p.namaPj, 46) +
+                '<div class="' + (p.idPegawai ? 'clickable-avatar' : '') + '" ' + (p.idPegawai ? 'onclick="openTugasPegawaiModal(\'' + esc(p.idPegawai) + '\')" title="Klik foto untuk melihat seluruh tugas &amp; uraian pekerjaan ' + esc(p.namaPj || '') + '"' : '') + '>' +
+                  avatarHtml(p.fotoProfil, p.namaPj, 46) +
+                "</div>" +
                 '<div class="min-w-0 flex-grow-1">' +
                   '<span class="badge mb-1" style="background:' + th.light + ";color:" + th.bg + ';font-size:0.65rem;">' + esc(p.klasterUnit) + "</span>" +
                   (isOff ? ' <span class="badge bg-secondary" style="font-size:0.62rem;">NONAKTIF</span>' : "") +
@@ -315,6 +321,16 @@
     document.getElementById("sotk-tupoksi-pj").textContent = item.namaPj || "-";
     document.getElementById("sotk-tupoksi-avatar").innerHTML = avatarHtml(item.fotoProfil, item.namaPj, 54);
     document.getElementById("sotk-tupoksi-body").innerHTML = formatTupoksiHtml(item.tupoksi || item.keterangan);
+
+    var allTugasBtn = document.getElementById("sotk-tupoksi-alltugas-btn");
+    if (allTugasBtn) {
+      allTugasBtn.classList.toggle("d-none", !item.idPegawai);
+      allTugasBtn.onclick = function () {
+        var m = window.bootstrap && window.bootstrap.Modal.getInstance(document.getElementById("sotkTupoksiModal"));
+        if (m) m.hide();
+        if (typeof window.openTugasPegawaiModal === "function") window.openTugasPegawaiModal(item.idPegawai);
+      };
+    }
 
     var editBtn = document.getElementById("sotk-tupoksi-edit-btn");
     if (editBtn) {

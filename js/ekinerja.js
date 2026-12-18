@@ -14,6 +14,8 @@
     selectedJabatan: "",
     allJabatanList: [],
     bankTupoksi: [],
+    approvedTugasList: [],
+    approvedTugasFlatMap: {},
     evidenLinks: {},
     mySkpRhk: [],
     pegawaiList: [],
@@ -56,6 +58,7 @@
       ekinState.selectedJabatan = res.selectedJabatan || "";
       ekinState.allJabatanList = res.allJabatanList || [];
       ekinState.bankTupoksi = res.bankTupoksi || [];
+      ekinState.approvedTugasList = res.approvedTugasList || [];
       ekinState.evidenLinks = res.evidenLinks || {};
       ekinState.mySkpRhk = res.mySkpRhk || [];
       ekinState.pegawaiList = res.pegawaiList || [];
@@ -132,15 +135,84 @@
     }
   };
 
+  function buildApprovedTugasFlatMap() {
+    var map = {};
+    var groups = [];
+    (ekinState.approvedTugasList || []).forEach(function (t) {
+      var butirs = Array.isArray(t.butirList) && t.butirList.length
+        ? t.butirList
+        : ["Melaksanakan tugas dan tanggung jawab sebagai " + t.namaPeran];
+      var items = butirs.map(function (b, idx) {
+        var key = "TUGAS::" + t.id + "::" + idx;
+        var item = {
+          idTupoksi: key,
+          displayCode: "PERAN: " + t.namaPeran,
+          jabatanTarget: t.namaPeran + (t.klaster ? " (" + t.klaster + ")" : ""),
+          rhk: t.namaPeran,
+          uraian: b,
+          satuan: "Laporan / Kegiatan",
+          isApprovedRole: true,
+          relasi: {
+            iki_kuantitas: "Jumlah Laporan / Kegiatan terkait peran " + t.namaPeran + " yang diselesaikan sesuai target",
+            iki_kualitas: "Tingkat kesesuaian pelaksanaan tugas " + t.namaPeran + " dengan SOP dan standar pelayanan (100%)",
+            iki_waktu: "Ketepatan waktu penyelesaian dan pelaporan kegiatan sesuai jadwal",
+            checklist_bukti: [
+              "Dokumen / catatan / laporan pelaksanaan kegiatan (" + t.namaPeran + ")",
+              "Foto dokumentasi / register / bukti transaksi atau daftar hadir",
+              "Lembar verifikasi atasan langsung / PJ Klaster / Kepala Puskesmas",
+            ],
+          },
+        };
+        map[key] = item;
+        return item;
+      });
+      groups.push({ role: t, items: items });
+    });
+    ekinState.approvedTugasFlatMap = map;
+    return groups;
+  }
+
+  function findSelectedTupoksiItem(idVal) {
+    if (!idVal) return null;
+    if (ekinState.approvedTugasFlatMap && ekinState.approvedTugasFlatMap[idVal]) {
+      return ekinState.approvedTugasFlatMap[idVal];
+    }
+    return (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === idVal; }) || null;
+  }
+
   function populateTupoksiDropdowns() {
     var list = ekinState.bankTupoksi || [];
-    var optHtml =
-      '<option value="">-- Pilih RHK / Butir Tupoksi Jabatan --</option>' +
+    var roleGroups = buildApprovedTugasFlatMap();
+
+    var approvedOptsHtml = "";
+    if (roleGroups.length) {
+      approvedOptsHtml = roleGroups
+        .map(function (g) {
+          var lbl = "★ PERAN SAYA (Disetujui): " + g.role.namaPeran;
+          return (
+            '<optgroup label="' + esc(lbl) + '">' +
+            g.items
+              .map(function (it) {
+                var shortText = it.uraian.length > 95 ? it.uraian.slice(0, 95) + "..." : it.uraian;
+                return '<option value="' + esc(it.idTupoksi) + '">[' + esc(g.role.namaPeran) + "] " + esc(shortText) + "</option>";
+              })
+              .join("") +
+            "</optgroup>"
+          );
+        })
+        .join("");
+    }
+
+    var bankOptsHtml =
+      '<optgroup label="Bank Tupoksi Jabatan (' + esc(ekinState.selectedJabatan || "Standar") + ')">' +
       list
         .map(function (t) {
           return '<option value="' + esc(t.idTupoksi) + '">[' + esc(t.idTupoksi) + " | " + esc(t.rhk) + "] " + esc(t.uraian) + " (" + esc(t.satuan) + ")</option>";
         })
-        .join("");
+        .join("") +
+      "</optgroup>";
+
+    var optHtml = '<option value="">-- Pilih Peran / Tugas Saya atau Bank Tupoksi Jabatan --</option>' + approvedOptsHtml + bankOptsHtml;
 
     var selInput = document.getElementById("ekin-select-tupoksi");
     if (selInput) selInput.innerHTML = optHtml;
@@ -149,8 +221,14 @@
 
     var selRhkFilter = document.getElementById("ekin-rekap-filter-rhk");
     if (selRhkFilter) {
+      var roleFilterOpts = (ekinState.approvedTugasList || [])
+        .map(function (r) {
+          return '<option value="PERAN: ' + esc(r.namaPeran) + '">★ PERAN: ' + esc(r.namaPeran) + "</option>";
+        })
+        .join("");
       selRhkFilter.innerHTML =
-        '<option value="">-- Semua RHK / Tupoksi --</option>' +
+        '<option value="">-- Semua RHK / Peran / Tupoksi --</option>' +
+        roleFilterOpts +
         list
           .map(function (t) {
             return '<option value="' + esc(t.idTupoksi) + '">' + esc(t.idTupoksi + " - " + t.uraian.slice(0, 65)) + "</option>";
@@ -173,7 +251,7 @@
 
   window.onEkinTupoksiChange = function () {
     var id = document.getElementById("ekin-select-tupoksi").value;
-    var found = (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === id; });
+    var found = findSelectedTupoksiItem(id);
     var ikiBox = document.getElementById("ekin-panduan-iki");
     var chkBox = document.getElementById("ekin-panduan-checklist");
     if (!found) {
@@ -199,17 +277,17 @@
 
   window.ekinUseDefaultSentence = function () {
     var id = document.getElementById("ekin-select-tupoksi").value;
-    var found = (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === id; });
-    if (!found) return showEkinAlert("warning", "Pilih RHK / Tupoksi terlebih dahulu.");
+    var found = findSelectedTupoksiItem(id);
+    if (!found) return showEkinAlert("warning", "Pilih RHK / Tugas / Tupoksi terlebih dahulu.");
     document.getElementById("ekin-uraian").value = found.uraian;
     document.getElementById("ekin-satuan").value = found.satuan || "Dokumen";
   };
 
   window.ekinCopyChecklist = function () {
     var id = document.getElementById("ekin-select-tupoksi").value;
-    var found = (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === id; });
-    if (!found) return showEkinAlert("warning", "Pilih RHK / Tupoksi terlebih dahulu.");
-    var txt = "CHECKLIST BUKTI DUKUNG [" + found.idTupoksi + "]:\n" +
+    var found = findSelectedTupoksiItem(id);
+    if (!found) return showEkinAlert("warning", "Pilih RHK / Tugas / Tupoksi terlebih dahulu.");
+    var txt = "CHECKLIST BUKTI DUKUNG [" + (found.displayCode || found.idTupoksi) + "]:\n" +
       ((found.relasi && found.relasi.checklist_bukti) || []).map(function (c, i) { return (i + 1) + ". " + c; }).join("\n");
     if (navigator.clipboard) navigator.clipboard.writeText(txt);
     showEkinAlert("success", "Kerangka bukti dukung berhasil disalin!");
@@ -275,10 +353,10 @@
   window.submitEkinLogHarian = async function (e) {
     e.preventDefault();
     var idTpk = document.getElementById("ekin-select-tupoksi").value;
-    var found = (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === idTpk; });
+    var found = findSelectedTupoksiItem(idTpk);
     var payload = {
       tanggal: document.getElementById("ekin-tanggal").value || ekinState.today,
-      idTupoksi: idTpk,
+      idTupoksi: found && found.isApprovedRole ? found.displayCode : idTpk,
       rhkKode: found ? found.rhk : "",
       skpRhkId: Number(document.getElementById("ekin-select-skp-rhk").value || 0),
       uraianKerja: document.getElementById("ekin-uraian").value.trim(),
@@ -592,7 +670,7 @@
   // ==========================================================================
   window.onEkinGenTupoksiChange = function () {
     var id = document.getElementById("ekin-gen-tupoksi").value;
-    var found = (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === id; });
+    var found = findSelectedTupoksiItem(id);
     if (found) {
       document.getElementById("ekin-gen-satuan").value = found.satuan || "Dokumen";
       var akt = document.getElementById("ekin-gen-aktivitas");
@@ -607,7 +685,7 @@
     var target = Number(document.getElementById("ekin-gen-target").value) || 1;
     var satuan = (document.getElementById("ekin-gen-satuan").value || "Dokumen").trim();
 
-    var foundTpk = (ekinState.bankTupoksi || []).find(function (x) { return x.idTupoksi === idTpk; }) || null;
+    var foundTpk = findSelectedTupoksiItem(idTpk) || null;
     var bahan = aktivitas || (foundTpk ? foundTpk.uraian : "");
     if (!bahan) {
       showEkinAlert("warning", "Silakan pilih butir tupoksi atau tuliskan aktivitas nyata terlebih dahulu.");
