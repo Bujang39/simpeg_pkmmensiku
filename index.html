@@ -81,6 +81,14 @@
           <i class="bi bi-clipboard2-data-fill menu-main-icon"></i>
           <span>Analisis Presensi</span>
         </button>
+        <button type="button" class="side-link" data-page="sotk" onclick="switchPage('sotk', this)">
+          <i class="bi bi-diagram-3-fill menu-main-icon"></i>
+          <span>SOTK &amp; SK Tim</span>
+        </button>
+        <button type="button" class="side-link" data-page="ekinerja" onclick="switchPage('ekinerja', this)">
+          <i class="bi bi-journal-check menu-main-icon"></i>
+          <span>Eviden Kinerja &amp; SKP</span>
+        </button>
         <button type="button" class="side-link" data-page="profil" onclick="switchPage('profil', this)">
           <i class="bi bi-person-badge-fill menu-main-icon"></i>
           <span>Profil Saya</span>
@@ -715,7 +723,16 @@
                 <div class="col-md-6"><label class="form-label small fw-semibold">TMT Pangkat Terakhir (ASN)</label><input type="date" class="form-control" id="p-tmt-pangkat"></div>
                 <div class="col-md-6"><label class="form-label small fw-semibold">TMT Berkala / KGB Terakhir (ASN)</label><input type="date" class="form-control" id="p-tmt-berkala"></div>
                 <div class="col-md-6"><label class="form-label small fw-semibold">Alamat</label><input type="text" class="form-control" id="p-alamat"></div>
-                <div class="col-md-6"><label class="form-label small fw-semibold">Link / ID Foto Google Drive</label><input type="text" class="form-control" id="p-link-foto"></div>
+                <div class="col-md-6">
+                  <label class="form-label small fw-semibold">Foto Profil Pegawai (Upload Langsung dari HP / Laptop)</label>
+                  <div class="d-flex align-items-center gap-2">
+                    <label for="profil-foto-upload" class="btn btn-outline-primary btn-sm fw-semibold mb-0 flex-grow-1" style="cursor:pointer;">
+                      <i class="bi bi-camera-fill me-1"></i>Pilih / Ambil Foto Langsung dari Perangkat
+                    </label>
+                    <input type="hidden" id="p-link-foto">
+                  </div>
+                  <div class="form-text" style="font-size:0.72rem;">Tidak perlu copas link Google Drive. Foto langsung terkompres otomatis &amp; sinkron ke ID Card, SOTK, serta APK Presensi.</div>
+                </div>
               </div>
               <div class="mt-4 text-end">
                 <button type="submit" id="btn-simpan-profil" class="btn btn-primary-custom px-4 fw-semibold">
@@ -1099,8 +1116,28 @@
                     <label class="form-label small fw-semibold mb-1">NIP Pimpinan</label>
                     <input id="cfg-nip-pimpinan" class="form-control form-control-sm" placeholder="NIP. 19821115 200604 1 009">
                   </div>
+                  <div class="col-12 mt-2 pt-2 border-top">
+                    <div class="small fw-bold text-primary mb-1"><i class="bi bi-award-fill me-1"></i>Pengaturan Atasan Pejabat Penilai (Dokumen Evaluasi Kinerja SKP) &amp; Bridge Google Drive e-Kinerja</div>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Nama Atasan Pejabat Penilai (Kadinkes)</label>
+                    <input id="cfg-atasan-nama" class="form-control form-control-sm" placeholder="EDY HARMAINI, SE., M.Si">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">NIP Atasan Pejabat Penilai</label>
+                    <input id="cfg-atasan-nip" class="form-control form-control-sm" placeholder="196707211996031004">
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label small fw-semibold mb-1">Pangkat / Golongan Kadinkes</label>
+                    <input id="cfg-atasan-pangkat" class="form-control form-control-sm" placeholder="Pembina Utama Muda / IV/c">
+                  </div>
+                  <div class="col-md-12">
+                    <label class="form-label small fw-semibold mb-1">URL Bridge Google Drive e-Kinerja (Web App GAS untuk Auto-Upload Bukti Dukung ke Drive)</label>
+                    <input id="cfg-ekin-bridge-url" class="form-control form-control-sm" placeholder="https://script.google.com/macros/s/.../exec">
+                    <div class="form-text" style="font-size:0.72rem;">Opsional: tempel URL Web App dari script <code>GAS_DRIVE_BRIDGE_EKINERJA.gs</code> agar upload foto/file di menu Eviden Kinerja otomatis tersimpan ke folder Google Drive Puskesmas Mensiku.</div>
+                  </div>
                   <div class="col-12 text-end">
-                    <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Pengaturan Kop &amp; Logo</button>
+                    <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold px-3"><i class="bi bi-save me-1"></i>Simpan Pengaturan Kop, SKP &amp; Drive</button>
                   </div>
                 </form>
               </div>
@@ -1302,6 +1339,605 @@
           </div>
         </section>
 
+        <!-- ===============================================================
+             PAGE 6B: SOTK, DAFTAR PJ PROGRAM & SK TIM AKREDITASI ILP
+             =============================================================== -->
+        <section id="page-sotk" class="page-view d-none">
+          <div class="surface-card p-3 p-md-4 mb-3 no-print">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <h5 class="fw-bold mb-0"><i class="bi bi-diagram-3-fill text-primary me-1"></i>SOTK, Daftar PJ Program &amp; SK Tim Akreditasi ILP</h5>
+                <small class="text-muted">Struktur Organisasi &amp; Tata Kelola UPTD Puskesmas Mensiku Tahun 2026 &bull; Foto &amp; Data Sinkron SIMPEG</small>
+              </div>
+              <div class="d-flex gap-2 flex-wrap align-items-center">
+                <ul class="nav nav-pills admin-nav-pills gap-1" role="tablist">
+                  <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-sotk-bagan" type="button"><i class="bi bi-diagram-3 me-1"></i>Bagan SOTK</button></li>
+                  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-sotk-pj" type="button"><i class="bi bi-people-fill me-1"></i>Daftar PJ Program</button></li>
+                  <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-sotk-sk" type="button" onclick="sotkRenderSkPreview()"><i class="bi bi-file-earmark-text-fill me-1"></i>SK Tim &amp; Akreditasi</button></li>
+                </ul>
+                <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="loadSotkModule(true)" title="Muat Ulang Data">
+                  <i class="bi bi-arrow-clockwise"></i>
+                </button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-3 pt-3 border-top">
+              <div id="sotk-klaster-pills" class="d-flex flex-wrap gap-1"></div>
+              <div class="d-flex gap-2 flex-wrap align-items-center">
+                <input type="text" class="form-control form-control-sm" style="width:220px;" placeholder="Cari nama PJ, unit, program..." oninput="sotkOnSearchInput(this.value)">
+                <button type="button" class="btn btn-dark btn-sm fw-semibold" onclick="sotkToggleTvMode()" title="Tampilan Fullscreen Layar TV"><i class="bi bi-tv me-1"></i>Layar TV</button>
+                <button type="button" class="btn btn-outline-danger btn-sm fw-semibold" onclick="sotkPrintBagan()"><i class="bi bi-printer me-1"></i>Cetak Bagan</button>
+                <button type="button" class="btn btn-warning btn-sm text-dark fw-semibold sotk-admin-only d-none" onclick="sotkOpenEditNodeModal('')"><i class="bi bi-plus-circle me-1"></i>Tambah Unit SOTK</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-content">
+            <!-- TAB 1: BAGAN SOTK ILP -->
+            <div class="tab-pane fade show active" id="tab-sotk-bagan">
+              <div id="sotk-bagan-canvas" class="surface-card p-3 p-md-4">
+                <div class="text-center text-muted py-5">Memuat Bagan SOTK...</div>
+              </div>
+            </div>
+
+            <!-- TAB 2: DAFTAR PJ PROGRAM -->
+            <div class="tab-pane fade" id="tab-sotk-pj">
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-person-lines-fill text-success me-1"></i>Daftar Pemegang / Penanggung Jawab Program &amp; Sub-Program</h6>
+                    <small class="text-muted">Klik tombol Tupoksi untuk membaca Rincian Tugas, Tanggung Jawab, dan Wewenang</small>
+                  </div>
+                  <button type="button" class="btn btn-warning btn-sm text-dark fw-semibold sotk-admin-only d-none" onclick="sotkOpenEditPjModal('')">
+                    <i class="bi bi-plus-lg me-1"></i>Input PJ Program Baru
+                  </button>
+                </div>
+                <div id="sotk-pj-grid" class="row g-3"></div>
+              </div>
+            </div>
+
+            <!-- TAB 3: SK TIM & AKREDITASI -->
+            <div class="tab-pane fade" id="tab-sotk-sk">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-file-earmark-richtext-fill text-warning me-1"></i>SK Tim Penanggung Jawab, Tim Akreditasi &amp; ILP UPTD Puskesmas Mensiku</h6>
+                    <small class="text-muted">Edit poin SK di sebelah kiri, sinkronkan dengan SOTK &amp; PJ Program, lalu cetak resmi F4 Bookman Old Style di sebelah kanan</small>
+                  </div>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="sotkSyncSkFromSotk()"><i class="bi bi-arrow-repeat me-1"></i>Sync SOTK &amp; PJ Program</button>
+                    <button type="button" class="btn btn-success btn-sm fw-semibold sotk-admin-only d-none" onclick="sotkSaveSkConfig()"><i class="bi bi-save me-1"></i>Simpan SK ke D1</button>
+                    <button type="button" class="btn btn-warning btn-sm text-dark fw-bold" onclick="sotkPrintSkTim()"><i class="bi bi-printer-fill me-1"></i>Cetak SK Resmi (F4)</button>
+                  </div>
+                </div>
+
+                <div class="row g-3">
+                  <div class="col-lg-5">
+                    <div class="p-3 bg-light rounded-3 border" style="max-height:740px;overflow-y:auto;">
+                      <div class="fw-bold small text-primary mb-2"><i class="bi bi-pencil-square me-1"></i>Edit Poin SK &amp; Lampiran</div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Upload Gambar Kop Surat (Opsional Base64)</label>
+                        <input type="file" accept="image/*" class="form-control form-control-sm" onchange="sotkHandleKopUpload(event)">
+                        <input type="hidden" id="sk-kop-b64">
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Nomor Keputusan</label>
+                        <input type="text" id="sk-nomor" class="form-control form-control-sm" oninput="sotkRenderSkPreview()">
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Tentang / Judul Keputusan</label>
+                        <textarea id="sk-tentang" rows="2" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Ditetapkan di</label><input type="text" id="sk-tempat" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></div>
+                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Pada Tanggal</label><input type="text" id="sk-tanggal" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></div>
+                      </div>
+                      <div class="row g-2 mb-2">
+                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Nama Kepala Puskesmas</label><input type="text" id="sk-kapus-nama" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></div>
+                        <div class="col-6"><label class="form-label small fw-semibold mb-1">NIP Kepala Puskesmas</label><input type="text" id="sk-kapus-nip" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></div>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Menimbang (1 huruf/poin per baris)</label>
+                        <textarea id="sk-menimbang" rows="4" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Mengingat (1 poin per baris)</label>
+                        <textarea id="sk-mengingat" rows="4" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">MEMUTUSKAN / Menetapkan (KESATU–KEDELAPAN)</label>
+                        <textarea id="sk-memutuskan" rows="5" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Lampiran I: Susunan Tim (Format: <code>Kedudukan | Nama</code> per baris)</label>
+                        <textarea id="sk-lamp1-text" rows="5" class="form-control form-control-sm font-monospace" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Lampiran II: Uraian Tugas Tim (A–L)</label>
+                        <textarea id="sk-lamp2" rows="4" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                      <div class="mb-0">
+                        <label class="form-label small fw-semibold mb-1">Lampiran III: Uraian Tugas Klaster ILP (A–H)</label>
+                        <textarea id="sk-lamp3" rows="4" class="form-control form-control-sm" oninput="sotkRenderSkPreview()"></textarea>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-lg-7">
+                    <div id="sk-live-preview" class="sk-preview-paper"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             PAGE 6C: EVIDEN KINERJA HARIAN, LIVE REKAN, VERIFIKASI & SKP BKN
+             =============================================================== -->
+        <section id="page-ekinerja" class="page-view d-none">
+          <!-- BANNER MOTTO & TATA NILAI -->
+          <div class="ekin-motto-banner mb-3 no-print">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <div class="small text-info fw-bold text-uppercase" style="letter-spacing:0.06em;">MOTTO &amp; TATA NILAI &bull; UPTD Puskesmas Mensiku</div>
+                <div class="fw-bold fs-6 text-white mt-1">"ANDA SEHAT KAMI, KAMI BAHAGIA || B: Berkesinambungan I: Inovatif N: Normatif J: Jujur A: Adil dan I: Integritas"</div>
+                <div class="small text-light opacity-75 mt-1">Eviden Kinerja Harian terhubung otomatis dengan Google Drive e-Kinerja &amp; Cetak SKP Resmi Format BKN</div>
+              </div>
+              <div class="d-flex flex-column align-items-end gap-1">
+                <span id="ekin-verifier-badge" class="badge bg-warning text-dark d-none px-3 py-2 fw-bold"></span>
+                <div id="ekin-drive-bridge-info"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="ekin-global-alert" class="alert d-none py-2 small"></div>
+
+          <div class="surface-card p-3 mb-3 no-print">
+            <ul class="nav nav-pills admin-nav-pills gap-1 flex-wrap" role="tablist">
+              <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-ekin-input" type="button"><i class="bi bi-pencil-square me-1"></i>Input Kinerja Harian</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ekin-live" type="button" onclick="loadEkinLiveRekan()"><i class="bi bi-broadcast me-1"></i>Live Rekan Kerja</button></li>
+              <li class="nav-item d-none" id="ekin-tab-verifikasi-li"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ekin-verifikasi" type="button" onclick="loadEkinVerifikasiList()"><i class="bi bi-patch-check-fill me-1"></i>Verifikasi Atasan</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ekin-rekap" type="button" onclick="loadEkinMyLogs()"><i class="bi bi-folder-symlink-fill me-1"></i>Rekap &amp; Link Drive</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ekin-generator" type="button"><i class="bi bi-lightning-charge-fill me-1"></i>Generator RHK</button></li>
+              <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-ekin-skp" type="button" onclick="loadSkpDetail()"><i class="bi bi-file-earmark-pdf-fill me-1"></i>SKP &amp; Evaluasi Resmi (BKN)</button></li>
+            </ul>
+          </div>
+
+          <div class="tab-content">
+            <!-- TAB 1: INPUT KINERJA HARIAN -->
+            <div class="tab-pane fade show active" id="tab-ekin-input">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-journal-plus text-primary me-1"></i>Form Input Kinerja Harian</h6>
+                    <small class="text-muted">Isi capaian kerja harian berdasarkan Bank Tupoksi Jabatan (69 jabatan) &amp; unggah bukti dukung otomatis ke Google Drive</small>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <select id="ekin-jabatan-filter" class="form-select form-select-sm" style="max-width:260px;" onchange="onEkinJabatanFilterChange()" title="Ganti Bank Tupoksi Jabatan"></select>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadEkinerjaModule(true)" title="Muat Ulang"><i class="bi bi-arrow-clockwise"></i></button>
+                  </div>
+                </div>
+
+                <form onsubmit="submitEkinLogHarian(event)">
+                  <div class="row g-3 mb-3">
+                    <div class="col-md-3">
+                      <label class="form-label small fw-semibold mb-1">Tanggal Kinerja</label>
+                      <input type="date" id="ekin-tanggal" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-5">
+                      <label class="form-label small fw-semibold mb-1">Pilih RHK / Tupoksi Jabatan</label>
+                      <select id="ekin-select-tupoksi" class="form-select form-select-sm" onchange="onEkinTupoksiChange()"></select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold mb-1">Kaitkan ke RHK SKP (Otomatis Tarik Realisasi)</label>
+                      <select id="ekin-select-skp-rhk" class="form-select form-select-sm"></select>
+                    </div>
+                  </div>
+
+                  <!-- PANDUAN IKI & CHECKLIST BUKTI DUKUNG -->
+                  <div class="p-3 rounded-3 border bg-primary-subtle bg-opacity-25 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                      <span class="badge bg-primary">RHK &bull; Panduan Keselarasan SKP &amp; Bukti Dukung</span>
+                      <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="ekinCopyChecklist()"><i class="bi bi-clipboard me-1"></i>Salin Kerangka Bukti Dukung</button>
+                    </div>
+                    <div class="row g-2 small">
+                      <div class="col-md-6">
+                        <div class="p-2 bg-white rounded-2 border h-100">
+                          <div class="fw-bold text-primary mb-1"><i class="bi bi-bullseye me-1"></i>Indikator Kinerja Individu (IKI)</div>
+                          <ul id="ekin-panduan-iki" class="mb-0 ps-3">
+                            <li>Kuantitas: Sesuai target satuan hasil</li>
+                            <li>Kualitas: Sesuai SOP dan standar pelayanan (100%)</li>
+                            <li>Waktu: Ketepatan penyelesaian sesuai jadwal</li>
+                          </ul>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <div class="p-2 bg-white rounded-2 border h-100">
+                          <div class="fw-bold text-success mb-1"><i class="bi bi-check2-square me-1"></i>Checklist Kelengkapan Bukti Dukung</div>
+                          <ul id="ekin-panduan-checklist" class="mb-0 ps-3">
+                            <li class="text-muted">Pilih RHK / Tupoksi untuk melihat daftar bukti dukung.</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                      <label class="form-label small fw-semibold mb-0">Uraian Kerja Spesifik Hari Ini *</label>
+                      <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size:0.76rem;" onclick="ekinUseDefaultSentence()"><i class="bi bi-magic me-1"></i>Gunakan Kalimat Dasar Tupoksi</button>
+                    </div>
+                    <textarea id="ekin-uraian" rows="3" class="form-control form-control-sm" placeholder="Tuliskan uraian realisasi kegiatan hari ini..." required></textarea>
+                  </div>
+
+                  <div class="row g-3 mb-3">
+                    <div class="col-4 col-md-3"><label class="form-label small fw-semibold mb-1">Target</label><input type="number" id="ekin-target" class="form-control form-control-sm" value="1" min="1" step="any"></div>
+                    <div class="col-4 col-md-3"><label class="form-label small fw-semibold mb-1">Capaian Hari Ini</label><input type="number" id="ekin-capaian" class="form-control form-control-sm" value="1" min="0" step="any"></div>
+                    <div class="col-4 col-md-6"><label class="form-label small fw-semibold mb-1">Satuan Hasil</label><input type="text" id="ekin-satuan" class="form-control form-control-sm" value="Dokumen" placeholder="Dokumen / Laporan / Kegiatan"></div>
+                  </div>
+
+                  <div class="mb-3">
+                    <label class="form-label small fw-semibold mb-1">Bukti Dukung (Foto Langsung HP / Upload File ke Google Drive / Link Manual)</label>
+                    <div class="d-flex gap-2 flex-wrap mb-2">
+                      <label for="ekin-cam-upload" class="btn btn-success btn-sm fw-semibold mb-0" style="cursor:pointer;"><i class="bi bi-camera-fill me-1"></i>Foto Langsung (HP)</label>
+                      <input type="file" id="ekin-cam-upload" accept="image/*" capture="environment" class="d-none" onchange="handleEkinUploadBukti(event)">
+                      <label for="ekin-file-upload" class="btn btn-outline-primary btn-sm fw-semibold mb-0" style="cursor:pointer;"><i class="bi bi-paperclip me-1"></i>Pilih File (HP / Laptop)</label>
+                      <input type="file" id="ekin-file-upload" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx" class="d-none" onchange="handleEkinUploadBukti(event)">
+                      <span id="ekin-upload-status" class="small align-self-center"></span>
+                    </div>
+                    <input type="text" id="ekin-link-bukti" class="form-control form-control-sm" placeholder="https://drive.google.com/... (otomatis terisi setelah upload foto/file atau tempel link manual)">
+                  </div>
+
+                  <button type="submit" id="btn-simpan-ekin" class="btn btn-success fw-semibold px-4">
+                    <i class="bi bi-floppy-fill me-1"></i>Simpan Laporan Harian
+                  </button>
+                </form>
+              </div>
+
+              <!-- RIWAYAT LOG HARIAN SAYA -->
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-1"></i>Riwayat Laporan Kinerja Harian Saya</h6>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" onclick="loadEkinMyLogs()"><i class="bi bi-arrow-clockwise"></i></button>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-hover align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr><th>Tanggal</th><th>Ref Tupoksi</th><th>Uraian Kerja &amp; Catatan</th><th class="text-center">Capaian</th><th class="text-center">Bukti Dukung</th><th class="text-center">Status</th><th class="text-center">Aksi</th></tr>
+                    </thead>
+                    <tbody id="ekin-mylogs-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: LIVE REKAN KERJA (2 LAYAR KIRI & KANAN) -->
+            <div class="tab-pane fade" id="tab-ekin-live">
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-primary me-1"></i>Live Monitoring Kinerja Harian Rekan Kerja</h6>
+                    <small class="text-muted">Tampilan 2 layar (Kiri &amp; Kanan) &bull; Terintegrasi langsung dengan status kehadiran Presensi hari ini</small>
+                  </div>
+                  <div class="d-flex gap-2 align-items-center">
+                    <input type="date" id="ekin-live-tanggal" class="form-control form-control-sm" style="width:160px;" onchange="loadEkinLiveRekan()">
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="loadEkinLiveRekan()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh</button>
+                  </div>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-4"><div class="p-2 px-3 rounded-3 border bg-light d-flex justify-content-between"><span class="small fw-semibold">Total Pegawai</span><strong id="ekin-live-total">0</strong></div></div>
+                  <div class="col-4"><div class="p-2 px-3 rounded-3 border bg-success-subtle d-flex justify-content-between"><span class="small fw-semibold text-success-emphasis">Sudah Mengisi</span><strong id="ekin-live-sudah" class="text-success">0</strong></div></div>
+                  <div class="col-4"><div class="p-2 px-3 rounded-3 border bg-danger-subtle d-flex justify-content-between"><span class="small fw-semibold text-danger-emphasis">Belum Mengisi</span><strong id="ekin-live-belum" class="text-danger">0</strong></div></div>
+                </div>
+                <div class="row g-3">
+                  <div class="col-lg-6">
+                    <div class="table-responsive border rounded-3">
+                      <table class="table table-sm table-bordered align-middle small mb-0">
+                        <thead class="table-primary"><tr><th class="text-center" style="width:36px;">No</th><th>Layar Kiri &bull; Pegawai &amp; Jabatan</th><th class="text-center">Status</th><th>Uraian &amp; Capaian</th></tr></thead>
+                        <tbody id="ekin-live-left-tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div class="col-lg-6">
+                    <div class="table-responsive border rounded-3">
+                      <table class="table table-sm table-bordered align-middle small mb-0">
+                        <thead class="table-dark"><tr><th class="text-center" style="width:36px;">No</th><th>Layar Kanan &bull; Pegawai &amp; Jabatan</th><th class="text-center">Status</th><th>Uraian &amp; Capaian</th></tr></thead>
+                        <tbody id="ekin-live-right-tbody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: VERIFIKASI ATASAN (KAPUS + SUPER ADMIN + PJ KLASTER) -->
+            <div class="tab-pane fade" id="tab-ekin-verifikasi">
+              <div class="surface-card p-3 p-md-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-patch-check-fill text-success me-1"></i>Verifikasi Log Harian Staf (Kapus, PJ Klaster &amp; Super Admin)</h6>
+                    <small class="text-muted">Setujui log kinerja harian staf agar otomatis masuk sebagai realisasi terverifikasi pada Evaluasi SKP</small>
+                  </div>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <input type="month" id="ekin-ver-bulan" class="form-control form-control-sm" style="width:155px;" onchange="loadEkinVerifikasiList()">
+                    <select id="ekin-ver-status" class="form-select form-select-sm" style="width:150px;" onchange="loadEkinVerifikasiList()">
+                      <option value="">Semua Status</option>
+                      <option value="Menunggu" selected>Menunggu</option>
+                      <option value="Disetujui">Disetujui</option>
+                      <option value="Perlu Perbaikan">Perlu Perbaikan</option>
+                    </select>
+                    <button type="button" class="btn btn-outline-primary btn-sm" onclick="loadEkinVerifikasiList()"><i class="bi bi-arrow-clockwise"></i></button>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table table-bordered table-hover align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr><th>Tanggal</th><th>Pegawai</th><th>Uraian Kerja</th><th class="text-center">Capaian</th><th class="text-center">Bukti</th><th class="text-center">Status</th><th class="text-center">Verifikasi</th></tr>
+                    </thead>
+                    <tbody id="ekin-verifikasi-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: REKAP SKP & MANAJEMEN LINK GOOGLE DRIVE (MYASN BKN) -->
+            <div class="tab-pane fade" id="tab-ekin-rekap">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-google text-primary me-1"></i>Manajemen Link Folder Google Drive Eviden (Untuk MyASN BKN)</h6>
+                    <small class="text-muted">Simpan link folder Google Drive Eviden per Triwulan &amp; Periode Akhir agar mudah disalin saat pengisian bukti dukung MyASN</small>
+                  </div>
+                  <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="ekinPrintRekapPdf()"><i class="bi bi-printer-fill me-1"></i>Cetak / Simpan PDF Rekap</button>
+                </div>
+
+                <form onsubmit="submitEkinDriveLink(event)" class="row g-2 align-items-end mb-3">
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Periode Eviden</label>
+                    <select id="ekin-tw-periode" class="form-select form-select-sm">
+                      <option value="TW 1">TW 1 (Triwulan I)</option>
+                      <option value="TW 2">TW 2 (Triwulan II)</option>
+                      <option value="TW 3">TW 3 (Triwulan III)</option>
+                      <option value="TW 4">TW 4 (Triwulan IV)</option>
+                      <option value="Periode Akhir">Periode Akhir (Tahunan)</option>
+                    </select>
+                  </div>
+                  <div class="col-md-7">
+                    <label class="form-label small fw-semibold mb-1">URL / Link Folder Google Drive Eviden</label>
+                    <input type="url" id="ekin-tw-link" class="form-control form-control-sm" placeholder="https://drive.google.com/drive/folders/..." required>
+                  </div>
+                  <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary-custom btn-sm fw-semibold w-100"><i class="bi bi-save me-1"></i>Simpan Link</button>
+                  </div>
+                </form>
+
+                <div id="ekin-eviden-pills" class="d-flex flex-wrap gap-2 mb-3 pb-3 border-bottom"></div>
+
+                <div class="row g-2 mb-3">
+                  <div class="col-md-3">
+                    <label class="form-label small fw-semibold mb-1">Filter Bulan</label>
+                    <input type="month" id="ekin-rekap-filter-bulan" class="form-control form-control-sm" onchange="loadEkinMyLogs()">
+                  </div>
+                  <div class="col-md-6">
+                    <label class="form-label small fw-semibold mb-1">Filter RHK / Tupoksi</label>
+                    <select id="ekin-rekap-filter-rhk" class="form-select form-select-sm" onchange="loadEkinMyLogs()"></select>
+                  </div>
+                  <div class="col-md-3 d-flex align-items-end">
+                    <button type="button" class="btn btn-outline-primary btn-sm w-100 fw-semibold" onclick="loadEkinMyLogs()"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Rekap</button>
+                  </div>
+                </div>
+
+                <div id="ekin-rekap-preview" class="p-3 bg-white border rounded-3 overflow-x-auto"></div>
+              </div>
+            </div>
+
+            <!-- TAB 5: GENERATOR DRAF RHK, IKI & KERANGKA BUKTI DUKUNG -->
+            <div class="tab-pane fade" id="tab-ekin-generator">
+              <div class="surface-card p-3 p-md-4">
+                <div class="mb-3 pb-2 border-bottom">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Generator Draf RHK, IKI &amp; Kerangka Bukti Dukung</h6>
+                  <small class="text-muted">Susun kalimat RHK yang selaras dengan IKI, target, dan kerangka bukti dukung &mdash; bisa langsung dipakai di Input Harian atau dimasukkan ke SKP Anda!</small>
+                </div>
+                <div class="row g-3">
+                  <div class="col-lg-5">
+                    <div class="p-3 bg-light rounded-3 border">
+                      <div class="fw-bold small text-uppercase text-primary mb-2">1. Parameter Penyusunan Draf</div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Periode Penilaian / Pelaporan</label>
+                        <select id="ekin-gen-periode" class="form-select form-select-sm">
+                          <option value="Bulanan">Bulanan</option>
+                          <option value="Triwulanan (TW)">Triwulanan (TW)</option>
+                          <option value="Tahunan / Evaluasi Akhir" selected>Tahunan / Evaluasi Akhir</option>
+                        </select>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Acuan Butir Tupoksi / RHK Jabatan</label>
+                        <select id="ekin-gen-tupoksi" class="form-select form-select-sm" onchange="onEkinGenTupoksiChange()"></select>
+                      </div>
+                      <div class="mb-2">
+                        <label class="form-label small fw-semibold mb-1">Aktivitas Nyata / Hasil Kerja yang Ingin Dicapai</label>
+                        <textarea id="ekin-gen-aktivitas" rows="3" class="form-control form-control-sm" placeholder="Cth: Menyusun panduan & SOP pemeriksaan laboratorium serta rekap bulanan pelayanan lab..."></textarea>
+                      </div>
+                      <div class="row g-2 mb-3">
+                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Target Kuantitas</label><input type="number" id="ekin-gen-target" value="12" min="1" class="form-control form-control-sm"></div>
+                        <div class="col-6"><label class="form-label small fw-semibold mb-1">Satuan Hasil</label><input type="text" id="ekin-gen-satuan" value="Dokumen" class="form-control form-control-sm"></div>
+                      </div>
+                      <button type="button" class="btn btn-primary-custom btn-sm fw-bold w-100 py-2" onclick="ekinGenerateDraftRhk()">
+                        <i class="bi bi-lightning-fill me-1"></i>Generate Draf RHK, IKI &amp; Bukti Dukung
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-lg-7">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2 pb-2 border-bottom">
+                      <span class="fw-bold small text-uppercase">2. Hasil Draf Terstruktur</span>
+                      <div class="d-flex gap-1 flex-wrap">
+                        <button type="button" id="btn-gen-salin" disabled class="btn btn-success btn-sm py-1 px-2 fw-semibold" onclick="ekinCopyGeneratedDraft()"><i class="bi bi-clipboard me-1"></i>Salin</button>
+                        <button type="button" id="btn-gen-input" disabled class="btn btn-outline-primary btn-sm py-1 px-2 fw-semibold" onclick="ekinSendDraftToInput()"><i class="bi bi-pencil me-1"></i>Pakai di Harian</button>
+                        <button type="button" id="btn-gen-skp" disabled class="btn btn-primary btn-sm py-1 px-2 fw-semibold" onclick="ekinSendDraftToSkp()"><i class="bi bi-plus-circle me-1"></i>Masukkan ke SKP</button>
+                      </div>
+                    </div>
+                    <div id="ekin-gen-empty" class="p-4 text-center text-muted border border-dashed rounded-3 small">
+                      Pilih butir tupoksi atau isi aktivitas nyata di sebelah kiri, lalu klik <strong>Generate Draf RHK, IKI &amp; Bukti Dukung</strong>.
+                    </div>
+                    <div id="ekin-gen-result" class="d-none">
+                      <div class="p-3 rounded-3 border bg-primary-subtle bg-opacity-25 mb-2">
+                        <div class="small fw-bold text-primary text-uppercase">Draf Rencana Hasil Kerja (RHK)</div>
+                        <div id="ekin-gen-out-rhk" class="fw-semibold small mt-1"></div>
+                        <div id="ekin-gen-out-meta" class="text-muted mt-1" style="font-size:0.74rem;"></div>
+                      </div>
+                      <div class="table-responsive mb-2">
+                        <table class="table table-sm table-bordered small mb-0">
+                          <thead class="table-light"><tr><th>Aspek IKI</th><th>Indikator Kinerja Individu (IKI)</th><th class="text-center">Target</th></tr></thead>
+                          <tbody id="ekin-gen-out-iki"></tbody>
+                        </table>
+                      </div>
+                      <div class="p-3 rounded-3 border bg-success-subtle bg-opacity-25 small">
+                        <div class="fw-bold text-success text-uppercase mb-1">Kerangka &amp; Checklist Bukti Dukung</div>
+                        <div class="mb-1"><strong>Rekomendasi Judul Folder/Dokumen:</strong> <span id="ekin-gen-out-judul"></span></div>
+                        <ul id="ekin-gen-out-chk" class="mb-0 ps-3"></ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 6: SKP & EVALUASI KINERJA RESMI BKN (3 FORMAT CETAK PDF) -->
+            <div class="tab-pane fade" id="tab-ekin-skp">
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3 pb-3 border-bottom">
+                  <div class="d-flex gap-2 flex-wrap align-items-end">
+                    <div>
+                      <label class="form-label small fw-semibold mb-1">Tahun SKP</label>
+                      <select id="skp-tahun" class="form-select form-select-sm" style="width:105px;" onchange="loadSkpDetail()">
+                        <option value="2025">2025</option>
+                        <option value="2026" selected>2026</option>
+                        <option value="2027">2027</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="form-label small fw-semibold mb-1">Periode Evaluasi</label>
+                      <select id="skp-periode" class="form-select form-select-sm" style="width:165px;" onchange="loadSkpDetail()">
+                        <option value="TRIWULAN I">TRIWULAN I</option>
+                        <option value="TRIWULAN II">TRIWULAN II</option>
+                        <option value="TRIWULAN III">TRIWULAN III</option>
+                        <option value="TRIWULAN IV">TRIWULAN IV</option>
+                        <option value="FINAL">PERIODE AKHIR / FINAL</option>
+                      </select>
+                    </div>
+                    <div id="skp-pegawai-select-wrap" class="d-none">
+                      <label class="form-label small fw-semibold mb-1">Pilih Pegawai (Mode Penilai/Verifikator)</label>
+                      <select id="skp-pegawai-select" class="form-select form-select-sm" style="width:240px;" onchange="loadSkpDetail()"></select>
+                    </div>
+                  </div>
+
+                  <!-- 3 TOMBOL CETAK FORMAT RESMI BKN -->
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="skpPrintFormat('rhk')">
+                      <i class="bi bi-file-earmark-text-fill me-1"></i>1. Cetak SKP (RHK) + Lampiran
+                    </button>
+                    <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="skpPrintFormat('evaluasi')">
+                      <i class="bi bi-file-earmark-bar-graph-fill me-1"></i>2. Cetak Evaluasi Kinerja
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm fw-semibold" onclick="skpPrintFormat('dokumen')">
+                      <i class="bi bi-award-fill me-1"></i>3. Cetak Dokumen Evaluasi (Garuda)
+                    </button>
+                  </div>
+                </div>
+
+                <div id="skp-identitas-bar" class="d-flex justify-content-between align-items-center flex-wrap gap-2 p-2 px-3 rounded-3 bg-light border small mb-3"></div>
+
+                <!-- DAFTAR RHK & REALISASI / UMPAN BALIK -->
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                  <h6 class="fw-bold mb-0"><i class="bi bi-list-task text-primary me-1"></i>Rencana Hasil Kerja (RHK), Realisasi Bukti Dukung &amp; Umpan Balik</h6>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="skpAutoImportFromBank()"><i class="bi bi-magic me-1"></i>Tarik Otomatis dari Bank Tupoksi</button>
+                    <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="skpOpenEditRhkModal(0)"><i class="bi bi-plus-lg me-1"></i>Tambah RHK</button>
+                  </div>
+                </div>
+                <div class="table-responsive mb-3">
+                  <table class="table table-bordered align-middle small pegawai-table mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th class="text-center" style="width:65px;">No</th>
+                        <th style="width:20%;">RHK Pimpinan Yang Diintervensi</th>
+                        <th style="width:22%;">RHK Pegawai</th>
+                        <th style="width:16%;">Target (Kuan/Kual/Wkt)</th>
+                        <th style="width:28%;">Realisasi Bukti Dukung &amp; Umpan Balik Pimpinan</th>
+                        <th class="text-center" style="width:82px;">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody id="skp-rhk-tbody"></tbody>
+                  </table>
+                </div>
+
+                <!-- PENILAIAN EVALUASI PERIODIK -->
+                <div class="p-3 rounded-3 border bg-success-subtle bg-opacity-10 mb-3">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                    <h6 class="fw-bold mb-0 text-success-emphasis"><i class="bi bi-clipboard2-check-fill me-1"></i>Penilaian Evaluasi Kinerja Periode &amp; Dokumen Evaluasi</h6>
+                    <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="skpSaveEvaluasi()"><i class="bi bi-save me-1"></i>Simpan Realisasi &amp; Evaluasi</button>
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Periode Penilaian (Teks Cetak)</label><input type="text" id="skp-ev-periode-tgl" class="form-control form-control-sm"></div>
+                    <div class="col-md-2"><label class="form-label small fw-semibold mb-1">Tanggal TTD</label><input type="text" id="skp-ev-tgl-ttd" class="form-control form-control-sm"></div>
+                    <div class="col-md-2">
+                      <label class="form-label small fw-semibold mb-1">Capaian Organisasi</label>
+                      <select id="skp-ev-capaian-org" class="form-select form-select-sm">
+                        <option value="ISTIMEWA">ISTIMEWA</option><option value="BAIK">BAIK</option><option value="BUTUH PERBAIKAN">BUTUH PERBAIKAN</option><option value="KURANG">KURANG</option><option value="SANGAT KURANG">SANGAT KURANG</option>
+                      </select>
+                    </div>
+                    <div class="col-md-2">
+                      <label class="form-label small fw-semibold mb-1">Rating Hasil Kerja</label>
+                      <select id="skp-ev-rating-hasil" class="form-select form-select-sm">
+                        <option value="DIATAS EKSPEKTASI">DIATAS EKSPEKTASI</option><option value="SESUAI EKSPEKTASI">SESUAI EKSPEKTASI</option><option value="DIBAWAH EKSPEKTASI">DIBAWAH EKSPEKTASI</option>
+                      </select>
+                    </div>
+                    <div class="col-md-2">
+                      <label class="form-label small fw-semibold mb-1">Predikat Kinerja</label>
+                      <select id="skp-ev-predikat" class="form-select form-select-sm">
+                        <option value="SANGAT BAIK">SANGAT BAIK</option><option value="BAIK">BAIK</option><option value="BUTUH PERBAIKAN">BUTUH PERBAIKAN</option><option value="KURANG">KURANG</option><option value="SANGAT KURANG">SANGAT KURANG</option>
+                      </select>
+                    </div>
+                    <div class="col-md-4">
+                      <label class="form-label small fw-semibold mb-1">Rating Perilaku Kerja (BerAKHLAK)</label>
+                      <select id="skp-ev-rating-perilaku" class="form-select form-select-sm">
+                        <option value="DIATAS EKSPEKTASI">DIATAS EKSPEKTASI</option><option value="SESUAI EKSPEKTASI">SESUAI EKSPEKTASI</option><option value="DIBAWAH EKSPEKTASI">DIBAWAH EKSPEKTASI</option>
+                      </select>
+                    </div>
+                    <div class="col-md-8">
+                      <label class="form-label small fw-semibold mb-1">Catatan / Rekomendasi (Section 5 Dokumen Evaluasi Kinerja)</label>
+                      <input type="text" id="skp-ev-catatan" class="form-control form-control-sm" placeholder="Opsional: catatan pembinaan atau apresiasi dari Pejabat Penilai">
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ACCORDION: HEADER PEJABAT PENILAI & LAMPIRAN SKP -->
+                <details class="border rounded-3 p-3 bg-light">
+                  <summary class="fw-bold small text-primary" style="cursor:pointer;">
+                    <i class="bi bi-sliders me-1"></i>Pengaturan Pejabat Penilai (Kapus), Atasan Pejabat Penilai (Kadinkes) &amp; Lampiran SKP (Dukungan SD / Skema / Konsekuensi)
+                  </summary>
+                  <div class="row g-2 mt-2">
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Periode Penilaian SKP Tahunan</label><input type="text" id="skp-h-periode" class="form-control form-control-sm"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Tanggal Penetapan RHK (TTD)</label><input type="text" id="skp-h-tgl-penetapan" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Pejabat Penilai (Kapus)</label><input type="text" id="skp-h-pj-nama" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">NIP Pejabat Penilai</label><input type="text" id="skp-h-pj-nip" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Pangkat/Gol Pejabat Penilai</label><input type="text" id="skp-h-pj-pangkat" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Atasan Pejabat Penilai (Kadinkes)</label><input type="text" id="skp-h-atasan-nama" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">NIP Atasan Pejabat Penilai</label><input type="text" id="skp-h-atasan-nip" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Pangkat/Gol Kadinkes</label><input type="text" id="skp-h-atasan-pangkat" class="form-control form-control-sm"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Dukungan Sumber Daya (1 poin/baris)</label><textarea id="skp-h-dukungan" rows="3" class="form-control form-control-sm"></textarea></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Skema Pertanggungjawaban (1 poin/baris)</label><textarea id="skp-h-skema" rows="3" class="form-control form-control-sm"></textarea></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Konsekuensi (1 poin/baris)</label><textarea id="skp-h-konsekuensi" rows="3" class="form-control form-control-sm"></textarea></div>
+                    <div class="col-12 text-end mt-2">
+                      <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="skpSaveHeader()"><i class="bi bi-save me-1"></i>Simpan Header &amp; Lampiran SKP</button>
+                    </div>
+                  </div>
+                </details>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -1341,7 +1977,18 @@
               <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Lokasi Master Absen</label><select id="fp-lokasi" class="form-select form-select-sm"></select></div>
               <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Reset Password (kosongkan jika tetap)</label><input type="text" id="fp-password" class="form-control form-control-sm" placeholder="Password baru opsional"></div>
               <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Alamat</label><input type="text" id="fp-alamat" class="form-control form-control-sm"></div>
-              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Link / ID Foto</label><input type="text" id="fp-link-foto" class="form-control form-control-sm"></div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">Foto Pegawai (Upload Langsung dari Perangkat)</label>
+                <div class="d-flex align-items-center gap-2">
+                  <img id="fp-foto-preview" src="https://via.placeholder.com/48?text=FOTO" alt="Foto" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #cbd5e1;">
+                  <label for="fp-foto-upload" class="btn btn-outline-primary btn-sm fw-semibold mb-0 flex-grow-1" style="cursor:pointer;">
+                    <i class="bi bi-cloud-arrow-up-fill me-1"></i>Upload Foto dari HP / Laptop
+                  </label>
+                  <input type="file" id="fp-foto-upload" accept="image/*" class="d-none" onchange="adminHandleUploadFotoModal(event)">
+                </div>
+                <input type="hidden" id="fp-link-foto">
+                <div id="fp-foto-status" class="small text-muted mt-1"></div>
+              </div>
             </div>
           </div>
           <div class="modal-footer py-2">
@@ -1450,11 +2097,160 @@
     </div>
   </div>
 
+  <!-- MODAL TUPOKSI & PROFIL SOTK -->
+  <div class="modal fade no-print" id="sotkTupoksiModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-3 text-white" style="background:linear-gradient(135deg,#0f2b5b,#1d4ed8);">
+          <div class="d-flex align-items-center gap-3">
+            <div id="sotk-tupoksi-avatar"></div>
+            <div>
+              <div id="sotk-tupoksi-klaster" class="small text-warning fw-bold text-uppercase" style="font-size:0.72rem;">-</div>
+              <h6 id="sotk-tupoksi-title" class="modal-title fw-bold mb-0">-</h6>
+              <div id="sotk-tupoksi-pj" class="small opacity-75">-</div>
+            </div>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body small" id="sotk-tupoksi-body"></div>
+        <div class="modal-footer py-2">
+          <button type="button" id="sotk-tupoksi-edit-btn" class="btn btn-warning btn-sm text-dark fw-semibold d-none"><i class="bi bi-pencil me-1"></i>Edit Data</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT UNIT SOTK (ADMIN) -->
+  <div class="modal fade no-print" id="sotkNodeModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-primary text-white">
+          <h6 class="modal-title fw-bold" id="sotk-node-modal-title">Kelola Unit SOTK</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitSotkNodeForm(event)">
+          <div class="modal-body">
+            <input type="hidden" id="sotk-node-id">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">Klaster</label>
+                <select id="sotk-node-klaster" class="form-select form-select-sm">
+                  <option value="PIMPINAN">PIMPINAN</option>
+                  <option value="KLASTER 1 - MANAJEMEN">KLASTER 1 - MANAJEMEN</option>
+                  <option value="KLASTER 2 - IBU DAN ANAK">KLASTER 2 - IBU DAN ANAK</option>
+                  <option value="KLASTER 3 - USIA DEWASA DAN LANJUT USIA">KLASTER 3 - USIA DEWASA DAN LANJUT USIA</option>
+                  <option value="KLASTER 4 - PENANGGULANGAN PENYAKIT MENULAR">KLASTER 4 - PENANGGULANGAN PENYAKIT MENULAR</option>
+                  <option value="LINTAS KLASTER">LINTAS KLASTER</option>
+                </select>
+              </div>
+              <div class="col-md-3">
+                <label class="form-label small fw-semibold mb-1">Level Hierarki</label>
+                <select id="sotk-node-level" class="form-select form-select-sm">
+                  <option value="1">1 - Kepala Puskesmas</option>
+                  <option value="2">2 - PJ Klaster</option>
+                  <option value="3" selected>3 - Sub Unit / Pelaksana</option>
+                </select>
+              </div>
+              <div class="col-md-3"><label class="form-label small fw-semibold mb-1">Urutan</label><input type="number" id="sotk-node-urutan" class="form-control form-control-sm" value="1"></div>
+              <div class="col-md-8"><label class="form-label small fw-semibold mb-1">Nama Jabatan / Unit SOTK *</label><input type="text" id="sotk-node-jabatan" class="form-control form-control-sm" required></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Parent ID</label><input type="text" id="sotk-node-parent" class="form-control form-control-sm" placeholder="K1_PJ / KAPUS"></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Tautkan Pegawai SIMPEG (Otomatis Foto)</label><select id="sotk-node-pegawai" class="form-select form-select-sm" onchange="onSotkPegawaiSelectChange('sotk-node-pegawai','sotk-node-namapj')"></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Nama PJ Tampil</label><input type="text" id="sotk-node-namapj" class="form-control form-control-sm"></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold mb-1">Status</label><select id="sotk-node-status" class="form-select form-select-sm"><option value="AKTIF">AKTIF</option><option value="NONAKTIF">NONAKTIF</option></select></div>
+              <div class="col-12"><label class="form-label small fw-semibold mb-1">Uraian Tupoksi Lengkap</label><textarea id="sotk-node-tupoksi" rows="7" class="form-control form-control-sm"></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" id="sotk-node-delete-btn" class="btn btn-outline-danger btn-sm me-auto d-none"><i class="bi bi-trash me-1"></i>Hapus Unit</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold">Simpan Unit SOTK</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT PJ PROGRAM (ADMIN) -->
+  <div class="modal fade no-print" id="sotkPjModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-success text-white">
+          <h6 class="modal-title fw-bold" id="sotk-pj-modal-title">Kelola PJ Program</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitSotkPjForm(event)">
+          <div class="modal-body">
+            <input type="hidden" id="sotk-pj-id">
+            <div class="row g-2">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold mb-1">Klaster / Unit</label>
+                <select id="sotk-pj-klaster" class="form-select form-select-sm">
+                  <option value="KLASTER 1 - MANAJEMEN">KLASTER 1 - MANAJEMEN</option>
+                  <option value="KLASTER 2 - IBU DAN ANAK">KLASTER 2 - IBU DAN ANAK</option>
+                  <option value="KLASTER 3 - USIA DEWASA & LANSIA">KLASTER 3 - USIA DEWASA &amp; LANSIA</option>
+                  <option value="KLASTER 4 - P2P & KESLING">KLASTER 4 - P2P &amp; KESLING</option>
+                  <option value="LINTAS KLASTER">LINTAS KLASTER</option>
+                </select>
+              </div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Nama Program / Sub-Program *</label><input type="text" id="sotk-pj-nama" class="form-control form-control-sm" required></div>
+              <div class="col-md-6"><label class="form-label small fw-semibold mb-1">Tautkan Pegawai SIMPEG</label><select id="sotk-pj-pegawai" class="form-select form-select-sm" onchange="onSotkPegawaiSelectChange('sotk-pj-pegawai','sotk-pj-namapj')"></select></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Nama PJ Tampil</label><input type="text" id="sotk-pj-namapj" class="form-control form-control-sm"></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold mb-1">Status</label><select id="sotk-pj-status" class="form-select form-select-sm"><option value="AKTIF">AKTIF</option><option value="NONAKTIF">NONAKTIF</option></select></div>
+              <div class="col-12"><label class="form-label small fw-semibold mb-1">Ringkasan Keterangan Program</label><textarea id="sotk-pj-ket" rows="2" class="form-control form-control-sm"></textarea></div>
+              <div class="col-12"><label class="form-label small fw-semibold mb-1">Uraian Tupoksi Program Lengkap</label><textarea id="sotk-pj-tupoksi" rows="6" class="form-control form-control-sm"></textarea></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-success btn-sm fw-semibold">Simpan PJ Program</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH / EDIT RHK SKP -->
+  <div class="modal fade no-print" id="skpRhkModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-primary text-white">
+          <h6 class="modal-title fw-bold" id="skp-rhk-modal-title">Tambah / Edit RHK SKP</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form onsubmit="submitSkpRhkModal(event)">
+          <div class="modal-body">
+            <input type="hidden" id="skp-m-id">
+            <div class="row g-2">
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Kategori</label><select id="skp-m-kategori" class="form-select form-select-sm"><option value="UTAMA">UTAMA</option><option value="TAMBAHAN">TAMBAHAN</option></select></div>
+              <div class="col-md-2"><label class="form-label small fw-semibold mb-1">Urutan</label><input type="number" id="skp-m-urutan" class="form-control form-control-sm" value="1"></div>
+              <div class="col-md-12"><label class="form-label small fw-semibold mb-1">RHK Pimpinan Yang Diintervensi</label><textarea id="skp-m-rhk-pimpinan" rows="2" class="form-control form-control-sm"></textarea></div>
+              <div class="col-md-12"><label class="form-label small fw-semibold mb-1">Rencana Hasil Kerja (RHK) Pegawai *</label><textarea id="skp-m-rhk-pegawai" rows="2" class="form-control form-control-sm" required></textarea></div>
+              <div class="col-md-8"><label class="form-label small fw-semibold mb-1">IKI Kuantitas</label><input type="text" id="skp-m-iki-kuan" class="form-control form-control-sm" placeholder="Jumlah dokumen/laporan..."></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Target Kuantitas</label><input type="text" id="skp-m-tgt-kuan" class="form-control form-control-sm" value="12 Dokumen"></div>
+              <div class="col-md-8"><label class="form-label small fw-semibold mb-1">IKI Kualitas</label><input type="text" id="skp-m-iki-kual" class="form-control form-control-sm" value="Persentase kelengkapan dan kesesuaian dokumen dengan SOP dan NSPK"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Target Kualitas</label><input type="text" id="skp-m-tgt-kual" class="form-control form-control-sm" value="100 %"></div>
+              <div class="col-md-8"><label class="form-label small fw-semibold mb-1">IKI Waktu</label><input type="text" id="skp-m-iki-wkt" class="form-control form-control-sm" value="Waktu Penyelesaian"></div>
+              <div class="col-md-4"><label class="form-label small fw-semibold mb-1">Target Waktu</label><input type="text" id="skp-m-tgt-wkt" class="form-control form-control-sm" value="12 Bulan"></div>
+            </div>
+          </div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-semibold">Simpan RHK SKP</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="./config.js"></script>
   <script src="./js/api.js"></script>
   <script src="./js/simpeg.js"></script>
   <script src="./js/presensi-analisis.js"></script>
+  <script src="./js/skp-print.js"></script>
+  <script src="./js/sotk.js"></script>
+  <script src="./js/ekinerja.js"></script>
   <script src="./js/admin.js"></script>
 </body>
 </html>

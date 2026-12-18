@@ -203,6 +203,10 @@
     setV("fp-alamat", u.alamat);
     setV("fp-link-foto", u.linkFotoInput);
     setV("fp-password", "");
+    var fpPrev = document.getElementById("fp-foto-preview");
+    if (fpPrev) fpPrev.src = u.fotoProfil || "https://via.placeholder.com/48?text=FOTO";
+    var fpSt = document.getElementById("fp-foto-status");
+    if (fpSt) fpSt.textContent = u.fotoProfil ? "Foto profil saat ini terpasang." : "Belum ada foto profil.";
 
     var lokSel = document.getElementById("fp-lokasi");
     if (lokSel) {
@@ -440,7 +444,7 @@
       }).join("") || '<tr><td colspan="3" class="text-center text-muted py-2">Belum ada hari libur nasional.</td></tr>';
     }
 
-    // Isi form Pengaturan Kop & Logo
+    // Isi form Pengaturan Kop, Logo, Kadinkes & Bridge Google Drive e-Kinerja
     var pengMap = {};
     (data.pengaturan || []).forEach(function (p) { pengMap[p.kunci] = p.nilai; });
     var setVal = function (id, val) { var el = document.getElementById(id); if (el) el.value = val || ""; };
@@ -449,6 +453,10 @@
     setVal("cfg-nama-pimpinan", pengMap.NAMA_PIMPINAN);
     setVal("cfg-pangkat-pimpinan", pengMap.PANGKAT_PIMPINAN);
     setVal("cfg-nip-pimpinan", pengMap.NIP_PIMPINAN);
+    setVal("cfg-atasan-nama", pengMap.ATASAN_PIMPINAN_NAMA || "EDY HARMAINI, SE., M.Si");
+    setVal("cfg-atasan-nip", pengMap.ATASAN_PIMPINAN_NIP || "196707211996031004");
+    setVal("cfg-atasan-pangkat", pengMap.ATASAN_PIMPINAN_PANGKAT || "Pembina Utama Muda / IV/c");
+    setVal("cfg-ekin-bridge-url", pengMap.EKIN_DRIVE_BRIDGE_URL || "");
   }
 
   window.adminFillEditLokasi = function (id, nama, lat, lng, rad) {
@@ -481,15 +489,48 @@
 
   window.submitAdminPengaturanLogo = async function (e) {
     e.preventDefault();
+    var getVal = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ""; };
     var items = [
-      { kunci: "LOGO_PEMDA_URL", nilai: document.getElementById("cfg-logo-pemda").value.trim(), keterangan: "URL Logo Pemda Kab. Sintang (Kiri Kop)" },
-      { kunci: "LOGO_PUSKESMAS_URL", nilai: document.getElementById("cfg-logo-pkm").value.trim(), keterangan: "URL Logo Puskesmas Mensiku (Kanan Kop)" },
-      { kunci: "NAMA_PIMPINAN", nilai: document.getElementById("cfg-nama-pimpinan").value.trim(), keterangan: "Nama pimpinan di rekap" },
-      { kunci: "PANGKAT_PIMPINAN", nilai: document.getElementById("cfg-pangkat-pimpinan").value.trim(), keterangan: "Pangkat/golongan pimpinan" },
-      { kunci: "NIP_PIMPINAN", nilai: document.getElementById("cfg-nip-pimpinan").value.trim(), keterangan: "NIP pimpinan di rekap" }
+      { kunci: "LOGO_PEMDA_URL", nilai: getVal("cfg-logo-pemda"), keterangan: "URL Logo Pemda Kab. Sintang (Kiri Kop)" },
+      { kunci: "LOGO_PUSKESMAS_URL", nilai: getVal("cfg-logo-pkm"), keterangan: "URL Logo Puskesmas Mensiku (Kanan Kop)" },
+      { kunci: "NAMA_PIMPINAN", nilai: getVal("cfg-nama-pimpinan"), keterangan: "Nama pimpinan di rekap" },
+      { kunci: "PANGKAT_PIMPINAN", nilai: getVal("cfg-pangkat-pimpinan"), keterangan: "Pangkat/golongan pimpinan" },
+      { kunci: "NIP_PIMPINAN", nilai: getVal("cfg-nip-pimpinan"), keterangan: "NIP pimpinan di rekap" },
+      { kunci: "ATASAN_PIMPINAN_NAMA", nilai: getVal("cfg-atasan-nama"), keterangan: "Nama Atasan Pejabat Penilai (Kadinkes Kab. Sintang)" },
+      { kunci: "ATASAN_PIMPINAN_NIP", nilai: getVal("cfg-atasan-nip"), keterangan: "NIP Atasan Pejabat Penilai" },
+      { kunci: "ATASAN_PIMPINAN_PANGKAT", nilai: getVal("cfg-atasan-pangkat"), keterangan: "Pangkat/Gol Ruang Atasan Pejabat Penilai" },
+      { kunci: "EKIN_DRIVE_BRIDGE_URL", nilai: getVal("cfg-ekin-bridge-url"), keterangan: "URL Bridge Web App GAS Upload Bukti Dukung Google Drive" }
     ];
     var res = await window.ApiClient.put("/api/admin/pengaturan", { items: items });
-    showAdminToast(res.success ? "success" : "danger", res.message || "Pengaturan Kop & Logo disimpan!");
+    showAdminToast(res.success ? "success" : "danger", res.message || "Pengaturan Kop, SKP & Drive disimpan!");
+  };
+
+  window.adminHandleUploadFotoModal = function (ev) {
+    var file = ev.target && ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var st = document.getElementById("fp-foto-status");
+    if (st) st.textContent = "Mengompres foto...";
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 480;
+        var w = img.width, h = img.height;
+        if (w > maxW) { h = Math.round((h * maxW) / w); w = maxW; }
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        var dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+        var hid = document.getElementById("fp-link-foto");
+        if (hid) hid.value = dataUrl;
+        var prev = document.getElementById("fp-foto-preview");
+        if (prev) prev.src = dataUrl;
+        if (st) st.innerHTML = '<span class="text-success fw-semibold">Foto siap disimpan (klik Simpan Data Pegawai).</span>';
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = "";
   };
 
   window.adminResetAppForm = function (type) {

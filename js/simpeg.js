@@ -798,6 +798,8 @@ var pageMeta = {
   analisis: { title: "Analisis Presensi", subtitle: "Analisis kedisiplinan pegawai, log absen APK & cetak resmi dinas" },
   profil: { title: "Profil Saya", subtitle: "Perbarui biodata, unit tugas, TMT kepegawaian & ganti password" },
   monitoring: { title: "Monitoring Data", subtitle: "Sebaran unit penempatan, siklus KGB/pangkat ASN, ID Card & data pegawai" },
+  sotk: { title: "SOTK & SK Tim Akreditasi", subtitle: "Bagan SOTK ILP, Daftar PJ Program & SK Tim UPTD Puskesmas Mensiku" },
+  ekinerja: { title: "Eviden Kinerja & SKP Resmi", subtitle: "Log Kinerja Harian, Live Rekan Kerja, Verifikasi Atasan & Cetak SKP Format BKN" },
   "rekap-sheet": { title: "Dashboard Rekap", subtitle: "Rekapitulasi real-time status pegawai, jabatan, profesi & unit tugas" },
   admin: { title: "Panel Admin Khusus", subtitle: "Kelola Admin/Pegawai, Aplikasi SIMPEG, Log Error Absen & Verifikasi Kendala" }
 };
@@ -952,11 +954,8 @@ var SIDEBAR_COLLAPSE_KEY = "simpeg_mensiku_sidebar_collapsed_v1";
 function restoreSidebarState() {
   var shell = document.getElementById("app-section");
   if (!shell) return;
-  try {
-    var saved = localStorage.getItem(SIDEBAR_COLLAPSE_KEY);
-    // Default di desktop: auto-sembunyi saat pertama kali tidak diset atau jika user memilih tersembunyi
-    if (saved === "1") shell.classList.add("sidebar-collapsed");
-  } catch (e) {}
+  // Di desktop sidebar tetap ditampilkan secara default agar lebih keren; di HP otomatis drawer
+  shell.classList.remove("sidebar-collapsed");
 }
 
 function toggleSidebar(forceState) {
@@ -1055,12 +1054,16 @@ function switchPage(pageKey, btnEl) {
   document.getElementById("page-subtitle").textContent = meta.subtitle;
 
   if (pageKey === "analisis" && typeof window.loadAnalisisAbsen === "function") window.loadAnalisisAbsen();
+  else if (pageKey === "sotk" && typeof window.loadSotkModule === "function") window.loadSotkModule(false);
+  else if (pageKey === "ekinerja" && typeof window.loadEkinerjaModule === "function") window.loadEkinerjaModule(false);
   else if (pageKey === "admin" && typeof window.loadAdminPanel === "function") window.loadAdminPanel();
   else if (pageKey === "monitoring" && !monitoringLoaded) loadMonitoring(false);
   else if (pageKey === "rekap-sheet" && !sheetDashboardLoaded) loadSheetDashboard(false);
 
-  // Auto-sembunyi sidebar saat pindah halaman agar layar kerja/tabel analisis lebih lebar
-  toggleSidebar(false);
+  // Di mode HP otomatis sembunyikan drawer setelah pindah halaman; di desktop biarkan sidebar tetap tampil
+  if (window.innerWidth < 992) {
+    toggleSidebar(false);
+  }
 }
 
 async function loadMenuAplikasi() {
