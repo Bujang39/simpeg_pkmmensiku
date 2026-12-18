@@ -417,7 +417,10 @@
       var tbR = document.getElementById("ekin-live-right-tbody");
       if (tbL) tbL.innerHTML = buildRows(left);
       if (tbR) tbR.innerHTML = buildRows(right);
-    } catch (err) {}
+    } catch (err) {
+      var tbL2 = document.getElementById("ekin-live-left-tbody");
+      if (tbL2) tbL2.innerHTML = '<tr><td colspan="4" class="text-danger text-center py-3">' + esc(err.message || "Gagal memuat Live Rekan Kerja") + "</td></tr>";
+    }
   };
 
   // ==========================================================================
