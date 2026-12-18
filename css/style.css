@@ -2116,26 +2116,59 @@ body.dark-mode .eval-section-title {
   font-size: 9.8pt;
   line-height: 1.55;
 }
-.lap-kop {
-  border-bottom: 2.5px solid #0e3a5c;
-  padding-bottom: 10px;
+.lap-kop-resmi {
   margin-bottom: 16px;
+  font-family: Arial, Helvetica, 'Segoe UI', sans-serif;
+  color: #000000;
 }
-.lap-kop-pemda {
-  font-size: 9.5pt;
-  font-weight: 700;
-  color: #0e3a5c;
-  letter-spacing: 0.03em;
+.lap-kop-grid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 6px 8px;
 }
-.lap-kop-instansi {
-  font-size: 13.5pt;
+.lap-kop-logo {
+  width: 82px;
+  flex-shrink: 0;
+  text-align: center;
+}
+.lap-kop-logo img {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+.lap-kop-center {
+  flex: 1;
+  text-align: center;
+  line-height: 1.24;
+  color: #000000;
+}
+.lap-kop-l1 {
+  font-size: 13pt;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+.lap-kop-l2 {
+  font-size: 14.5pt;
   font-weight: 800;
-  color: #0b2540;
-  margin: 2px 0;
+  letter-spacing: 0.02em;
+  margin: 1px 0 2px;
 }
-.lap-kop-addr {
-  font-size: 8.4pt;
-  color: #475569;
+.lap-kop-l3 {
+  font-size: 9.5pt;
+  font-weight: 400;
+}
+.lap-kop-email {
+  color: #0000ee;
+  text-decoration: underline;
+}
+.lap-kop-divider {
+  border-top: 3.5px solid #000000;
+  border-bottom: 1px solid #000000;
+  height: 3px;
 }
 .lap-title {
   text-align: center;

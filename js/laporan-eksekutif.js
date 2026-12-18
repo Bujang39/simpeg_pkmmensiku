@@ -80,6 +80,38 @@
     window.loadLaporanEksekutifPdf();
   };
 
+  var cachedLogoDataUrls = { pemda: "", pkm: "" };
+
+  function resolveDriveImgLocal(raw) {
+    var s = String(raw || "").trim();
+    if (!s || s === "-") return "";
+    if (s.indexOf("data:image/") === 0) return s;
+    if (s.indexOf("/api/") === 0) return window.ApiClient.getBaseUrl() + s;
+    var m = s.match(/\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (m && m[1]) return "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w600";
+    if (s.indexOf("/") === -1 && s.length >= 15) return "https://drive.google.com/thumbnail?id=" + s + "&sz=w600";
+    return s;
+  }
+
+  async function ensureKopLogosBase64(peng) {
+    var p = peng || {};
+    var pemdaUrl = resolveDriveImgLocal(p.LOGO_PEMDA_URL) || "https://drive.google.com/thumbnail?id=1MMyYiqmaJeUzWpU3dzAIk_EqDmSlqDuJ&sz=w600";
+    var pkmUrl = resolveDriveImgLocal(p.LOGO_PUSKESMAS_URL) || "https://drive.google.com/thumbnail?id=1yyqfPXkwpG8QMqOmwyYv7c7jRulJEzcr&sz=w600";
+    var fetchOne = async function (u) {
+      if (!u) return "";
+      if (u.indexOf("data:image/") === 0) return u;
+      try {
+        var r = await window.ApiClient.get("/api/foto-proxy?url=" + encodeURIComponent(u));
+        return (r && r.success && r.dataUrl) ? r.dataUrl : u;
+      } catch (e) {
+        return u;
+      }
+    };
+    if (!cachedLogoDataUrls.pemda) cachedLogoDataUrls.pemda = await fetchOne(pemdaUrl);
+    if (!cachedLogoDataUrls.pkm) cachedLogoDataUrls.pkm = await fetchOne(pkmUrl);
+    return cachedLogoDataUrls;
+  }
+
   window.loadLaporanEksekutifPdf = async function () {
     initLapDates();
     var dari = document.getElementById("lap-dari").value;
@@ -94,6 +126,7 @@
       );
       if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat data laporan analisis.");
       lastExecData = res;
+      await ensureKopLogosBase64(res.pengaturan);
       window.renderLaporanEksekutifPreview();
     } catch (err) {
       if (preview) preview.innerHTML = '<div class="alert alert-danger small">' + esc(err.message) + "</div>";
@@ -321,13 +354,26 @@
       { lbl: "Alpa / Belum Lengkap", val: totAlpa, ket: "Mencakup ketidakhadiran tanpa keterangan, staf jejaring, atau log pulang belum lengkap." }
     ];
 
+    var logoPemdaSrc = cachedLogoDataUrls.pemda || resolveDriveImgLocal(peng.LOGO_PEMDA_URL) || "https://drive.google.com/thumbnail?id=1MMyYiqmaJeUzWpU3dzAIk_EqDmSlqDuJ&sz=w600";
+    var logoPkmSrc = cachedLogoDataUrls.pkm || resolveDriveImgLocal(peng.LOGO_PUSKESMAS_URL) || "https://drive.google.com/thumbnail?id=1yyqfPXkwpG8QMqOmwyYv7c7jRulJEzcr&sz=w600";
+
     var html =
       '<div class="lap-doc">' +
-        // KOP HEADER EKSEKUTIF
-        '<div class="lap-kop">' +
-          '<div class="lap-kop-pemda">' + esc(peng.PEMDA_NAMA || "PEMERINTAH KABUPATEN SINTANG") + " &mdash; " + esc(peng.DINAS_NAMA || "DINAS KESEHATAN") + "</div>" +
-          '<div class="lap-kop-instansi">' + esc(peng.NAMA_INSTANSI || "UPTD PUSKESMAS MENSIKU") + "</div>" +
-          '<div class="lap-kop-addr">' + esc(peng.ALAMAT_INSTANSI || "Jalan Lintas Sintang - Ketungau Kec. Binjai Hulu, Kab. Sintang 78651") + " | " + esc(peng.KONTAK_INSTANSI || "Email: pkm.mensiku@gmail.com | Hp. 081256861210") + "</div>" +
+        // KOP SURAT RESMI DINAS (3 KOLOM: LOGO PEMDA KIRI | TEKS TENGAH | LOGO PUSKESMAS KANAN + GARIS GANDA HITAM)
+        '<div class="lap-kop-resmi">' +
+          '<div class="lap-kop-grid">' +
+            '<div class="lap-kop-logo"><img src="' + esc(logoPemdaSrc) + '" alt="Logo Pemda Sintang"></div>' +
+            '<div class="lap-kop-center">' +
+              '<div class="lap-kop-l1">' + esc(peng.PEMDA_NAMA || "PEMERINTAH KABUPATEN SINTANG") + "</div>" +
+              '<div class="lap-kop-l1">' + esc(peng.DINAS_NAMA || "DINAS KESEHATAN") + "</div>" +
+              '<div class="lap-kop-l2">' + esc(peng.NAMA_INSTANSI || "UPTD PUSKESMAS MENSIKU") + "</div>" +
+              '<div class="lap-kop-l3">Jalan Lintas Sintang - Ketungau &nbsp;Kecamatan Binjai Hulu</div>' +
+              '<div class="lap-kop-l3">Kabupaten Sintang Kode Pos 78651</div>' +
+              '<div class="lap-kop-l3">Email: <span class="lap-kop-email">pkm.mensiku@gmail.com</span> Hp. 081256861210</div>' +
+            "</div>" +
+            '<div class="lap-kop-logo"><img src="' + esc(logoPkmSrc) + '" alt="Logo Puskesmas Mensiku"></div>' +
+          "</div>" +
+          '<div class="lap-kop-divider"></div>' +
         "</div>" +
         '<div class="lap-title">LAPORAN ANALISIS &amp; EVALUASI KEDISIPLINAN<br>PEGAWAI</div>' +
         '<div class="lap-meta">' +
@@ -536,10 +582,16 @@
       ".tb { display:flex; justify-content:space-between; align-items:center; background:#0e3a5c; color:#fff; padding:10px 14px; border-radius:8px; margin-bottom:14px; font-family:'Segoe UI',sans-serif; }\n" +
       ".tb button { background:#2563eb; color:#fff; border:none; padding:7px 14px; border-radius:6px; font-weight:700; cursor:pointer; }\n" +
       "@media print { .tb { display:none !important; } body { padding:0; } }\n" +
-      ".lap-kop { border-bottom: 2.5px solid #0e3a5c; padding-bottom: 8px; margin-bottom: 14px; }\n" +
-      ".lap-kop-pemda { font-size: 9.5pt; font-weight: 700; color: #0e3a5c; letter-spacing: 0.03em; }\n" +
-      ".lap-kop-instansi { font-size: 13pt; font-weight: 800; color: #0b2540; margin: 2px 0; }\n" +
-      ".lap-kop-addr { font-size: 8.2pt; color: #475569; }\n" +
+      ".lap-kop-resmi { margin-bottom: 14px; font-family: Arial, Helvetica, 'Segoe UI', sans-serif; color: #000; }\n" +
+      ".lap-kop-grid { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 6px 8px; }\n" +
+      ".lap-kop-logo { width: 78px; flex-shrink: 0; text-align: center; }\n" +
+      ".lap-kop-logo img { width: 74px; height: 74px; object-fit: contain; display: block; margin: 0 auto; }\n" +
+      ".lap-kop-center { flex: 1; text-align: center; line-height: 1.24; color: #000; }\n" +
+      ".lap-kop-l1 { font-size: 13pt; font-weight: 400; letter-spacing: 0.02em; }\n" +
+      ".lap-kop-l2 { font-size: 14.5pt; font-weight: 800; letter-spacing: 0.02em; margin: 1px 0 2px; }\n" +
+      ".lap-kop-l3 { font-size: 9.5pt; font-weight: 400; }\n" +
+      ".lap-kop-email { color: #0000ee; text-decoration: underline; }\n" +
+      ".lap-kop-divider { border-top: 3.5px solid #000; border-bottom: 1px solid #000; height: 3px; }\n" +
       ".lap-title { text-align:center; font-size:13.5pt; font-weight:800; color:#0b2540; margin:12px 0 8px; line-height:1.3; }\n" +
       ".lap-meta { font-size:8.4pt; color:#334155; margin-bottom:14px; }\n" +
       ".lap-h1 { font-size:11pt; font-weight:800; color:#0e3a5c; border-bottom:1px solid #cbd5e1; padding-bottom:3px; margin:14px 0 7px; page-break-after:avoid; }\n" +
