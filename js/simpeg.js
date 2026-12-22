@@ -1676,7 +1676,9 @@ function escapeHtml(text) {
 
 function sanitizeUrl(url) {
   var trimmed = String(url || "").trim();
-  return /^https?:\/\//i.test(trimmed) ? escapeHtml(trimmed) : "#";
+  if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+  if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(trimmed)) return escapeHtml(trimmed);
+  return "#";
 }
 
 function sanitizeIconClass(icon) {
