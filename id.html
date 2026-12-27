@@ -172,6 +172,34 @@
     .d-sep { color: #cbd5e1; font-weight: 700; }
     .d-val { color: #ffffff; font-weight: 800; word-break: break-word; }
     .d-val a { color: #7dd3fc; text-decoration: none; }
+    .d-val-hp {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .d-val a.wa-inline-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: linear-gradient(135deg, #25d366, #128c7e);
+      color: #ffffff;
+      text-decoration: none;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.25;
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      box-shadow: 0 2px 8px rgba(18, 140, 126, 0.45);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .d-val a.wa-inline-btn:hover {
+      transform: translateY(-1px) scale(1.04);
+      filter: brightness(1.08);
+      color: #ffffff;
+    }
 
     /* BUILDING PHOTO + GOLD SWOOSH */
     .gedung-stage {
@@ -358,7 +386,7 @@
           document.title = p.nama + " — Identitas Pegawai UPTD Puskesmas Mensiku";
           document.getElementById("instansi-nama").textContent = peng.NAMA_INSTANSI || "UPTD PUSKESMAS MENSIKU";
 
-          var logoUrl = peng.LOGO_PUSKESMAS_URL || DEFAULT_PKM_SVG;
+          var logoUrl = (peng.LOGO_PUSKESMAS_URL && peng.LOGO_PUSKESMAS_URL.indexOf("1yyqfPXkwpG8QMqOmwyYv7c7jRulJEzcr") === -1) ? peng.LOGO_PUSKESMAS_URL : "assets/logo-puskesmas.png";
           document.getElementById("logo-pkm-wrap").innerHTML =
             '<img src="' + esc(logoUrl) + '" alt="Logo" onerror="this.src=\'' + DEFAULT_PKM_SVG + '\'">';
 
@@ -368,26 +396,39 @@
             : '<div class="mini-photo-fb">' + esc(init) + "</div>";
           document.getElementById("mini-sub").textContent = (p.jabatan || "-") + " • " + (p.statusPegawai || "-");
 
+          var WA_GREETING = "Salam Sehat !!! Simpeg UPTD Puskesmas Mensiku, Silahkan Lengkapi data Profil demi kelengkapan administrasi data Identitas Pegawai masing-masing, Terimakasih...";
+          var hpRaw = String(p.noHp || "").trim();
+          var hpDisplay = (hpRaw && hpRaw !== "-" && hpRaw !== "0") ? hpRaw : "-";
+          var hpFirstPart = hpRaw.split(/[\/,;|]+/)[0] || "";
+          var hpDigits = hpFirstPart.replace(/\D/g, "");
+          if (hpDigits.indexOf("0062") === 0) hpDigits = hpDigits.slice(2);
+          else if (hpDigits.indexOf("0") === 0) hpDigits = "62" + hpDigits.slice(1);
+          else if (hpDigits.indexOf("8") === 0) hpDigits = "62" + hpDigits;
+          var waFullUrl = hpDigits.length >= 10
+            ? "https://wa.me/" + hpDigits + "?text=" + encodeURIComponent(WA_GREETING)
+            : "";
+
           var rows = [
             ["bi-person-fill", "Nama", p.nama || "-"],
             ["bi-award-fill", "Pangkat/Gol.", (p.pangkatGol && p.pangkatGol !== "-") ? p.pangkatGol : "-"],
             ["bi-person-vcard-fill", "NIP", (p.nip && p.nip !== "-") ? p.nip : "-"],
             ["bi-upc-scan", "ID Presensi", p.idPegawai || "-"],
-            ["bi-telephone-fill", "No. HP", (p.noHp && p.noHp !== "-") ? p.noHp : "-"],
+            ["bi-telephone-fill", "No. HP", hpDisplay, true],
             ["bi-building-fill", "Unit Tugas", p.unitPenempatan || "UPTD Puskesmas Mensiku"],
             ["bi-briefcase-fill", "Jabatan", p.jabatan || "-"],
             ["bi-heart-pulse-fill", "Profesi", p.profesi || "-"],
             ["bi-people-fill", "Status", p.statusPegawai || "-"]
           ];
           document.getElementById("data-panel").innerHTML = rows.map(function (r) {
+            if (r[3] && waFullUrl) {
+              return '<div class="data-row"><i class="bi ' + r[0] + ' d-ico"></i><span class="d-lbl">' + r[1] + '</span><span class="d-sep">:</span><span class="d-val d-val-hp"><span>' + esc(r[2]) + '</span><a href="' + esc(waFullUrl) + '" target="_blank" rel="noopener noreferrer" class="wa-inline-btn" title="Kirim WhatsApp ke ' + esc(r[2]) + '"><i class="bi bi-whatsapp"></i><span>WA</span></a></span></div>';
+            }
             return '<div class="data-row"><i class="bi ' + r[0] + ' d-ico"></i><span class="d-lbl">' + r[1] + '</span><span class="d-sep">:</span><span class="d-val">' + esc(r[2]) + "</span></div>";
           }).join("");
 
-          var hpDigits = String(p.noHp || "").replace(/\D/g, "");
-          if (hpDigits.indexOf("0") === 0) hpDigits = "62" + hpDigits.slice(1);
           var waBtn = document.getElementById("btn-wa");
-          if (hpDigits.length >= 10) {
-            waBtn.href = "https://wa.me/" + hpDigits;
+          if (waFullUrl) {
+            waBtn.href = waFullUrl;
           } else {
             waBtn.style.display = "none";
           }

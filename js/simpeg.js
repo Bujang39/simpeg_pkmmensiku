@@ -648,14 +648,19 @@ function getInitials(nama) {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 }
 
-function buildWhatsAppUrl(noHp, nama) {
-  var digits = String(noHp || "").replace(/\D/g, "");
+var IDCARD_WA_GREETING = "Salam Sehat !!! Simpeg UPTD Puskesmas Mensiku, Silahkan Lengkapi data Profil demi kelengkapan administrasi data Identitas Pegawai masing-masing, Terimakasih...";
+
+function buildWhatsAppUrl(noHp) {
+  var firstPart = String(noHp || "").split(/[\/,;|]+/)[0] || "";
+  var digits = firstPart.replace(/\D/g, "");
   if (!digits) return "";
-  if (digits.indexOf("0") === 0) digits = "62" + digits.substring(1);
+  if (digits.indexOf("0062") === 0) digits = digits.substring(2);
+  else if (digits.indexOf("0") === 0) digits = "62" + digits.substring(1);
   else if (digits.indexOf("8") === 0) digits = "62" + digits;
-  var pesan = encodeURIComponent("Halo " + (nama || "") + ", salam Sehat dari SIMPEG UPTD Puskesmas Mensiku, silahkan lengkapi data Profil anda. Motto: ANDA SEHAT, KAMI BAHAGIA.");
-  return "https://wa.me/" + digits + "?text=" + pesan;
+  if (digits.length < 10) return "";
+  return "https://wa.me/" + digits + "?text=" + encodeURIComponent(IDCARD_WA_GREETING);
 }
+window.buildWhatsAppUrl = buildWhatsAppUrl;
 
 function getUnitPenempatanLabel(p) {
   var unit = String(p.unitPenempatan || "").trim();
@@ -1573,12 +1578,16 @@ function renderPegawaiIdCards(filtered) {
 
     var cssVars = "--status-primary:" + stTheme.primary + ";--status-secondary:" + stTheme.secondary + ";--kalbar-accent-1:" + stTheme.accent1 + ";--kalbar-accent-2:" + stTheme.accent2 + ";--kalbar-gold:" + stTheme.gold + ";";
 
+    var hpClean = String(p.noHp || "").trim();
+    var hpLabel = (hpClean && hpClean !== "-" && hpClean !== "0") ? hpClean : "-";
+    var waUrl = buildWhatsAppUrl(hpClean);
+
     var backRows = [
       ["bi-person-fill", "Nama", p.nama || "-"],
       ["bi-award-fill", "Pangkat/Gol.", (pangkatClean && pangkatClean !== "-") ? pangkatClean : "-"],
       ["bi-person-vcard-fill", "NIP", asnFlag ? (nipClean || "-") : "-"],
       ["bi-upc-scan", "ID Presensi", p.idPegawai || "-"],
-      ["bi-telephone-fill", "No. HP", p.noHp || "-"],
+      ["bi-telephone-fill", "No. HP", hpLabel, true],
       ["bi-building-fill", "Unit Tugas", unitLabel],
       ["bi-briefcase-fill", "Jabatan", p.jabatan || "-"],
       ["bi-heart-pulse-fill", "Profesi", p.profesi || "-"],
@@ -1586,8 +1595,15 @@ function renderPegawaiIdCards(filtered) {
     ];
 
     var backRowsHtml = backRows.map(function (r) {
+      if (r[3] && waUrl) {
+        return '<div class="idcard-meta-row"><i class="bi ' + r[0] + ' idcard-meta-ico"></i><span class="idcard-meta-label">' + r[1] + '</span><span>:</span><span class="idcard-meta-val idcard-hp-wrap"><span>' + escapeHtml(r[2]) + '</span><a href="' + sanitizeUrl(waUrl) + '" target="_blank" rel="noopener noreferrer" class="idcard-wa-btn no-print" onclick="event.stopPropagation();" title="Kirim WhatsApp ke ' + escapeHtml(r[2]) + '"><i class="bi bi-whatsapp"></i><span>WA</span></a></span></div>';
+      }
       return '<div class="idcard-meta-row"><i class="bi ' + r[0] + ' idcard-meta-ico"></i><span class="idcard-meta-label">' + r[1] + '</span><span>:</span><span class="idcard-meta-val">' + escapeHtml(r[2]) + "</span></div>";
     }).join("");
+
+    var waActionBtnHtml = waUrl
+      ? '<a href="' + sanitizeUrl(waUrl) + '" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm fw-semibold" style="font-size:0.72rem;background-color:#25d366;border-color:#1ebe5d;" title="Kirim WhatsApp ke ' + escapeHtml(hpLabel) + '"><i class="bi bi-whatsapp"></i></a>'
+      : '<button type="button" class="btn btn-outline-secondary btn-sm fw-semibold opacity-50" style="font-size:0.72rem;" disabled title="Nomor HP belum diisi"><i class="bi bi-whatsapp"></i></button>';
 
     return '<div class="idcard-item-wrap">' +
       '<div class="idcard-scene" style="' + cssVars + '" onclick="this.classList.toggle(\'flipped\')" title="Klik kartu untuk membalik Sisi Depan / Belakang">' +
@@ -1629,6 +1645,7 @@ function renderPegawaiIdCards(filtered) {
       '<div class="idcard-actions no-print">' +
         '<button type="button" class="btn btn-outline-primary btn-sm flex-grow-1 fw-semibold" style="font-size:0.72rem;" onclick="downloadIdCardPng(' + idx + ')"><i class="bi bi-download me-1"></i>PNG</button>' +
         '<button type="button" class="btn btn-outline-info btn-sm fw-semibold" style="font-size:0.72rem;" onclick="openTugasPegawaiModal(\'' + escapeHtml(p.idPegawai) + '\')" title="Lihat Tugas &amp; Uraian Pekerjaan Pegawai"><i class="bi bi-briefcase-fill me-1"></i>Tugas</button>' +
+        waActionBtnHtml +
         '<a href="' + qrInfo.publicUrl + '" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm fw-semibold" style="font-size:0.72rem;" title="Buka Halaman Scan QR"><i class="bi bi-qr-code-scan me-1"></i>QR</a>' +
         '<button type="button" class="btn btn-outline-secondary btn-sm fw-semibold" style="font-size:0.72rem;" onclick="window.print()" title="Cetak ID Card"><i class="bi bi-printer"></i></button>' +
       "</div></div>";

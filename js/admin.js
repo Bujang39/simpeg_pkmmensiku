@@ -877,6 +877,7 @@
     if (checkAll) checkAll.checked = false;
     updateAdminPresensiBulkBtn();
 
+    window.loadAdminStorageStats();
     try {
       var res = await window.ApiClient.get("/api/admin/presensi" + (params.length ? "?" + params.join("&") : ""));
       if (!res || !res.success) throw new Error((res && res.message) || "Gagal memuat log presensi");
@@ -938,6 +939,59 @@
     var res = await window.ApiClient.del("/api/admin/presensi/" + encodeURIComponent(idPresensi));
     showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
     if (res.success) window.loadAdminPresensiLogs();
+  };
+
+
+  window.loadAdminStorageStats = async function () {
+    var infoEl = document.getElementById("adm-storage-info");
+    var migBtn = document.getElementById("btn-adm-migrate-r2");
+    if (!infoEl) return;
+    try {
+      var res = await window.ApiClient.get("/api/admin/storage-stats");
+      if (!res || !res.success) return;
+      var modeBadge = res.r2Enabled
+        ? '<span class="badge bg-success me-1">Cloudflare R2 Aktif (10 GB)</span>'
+        : '<span class="badge bg-info text-dark me-1">D1 Terkompresi (Auto-Retensi ' + res.retensiHari + ' Hr)</span>';
+      infoEl.innerHTML =
+        modeBadge +
+        ' <strong>' + res.totalRows + '</strong> log absen &bull; <strong>' + res.totalWithPhoto +
+        '</strong> foto selfie (D1: <strong>' + res.d1PhotoMb + ' MB</strong>' +
+        (res.r2PhotoCount > 0 ? ' | R2: <strong>' + res.r2PhotoCount + '</strong> foto' : '') +
+        ') &bull; &gt;30 hr: <strong>' + res.older30Count + '</strong> foto';
+      if (migBtn) {
+        migBtn.classList.toggle("d-none", !(res.r2Enabled && res.d1PhotoCount > 0));
+      }
+    } catch (e) {}
+  };
+
+  window.adminCleanupSelfiePhotos = async function (days) {
+    if (!confirm("Bersihkan file foto selfie yang lebih lama dari " + days + " hari?\n\nCatatan: Seluruh data riwayat absensi (tanggal, jam masuk/pulang, GPS, keterlambatan, matriks & laporan PDF) TETAP 100% UTUH. Hanya file gambar selfie lama yang dikosongkan agar memori hemat.")) {
+      return;
+    }
+    try {
+      var res = await window.ApiClient.post("/api/admin/presensi/cleanup-photos", { olderThanDays: days });
+      showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+      if (res.success) {
+        window.loadAdminStorageStats();
+        window.loadAdminPresensiLogs();
+      }
+    } catch (err) {
+      showAdminToast("danger", err.message || "Gagal membersihkan foto");
+    }
+  };
+
+  window.adminMigratePhotosToR2 = async function () {
+    if (!confirm("Pindahkan foto selfie dari database D1 ke penyimpanan Cloudflare R2 (hingga 40 foto per batch)?")) return;
+    try {
+      var res = await window.ApiClient.post("/api/admin/presensi/migrate-r2", { batchSize: 40 });
+      showAdminToast(res.success ? "success" : "danger", res.message || "Selesai");
+      if (res.success) {
+        window.loadAdminStorageStats();
+        window.loadAdminPresensiLogs();
+      }
+    } catch (err) {
+      showAdminToast("danger", err.message || "Gagal migrasi ke R2");
+    }
   };
 
   window.adminBulkDeletePresensi = async function () {
