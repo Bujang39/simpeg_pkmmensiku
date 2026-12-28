@@ -2411,3 +2411,54 @@ body.dark-mode .eval-section-title {
 /* IDCARD_PRO_LOGO_POLISH */
 .idc-logo-pair img { width: 27px; height: 27px; object-fit: contain; }
 .idcb-header img { width: 28px; height: 28px; object-fit: contain; background: #ffffff; border-radius: 6px; padding: 2px; }
+
+/* ============================================================================
+   FIX SCROLL MODAL FORM SAAT DI-ZOOM (TOMBOL SIMPAN SELALU TAMPIL & BISA SCROLL)
+   ============================================================================ */
+.modal-dialog-scrollable .modal-content {
+  max-height: calc(100vh - 2rem);
+  max-height: calc(100dvh - 2rem);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-dialog-scrollable .modal-header,
+.modal-dialog-scrollable .modal-footer {
+  flex-shrink: 0;
+}
+.modal-dialog-scrollable .modal-content > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.modal-dialog-scrollable .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar {
+  width: 8px;
+}
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-track {
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 999px;
+}
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb {
+  background: rgba(37, 99, 235, 0.55);
+  border-radius: 999px;
+}
+.modal-dialog-scrollable .modal-body::-webkit-scrollbar-thumb:hover {
+  background: rgba(29, 78, 216, 0.85);
+}
+body.dark-mode .modal-content {
+  background-color: #111827;
+  color: #f1f5f9;
+  border-color: #334155;
+}
+body.dark-mode .modal-footer {
+  border-top-color: #334155;
+}
