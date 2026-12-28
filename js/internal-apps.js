@@ -262,7 +262,7 @@
     // Muat halaman aplikasi HTML same-origin (100% bebas blokir cookie & tanpa banner Google)
     var frame = document.getElementById("internal-app-frame");
     if (frame) {
-      var targetSrc = cfg.file + "?v=20261218";
+      var targetSrc = cfg.file + "?v=20261228fix";
       if (frame.getAttribute("data-loaded-app") !== appKey) {
         frame.setAttribute("data-loaded-app", appKey);
         frame.src = targetSrc;
