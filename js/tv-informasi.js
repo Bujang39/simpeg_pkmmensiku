@@ -201,11 +201,19 @@
     renderTvQueueCaller();
   };
 
+  function formatClientTicket(prefix, num, usePrefix) {
+    var n = Math.max(1, Number(num || 1));
+    var pad = String(n).length < 3 ? ("000" + n).slice(-3) : String(n);
+    var p = String(prefix || "").trim().toUpperCase();
+    return usePrefix && p ? (p + "-" + pad) : pad;
+  }
+
   window.onTvQueuePrefixToggle = function () {
     var prefChk = document.getElementById("tvq-use-prefix");
     if (prefChk) {
       try { localStorage.setItem(TV_USE_PREFIX_KEY, prefChk.checked ? "1" : "0"); } catch (e) {}
     }
+    renderTvQueueCaller();
   };
 
   function showQueueFeedback(type, msg) {
@@ -236,15 +244,34 @@
     }).join("");
 
     var currentRoom = rooms.find(function (r) { return r.code === savedCode; }) || rooms[0];
+    var prefChk = document.getElementById("tvq-use-prefix");
+    var usePrefix = prefChk ? prefChk.checked : true;
+    var curNum = Math.max(0, Number(currentRoom.currentNumber || 0));
+    var nextTicket = formatClientTicket(currentRoom.prefix, curNum + 1, usePrefix);
+
     var lblEl = document.getElementById("tvq-selected-room-label");
     var numEl = document.getElementById("tvq-current-ticket");
     var infoEl = document.getElementById("tvq-last-tv-info");
+    var btnNext = document.getElementById("btn-tvq-next");
+    var customInp = document.getElementById("tvq-custom-num");
 
-    if (lblEl) lblEl.textContent = currentRoom.name;
+    if (lblEl) {
+      lblEl.textContent = curNum === 0
+        ? (currentRoom.name + " • SIAP MULAI HARI INI")
+        : (currentRoom.name + " • SEDANG BERJALAN");
+    }
     if (numEl) {
-      numEl.textContent = (currentRoom.lastTicket && currentRoom.lastTicket !== "-")
+      numEl.textContent = (curNum > 0 && currentRoom.lastTicket && currentRoom.lastTicket !== "-")
         ? currentRoom.lastTicket
-        : "000";
+        : ("Siap " + nextTicket);
+    }
+    if (btnNext) {
+      btnNext.innerHTML = curNum === 0
+        ? ('<i class="bi bi-megaphone-fill me-1"></i>PANGGIL NOMOR 1 (' + tvEsc(nextTicket) + ')')
+        : ('<i class="bi bi-megaphone-fill me-1"></i>PANGGIL BERIKUTNYA: ' + tvEsc(nextTicket));
+    }
+    if (customInp && !customInp.value) {
+      customInp.placeholder = "No. (mis: " + (curNum + 1) + ")";
     }
 
     var lastCall = tvState.queue && tvState.queue.lastCall;
@@ -633,7 +660,7 @@
     var wrap = document.getElementById("tv-settings-fields");
     if (!wrap) return;
     var editable = tvState.pengaturanList.filter(function (p) {
-      return p.parameter !== "PIN_Edit_TV" && p.parameter !== "TV_QUEUE_STATE";
+      return p.parameter !== "PIN_Edit_TV" && p.parameter !== "TV_QUEUE_STATE" && p.parameter !== "TV_KUOTA_LAST_DATE";
     });
     wrap.innerHTML = editable.map(function (p) {
       var inputHtml = "";
