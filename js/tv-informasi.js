@@ -300,7 +300,43 @@
     if (btnResetAll) {
       btnResetAll.classList.toggle("d-none", !(tvState.isSuperAdmin || tvState.isSimpegAdmin || tvState.unlocked));
     }
+
+    // Sinkronkan slider & badge Volume Video YouTube di TV
+    var curVol = (tvState.queue && typeof tvState.queue.ytVolume === "number") ? tvState.queue.ytVolume : 35;
+    var volSlider = document.getElementById("tvq-yt-vol-slider");
+    var volBadge = document.getElementById("tvq-yt-vol-badge");
+    if (volSlider && document.activeElement !== volSlider) {
+      volSlider.value = String(curVol);
+    }
+    if (volBadge) {
+      volBadge.textContent = curVol <= 0 ? "0% (Mute Video)" : (curVol + "%");
+    }
   }
+
+  window.onTvYtVolumeSliderPreview = function (val) {
+    var volBadge = document.getElementById("tvq-yt-vol-badge");
+    var v = Math.max(0, Math.min(100, Number(val || 0)));
+    if (volBadge) {
+      volBadge.textContent = v <= 0 ? "0% (Mute Video)" : (v + "%");
+    }
+  };
+
+  window.setRemoteTvYoutubeVolume = async function (val) {
+    var v = Math.max(0, Math.min(100, Math.round(Number(val || 0))));
+    window.onTvYtVolumeSliderPreview(v);
+    var volSlider = document.getElementById("tvq-yt-vol-slider");
+    if (volSlider) volSlider.value = String(v);
+    try {
+      var res = await window.ApiClient.post("/api/tv/queue/volume", { ytVolume: v });
+      if (res && res.success) {
+        if (res.queue) tvState.queue = res.queue;
+        renderTvQueueCaller();
+        showQueueFeedback("info", "🎬 " + (res.message || ("Volume YouTube TV diatur ke " + v + "%")));
+      }
+    } catch (err) {
+      showQueueFeedback("danger", err.message || "Gagal mengatur volume YouTube TV");
+    }
+  };
 
   window.refreshTvQueueCaller = async function () {
     try {

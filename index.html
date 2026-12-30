@@ -2293,6 +2293,22 @@
                     </div>
                   </div>
 
+                  <div class="p-2 px-3 rounded-3 border bg-primary-subtle bg-opacity-25">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-1 mb-1">
+                      <span class="small fw-bold text-dark"><i class="bi bi-youtube text-danger me-1"></i>Volume Video YouTube di TV: <span id="tvq-yt-vol-badge" class="badge bg-primary">35%</span></span>
+                      <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle" style="font-size:0.7rem;"><i class="bi bi-shield-lock-fill me-1"></i>Suara Antrean Tetap 100% Maksimal</span>
+                    </div>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
+                      <input type="range" id="tvq-yt-vol-slider" class="form-range flex-grow-1" style="min-width:120px;" min="0" max="100" step="5" value="35" oninput="onTvYtVolumeSliderPreview(this.value)" onchange="setRemoteTvYoutubeVolume(this.value)">
+                      <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-secondary py-0 px-2 fw-semibold" onclick="setRemoteTvYoutubeVolume(0)">🔇 0%</button>
+                        <button type="button" class="btn btn-outline-primary py-0 px-2 fw-semibold" onclick="setRemoteTvYoutubeVolume(25)">25%</button>
+                        <button type="button" class="btn btn-outline-primary py-0 px-2 fw-semibold" onclick="setRemoteTvYoutubeVolume(50)">50%</button>
+                        <button type="button" class="btn btn-outline-primary py-0 px-2 fw-semibold" onclick="setRemoteTvYoutubeVolume(100)">100%</button>
+                      </div>
+                    </div>
+                  </div>
+
                   <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pt-1 border-top">
                     <div id="tvq-all-rooms-badges" class="d-flex flex-wrap gap-1 align-items-center small"></div>
                     <div class="d-flex gap-1 ms-auto">
@@ -3094,7 +3110,7 @@
   <script src="./js/sotk.js"></script>
   <script src="./js/ekinerja.js"></script>
   <script src="./js/tugas-pegawai.js"></script>
-  <script src="./js/tv-informasi.js?v=20261230auto1"></script>
+  <script src="./js/tv-informasi.js?v=20261230vol"></script>
   <script src="./js/internal-apps.js?v=20261228fix"></script>
   <script src="./js/admin.js"></script>
 </body>

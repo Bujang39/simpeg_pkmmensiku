@@ -980,7 +980,9 @@
         </div>
       </div>
       <div class="tv-quick-controls" id="tv-quick-controls">
-        <button type="button" class="tv-ctrl-btn" onclick="toggleAudioMute()" id="btn-audio-toggle" title="Suara Video & Antrean">🔊</button>
+        <button type="button" class="tv-ctrl-btn" onclick="adjustLocalYtVolume(-10)" title="Kecilkan Suara Video YouTube (-10%)">🔉-</button>
+        <button type="button" class="tv-ctrl-btn" onclick="toggleAudioMute()" id="btn-audio-toggle" title="Volume Video YouTube (Suara Panggilan Antrean Tetap 100% Maksimal)">🎬 35%</button>
+        <button type="button" class="tv-ctrl-btn" onclick="adjustLocalYtVolume(10)" title="Besarkan Suara Video YouTube (+10%)">🔊+</button>
         <button type="button" class="tv-ctrl-btn" onclick="advanceVideo()" title="Video Berikutnya">⏭</button>
         <button type="button" class="tv-ctrl-btn" onclick="activateTvFullscreenAndSound()" title="Layar Penuh (Fullscreen)">⛶</button>
       </div>
@@ -1091,7 +1093,12 @@
     var ytApiReady = false;
     var pendingYtConfig = null;
     var userUnlockedSound = false;
-    var forceMuted = isPreviewEmbed;
+    var queueVoiceMuted = isPreviewEmbed; // Suara panggilan antrean SELALU 100% maksimal di TV utama
+    var ytVolumeLevel = 35;               // Volume khusus Video YouTube (0 - 100), terpisah dari suara antrean
+    var ytPrevVolumeBeforeMute = 35;
+    var isQueueSpeaking = false;
+    var ytVolSyncedOnce = false;
+    var lastSyncedYtVolId = 0;
     var lastMediaSignature = "";
     var wakeLockSentinel = null;
 
@@ -1141,9 +1148,25 @@
       } catch (e) {}
     }
 
+    function applyYouTubeCurrentVolume() {
+      if (!ytPlayer || typeof ytPlayer.setVolume !== "function") return;
+      try {
+        var list = getValidMedia();
+        var cur = list[mediaIdx];
+        var itemMute = cur && String(cur.Mute_Audio || "").toLowerCase() === "ya";
+        if (isPreviewEmbed || !userUnlockedSound || itemMute || ytVolumeLevel <= 0) {
+          ytPlayer.mute();
+          ytPlayer.setVolume(0);
+        } else {
+          var effectiveVol = isQueueSpeaking ? Math.min(8, ytVolumeLevel) : ytVolumeLevel;
+          ytPlayer.unMute();
+          ytPlayer.setVolume(effectiveVol);
+        }
+      } catch (e) {}
+    }
+
     function activateTvFullscreenAndSound() {
       userUnlockedSound = true;
-      forceMuted = false;
       ensureAudioUnlocked();
 
       var sb = document.getElementById("tv-start-banner");
@@ -1158,44 +1181,46 @@
         }
       } catch (e) {}
 
-      if (ytPlayer && typeof ytPlayer.unMute === "function") {
-        var list = getValidMedia();
-        var cur = list[mediaIdx];
-        var itemMute = cur && String(cur.Mute_Audio || "").toLowerCase() === "ya";
-        if (!itemMute) {
-          try {
-            ytPlayer.unMute();
-            ytPlayer.setVolume(100);
-            ytPlayer.playVideo();
-          } catch (e) {}
-        }
+      if (ytPlayer) {
+        applyYouTubeCurrentVolume();
+        try { ytPlayer.playVideo(); } catch (e) {}
       }
       updateAudioBtnLabel();
     }
 
     function toggleAudioMute() {
-      forceMuted = !forceMuted;
-      userUnlockedSound = !forceMuted;
-      if (!forceMuted) ensureAudioUnlocked();
-      if (ytPlayer) {
-        try {
-          if (forceMuted) ytPlayer.mute();
-          else { ytPlayer.unMute(); ytPlayer.setVolume(100); }
-        } catch (e) {}
+      userUnlockedSound = true;
+      ensureAudioUnlocked();
+      if (ytVolumeLevel > 0) {
+        ytPrevVolumeBeforeMute = ytVolumeLevel;
+        ytVolumeLevel = 0;
+      } else {
+        ytVolumeLevel = ytPrevVolumeBeforeMute > 0 ? ytPrevVolumeBeforeMute : 35;
       }
+      applyYouTubeCurrentVolume();
+      updateAudioBtnLabel();
+    }
+
+    function adjustLocalYtVolume(delta) {
+      userUnlockedSound = true;
+      ensureAudioUnlocked();
+      ytVolumeLevel = Math.max(0, Math.min(100, ytVolumeLevel + delta));
+      if (ytVolumeLevel > 0) ytPrevVolumeBeforeMute = ytVolumeLevel;
+      applyYouTubeCurrentVolume();
       updateAudioBtnLabel();
     }
 
     function updateAudioBtnLabel() {
       var btn = document.getElementById("btn-audio-toggle");
-      if (btn) btn.textContent = forceMuted ? "🔇" : "🔊";
+      if (!btn) return;
+      btn.textContent = ytVolumeLevel <= 0 ? "🎬 🔇0%" : ("🎬 " + ytVolumeLevel + "%");
     }
 
     // =========================================================================
-    // BEL CHIME "TING-TONG" & SUARA PANGGILAN BAHASA INDONESIA (TTS)
+    // BEL CHIME "TING-TONG" & SUARA PANGGILAN BAHASA INDONESIA (SELALU 100% MAKSIMAL)
     // =========================================================================
     function playHospitalChime(onDone) {
-      if (forceMuted) {
+      if (queueVoiceMuted) {
         if (onDone) onDone();
         return;
       }
@@ -1207,9 +1232,9 @@
         }
         var now = audioCtx.currentTime;
         var notes = [
-          { freq: 659.25, start: 0.0, dur: 0.42 },   // E5 (Ting)
-          { freq: 523.25, start: 0.36, dur: 0.58 },  // C5 (Tong)
-          { freq: 783.99, start: 0.92, dur: 0.55 }   // G5 (Ting cerah)
+          { freq: 659.25, start: 0.0, dur: 0.44 },   // E5 (Ting)
+          { freq: 523.25, start: 0.38, dur: 0.60 },  // C5 (Tong)
+          { freq: 783.99, start: 0.94, dur: 0.58 }   // G5 (Ting cerah)
         ];
         notes.forEach(function (n) {
           var osc = audioCtx.createOscillator();
@@ -1217,7 +1242,7 @@
           osc.type = "sine";
           osc.frequency.setValueAtTime(n.freq, now + n.start);
           gain.gain.setValueAtTime(0.001, now + n.start);
-          gain.gain.exponentialRampToValueAtTime(0.38, now + n.start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.62, now + n.start + 0.03);
           gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
@@ -1226,7 +1251,7 @@
         });
         setTimeout(function () {
           if (onDone) onDone();
-        }, 1480);
+        }, 1500);
       } catch (e) {
         if (onDone) onDone();
       }
@@ -1260,18 +1285,8 @@
     }
 
     function duckYouTubeVolume(duck) {
-      if (!ytPlayer || forceMuted) return;
-      try {
-        var list = getValidMedia();
-        var cur = list[mediaIdx];
-        var itemMute = cur && String(cur.Mute_Audio || "").toLowerCase() === "ya";
-        if (itemMute) return;
-        if (duck) {
-          ytPlayer.setVolume(12);
-        } else if (userUnlockedSound) {
-          ytPlayer.setVolume(100);
-        }
-      } catch (e) {}
+      isQueueSpeaking = Boolean(duck);
+      applyYouTubeCurrentVolume();
     }
 
     function announceQueueCall(callObj) {
@@ -1305,8 +1320,8 @@
         if (pop) pop.classList.remove("show");
       }, 8000);
 
-      // 2. Kecilkan volume video YouTube sementara, bunyikan Bel Ting-Tong + Suara Bahasa Indonesia
-      if (forceMuted) return;
+      // 2. Suara Panggilan Antrean SELALU 100% Maksimal (tidak terpengaruh volume YouTube)
+      if (queueVoiceMuted) return;
 
       duckYouTubeVolume(true);
       if (ytRestoreTimer) clearTimeout(ytRestoreTimer);
@@ -1355,6 +1370,20 @@
 
     function renderQueueState(queue, allowTrigger) {
       if (!queue) return;
+
+      // Sinkronkan Volume Video YouTube jika diatur jarak jauh dari SIMPEG
+      if (typeof queue.ytVolume === "number") {
+        var incomingVolId = Number(queue.ytVolId || 0);
+        if (!ytVolSyncedOnce || (incomingVolId > 0 && incomingVolId !== lastSyncedYtVolId)) {
+          ytVolSyncedOnce = true;
+          lastSyncedYtVolId = incomingVolId;
+          ytVolumeLevel = Math.max(0, Math.min(100, Math.round(queue.ytVolume)));
+          if (ytVolumeLevel > 0) ytPrevVolumeBeforeMute = ytVolumeLevel;
+          applyYouTubeCurrentVolume();
+          updateAudioBtnLabel();
+        }
+      }
+
       var last = queue.lastCall;
       var patBox = document.getElementById("antrean-current-patient");
 
@@ -1712,7 +1741,7 @@
       destroyYtPlayer();
       setHtml("media-stage", '<div id="yt-player-container" style="width:100%;height:100%;"></div>');
 
-      var startMuted = (forceMuted || cfg.isMuted === 1 || !userUnlockedSound) ? 1 : 0;
+      var startMuted = (isPreviewEmbed || cfg.isMuted === 1 || !userUnlockedSound || ytVolumeLevel <= 0) ? 1 : 0;
 
       ytPlayer = new YT.Player("yt-player-container", {
         width: "100%",
@@ -1730,12 +1759,7 @@
         },
         events: {
           onReady: function (event) {
-            if (startMuted === 1) {
-              event.target.mute();
-            } else {
-              event.target.unMute();
-              event.target.setVolume(100);
-            }
+            applyYouTubeCurrentVolume();
             event.target.playVideo();
           },
           onStateChange: function (event) {
@@ -1908,8 +1932,8 @@
     document.addEventListener("click", function () {
       if (!isPreviewEmbed && !userUnlockedSound) {
         userUnlockedSound = true;
-        forceMuted = false;
         ensureAudioUnlocked();
+        applyYouTubeCurrentVolume();
         updateAudioBtnLabel();
       }
     }, { once: true });
