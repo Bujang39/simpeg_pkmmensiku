@@ -806,6 +806,7 @@ var pageMeta = {
   sotk: { title: "SOTK & SK Tim Akreditasi", subtitle: "Bagan SOTK ILP, Daftar PJ Program & SK Tim UPTD Puskesmas Mensiku" },
   ekinerja: { title: "Eviden Kinerja & SKP Resmi", subtitle: "Log Kinerja Harian, Live Rekan Kerja, Verifikasi Atasan & Cetak SKP Format BKN" },
   "rekap-sheet": { title: "Dashboard Rekap", subtitle: "Rekapitulasi real-time status pegawai, jabatan, profesi & unit tugas" },
+  "tv-informasi": { title: "TV Informasi Puskesmas", subtitle: "Digital Signage PWA TV LED 32 Inch & Panel Login Edit Konten Real-Time" },
   admin: { title: "Panel Admin Khusus", subtitle: "Kelola Admin/Pegawai, Aplikasi SIMPEG, Log Error Absen & Verifikasi Kendala" }
 };
 
@@ -1061,6 +1062,7 @@ function switchPage(pageKey, btnEl) {
   if (pageKey === "analisis" && typeof window.loadAnalisisAbsen === "function") window.loadAnalisisAbsen();
   else if (pageKey === "sotk" && typeof window.loadSotkModule === "function") window.loadSotkModule(false);
   else if (pageKey === "ekinerja" && typeof window.loadEkinerjaModule === "function") window.loadEkinerjaModule(false);
+  else if (pageKey === "tv-informasi" && typeof window.loadTvInformasiModule === "function") window.loadTvInformasiModule(false);
   else if (pageKey === "admin" && typeof window.loadAdminPanel === "function") window.loadAdminPanel();
   else if (pageKey === "monitoring" && !monitoringLoaded) loadMonitoring(false);
   else if (pageKey === "rekap-sheet" && !sheetDashboardLoaded) loadSheetDashboard(false);

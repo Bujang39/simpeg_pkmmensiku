@@ -1,0 +1,22 @@
+{
+  "name": "TV Informasi UPTD Puskesmas Mensiku",
+  "short_name": "TV Mensiku",
+  "description": "Digital Signage & TV Informasi Pelayanan UPTD Puskesmas Mensiku",
+  "start_url": "./tv.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0B1120",
+  "theme_color": "#0D9488",
+  "icons": [
+    {
+      "src": "./assets/logo-puskesmas.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./assets/logo-puskesmas.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

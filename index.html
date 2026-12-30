@@ -98,6 +98,11 @@
           <i class="bi bi-pie-chart-fill menu-main-icon"></i>
           <span>Dashboard Rekap</span>
         </button>
+        <button type="button" class="side-link" data-page="tv-informasi" onclick="switchPage('tv-informasi', this)">
+          <i class="bi bi-tv-fill menu-main-icon text-info"></i>
+          <span>TV Informasi</span>
+          <span class="badge bg-info text-dark rounded-pill ms-auto" style="font-size:0.62rem;">32"</span>
+        </button>
         <button type="button" id="side-btn-admin" class="side-link d-none" data-page="admin" onclick="switchPage('admin', this)">
           <i class="bi bi-shield-lock-fill menu-main-icon text-warning"></i>
           <span>Panel Admin</span>
@@ -2176,6 +2181,325 @@
           </div>
         </section>
 
+        <!-- ===============================================================
+             PAGE 6D: TV INFORMASI PUSKESMAS (DIGITAL SIGNAGE PWA 32 INCH + PANEL LOGIN EDIT)
+             =============================================================== -->
+        <section id="page-tv-informasi" class="page-view d-none">
+          <!-- HEADER & LINK PWA TV 32 INCH -->
+          <div class="surface-card p-3 p-md-4 mb-3" style="background:linear-gradient(135deg,#0b1f44,#0f766e);color:#fff;">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+              <div>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="badge bg-warning text-dark fw-bold"><i class="bi bi-tv-fill me-1"></i>PWA TV LED 32 INCH</span>
+                  <span id="tv-access-badge" class="badge bg-warning text-dark px-3 py-2 fw-bold">Memeriksa akses...</span>
+                </div>
+                <h5 class="fw-bold mb-1 text-white">TV Informasi Pelayanan — UPTD Puskesmas Mensiku</h5>
+                <div class="small text-light opacity-75">
+                  Buka link PWA khusus TV di Browser Smart TV / Android TV Box: <code id="tv-pwa-url-display" class="text-warning fw-bold bg-dark bg-opacity-50 px-2 py-1 rounded">https://simpegmensiku.pages.dev/tv.html</code>
+                </div>
+              </div>
+              <div class="d-flex gap-2 flex-wrap">
+                <button type="button" class="btn btn-warning btn-sm fw-bold px-3" onclick="openTvFullscreenTab()">
+                  <i class="bi bi-arrows-fullscreen me-1"></i>Buka Layar TV Penuh
+                </button>
+                <button type="button" class="btn btn-outline-light btn-sm fw-semibold" onclick="copyTvPwaLink()">
+                  <i class="bi bi-clipboard-check me-1"></i>Salin Link TV
+                </button>
+                <button type="button" class="btn btn-outline-light btn-sm fw-semibold" onclick="refreshTvLivePreview()">
+                  <i class="bi bi-arrow-clockwise me-1"></i>Refresh Preview
+                </button>
+                <button type="button" id="btn-tv-lock-panel" class="btn btn-danger btn-sm fw-semibold d-none" onclick="lockTvEditorPanel()">
+                  <i class="bi bi-lock-fill me-1"></i>Kunci Panel
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="tv-admin-alert" class="alert d-none py-2 small"></div>
+
+          <!-- LIVE PREVIEW MINI LAYAR TV 16:9 -->
+          <details class="surface-card p-3 mb-3" open>
+            <summary class="fw-bold small text-primary d-flex align-items-center justify-content-between" style="cursor:pointer;">
+              <span><i class="bi bi-display-fill me-1"></i>Live Preview Tampilan Layar TV 32 Inch (16:9 Real-Time)</span>
+              <span class="badge bg-primary-subtle text-primary-emphasis border">Klik untuk Sembunyikan / Tampilkan Preview</span>
+            </summary>
+            <div class="mt-3 rounded-3 overflow-hidden border border-2 border-dark shadow-sm" style="aspect-ratio: 16 / 9; max-height: 430px; width: 100%; background:#0B1120;">
+              <iframe id="tv-live-preview-iframe" title="Preview TV Informasi Puskesmas Mensiku" style="width:100%;height:100%;border:0;" allow="autoplay; fullscreen"></iframe>
+            </div>
+          </details>
+
+          <!-- PANEL LOGIN PIN KHUSUS PENGELOLA TV (MUNCUL JIKA BUKAN SUPER ADMIN & BELUM MASUKKAN PIN) -->
+          <div id="tv-pin-login-card" class="surface-card p-4 text-center mx-auto mb-3 d-none" style="max-width: 480px;">
+            <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary-subtle text-primary mb-3" style="width:60px;height:60px;">
+              <i class="bi bi-shield-lock-fill fs-3"></i>
+            </div>
+            <h6 class="fw-bold mb-1">Panel Login Pengelola Data TV Informasi</h6>
+            <p class="text-muted small mb-3">
+              Masukkan <strong>PIN Khusus Admin TV</strong> untuk memperbarui Kuota Poli Harian, Jadwal Pusling, Video YouTube, Running Text, &amp; Pengingat Layar TV.
+            </p>
+            <div id="tv-pin-error" class="alert alert-danger py-2 small d-none"></div>
+            <form onsubmit="submitTvPinLogin(event)" class="d-flex gap-2 justify-content-center">
+              <input type="password" id="tv-pin-input" class="form-control text-center fw-bold" style="max-width:210px;letter-spacing:0.2em;" placeholder="Masukkan PIN TV" required>
+              <button type="submit" id="btn-tv-pin-submit" class="btn btn-primary-custom fw-bold px-4">
+                <i class="bi bi-unlock-fill me-1"></i>Buka Panel
+              </button>
+            </form>
+          </div>
+
+          <!-- PANEL EDITOR 7 TAB LENGKAP (TERBUKA OTOMATIS UNTUK SUPER ADMIN ATAU SETELAH PIN VALID) -->
+          <div id="tv-editor-panel-wrap" class="d-none">
+            <div class="surface-card p-3 mb-3">
+              <ul class="nav nav-pills admin-nav-pills gap-1 flex-wrap" role="tablist">
+                <li class="nav-item">
+                  <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-tv-layanan" type="button">
+                    <i class="bi bi-hospital-fill me-1"></i>1. Kuota Poli (<span id="tv-cnt-layanan">0</span>)
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tv-pusling" type="button">
+                    <i class="bi bi-truck-front-fill me-1"></i>2. Jadwal Pusling (<span id="tv-cnt-pusling">0</span>)
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tv-media" type="button">
+                    <i class="bi bi-youtube me-1"></i>3. Video &amp; Poster (<span id="tv-cnt-media">0</span>)
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tv-rt" type="button">
+                    <i class="bi bi-megaphone-fill me-1"></i>4. Running Text (<span id="tv-cnt-rt">0</span>)
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tv-pengingat" type="button">
+                    <i class="bi bi-alarm-fill me-1"></i>5. Jam Apel/Istirahat (<span id="tv-cnt-rem">0</span>)
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tv-profil" type="button">
+                    <i class="bi bi-award-fill me-1"></i>6. Visi &amp; Tata Nilai (<span id="tv-cnt-profil">0</span>)
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-tv-pengaturan" type="button">
+                    <i class="bi bi-gear-fill me-1"></i>7. Pengaturan &amp; PIN TV
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div class="tab-content">
+              <!-- TAB 1: LAYANAN & KUOTA ANTREAN HARIAN -->
+              <div class="tab-pane fade show active" id="tab-tv-layanan">
+                <div class="surface-card p-3 p-md-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0"><i class="bi bi-people-fill text-success me-1"></i>Jenis Layanan Klaster ILP &amp; Kuota Antrean Hari Ini</h6>
+                      <small class="text-muted">Petugas loket cukup klik tombol <strong>+1</strong> saat pasien mendaftar, atau <strong>Reset Kuota Harian</strong> di pagi hari</small>
+                    </div>
+                    <div class="d-flex gap-2 flex-wrap">
+                      <button type="button" class="btn btn-outline-warning btn-sm fw-bold text-dark" onclick="tvQuickAdjustKuota(0, 'reset_all')">
+                        <i class="bi bi-arrow-counterclockwise me-1"></i>Reset Semua Kuota ke 0
+                      </button>
+                      <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="openTvItemModal('layanan', 0)">
+                        <i class="bi bi-plus-lg me-1"></i>Tambah Layanan Poli
+                      </button>
+                    </div>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Kode &amp; Hari</th>
+                          <th>Nama Layanan &amp; Klaster ILP</th>
+                          <th>Petugas Jaga</th>
+                          <th class="text-center">Terpakai (Klik Cepat)</th>
+                          <th class="text-center">Sisa Kuota</th>
+                          <th class="text-center">Status</th>
+                          <th class="text-center" style="width:90px;">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tv-tbody-layanan"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 2: JADWAL PUSLING & LUAR GEDUNG -->
+              <div class="tab-pane fade" id="tab-tv-pusling">
+                <div class="surface-card p-3 p-md-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0"><i class="bi bi-geo-alt-fill text-primary me-1"></i>Jadwal Puskesmas Keliling (Pusling) &amp; Kegiatan Luar Gedung</h6>
+                      <small class="text-muted">Bergantian tampil otomatis setiap 25 detik dengan tabel Kuota Poli di layar TV</small>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="openTvItemModal('pusling', 0)">
+                      <i class="bi bi-plus-lg me-1"></i>Tambah Jadwal Pusling
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Hari / Tanggal &amp; Jam</th>
+                          <th>Desa &amp; Lokasi Kegiatan</th>
+                          <th>Jenis Pelayanan</th>
+                          <th>Tim Pelaksana</th>
+                          <th class="text-center">Status</th>
+                          <th class="text-center" style="width:90px;">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tv-tbody-pusling"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 3: GALERI VIDEO YOUTUBE & POSTER -->
+              <div class="tab-pane fade" id="tab-tv-media">
+                <div class="surface-card p-3 p-md-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0"><i class="bi bi-youtube text-danger me-1"></i>Daftar Putar Video Edukasi YouTube &amp; Poster TV</h6>
+                      <small class="text-muted">Mendukung link YouTube reguler, YouTube Shorts, Playlist, maupun gambar Poster</small>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="openTvItemModal('media', 0)">
+                      <i class="bi bi-plus-lg me-1"></i>Tambah Video / Poster
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="text-center" style="width:55px;">Urut</th>
+                          <th>Judul Konten Edukasi</th>
+                          <th>Link YouTube / Poster</th>
+                          <th class="text-center">Mute</th>
+                          <th class="text-center">Status</th>
+                          <th class="text-center" style="width:90px;">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tv-tbody-media"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 4: RUNNING TEXT & BANNER PENGUMUMAN -->
+              <div class="tab-pane fade" id="tab-tv-rt">
+                <div class="surface-card p-3 p-md-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0"><i class="bi bi-megaphone-fill text-warning me-1"></i>Running Text Bawah &amp; Pengumuman Banner Atas</h6>
+                      <small class="text-muted">Baris berprioritas <strong>Tinggi</strong> pertama otomatis menjadi teks pengumuman di bawah header TV</small>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="openTvItemModal('running-text', 0)">
+                      <i class="bi bi-plus-lg me-1"></i>Tambah Pengumuman
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th style="width:130px;">Kategori</th>
+                          <th>Isi Pengumuman</th>
+                          <th class="text-center">Prioritas</th>
+                          <th class="text-center">Status</th>
+                          <th class="text-center" style="width:90px;">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tv-tbody-rt"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 5: PENGINGAT JADWAL OTOMATIS (OVERLAY APEL / ISTIRAHAT) -->
+              <div class="tab-pane fade" id="tab-tv-pengingat">
+                <div class="surface-card p-3 p-md-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0"><i class="bi bi-alarm-fill text-info me-1"></i>Overlay Pengingat Jam Pelayanan Otomatis</h6>
+                      <small class="text-muted">Muncul penuh satu layar TV otomatis tepat pada rentang jam yang ditentukan (misal saat Apel Pagi atau Istirahat Dzuhur)</small>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="openTvItemModal('pengingat', 0)">
+                      <i class="bi bi-plus-lg me-1"></i>Tambah Jadwal Pengingat
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th>Nama Agenda</th>
+                          <th class="text-center">Rentang Jam WIB</th>
+                          <th>Pesan Layar Penuh</th>
+                          <th class="text-center">Warna</th>
+                          <th class="text-center">Status</th>
+                          <th class="text-center" style="width:90px;">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tv-tbody-pengingat"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 6: VISI, MISI, MOTO & TATA NILAI -->
+              <div class="tab-pane fade" id="tab-tv-profil">
+                <div class="surface-card p-3 p-md-4">
+                  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <div>
+                      <h6 class="fw-bold mb-0"><i class="bi bi-award-fill text-success me-1"></i>Visi, Misi, Moto &amp; Tata Nilai (BINJAI)</h6>
+                      <small class="text-muted">Visi/Misi/Moto berganti slide di kiri atas TV, sedangkan kategori <strong>Tata Nilai</strong> bergulir halus di kiri bawah TV</small>
+                    </div>
+                    <button type="button" class="btn btn-primary-custom btn-sm fw-semibold" onclick="openTvItemModal('profil', 0)">
+                      <i class="bi bi-plus-lg me-1"></i>Tambah Profil / Tata Nilai
+                    </button>
+                  </div>
+                  <div class="table-responsive">
+                    <table class="table table-bordered align-middle small pegawai-table mb-0">
+                      <thead class="table-light">
+                        <tr>
+                          <th class="text-center" style="width:55px;">Urut</th>
+                          <th style="width:220px;">Kategori &amp; Judul</th>
+                          <th>Isi Teks</th>
+                          <th class="text-center">Status</th>
+                          <th class="text-center" style="width:90px;">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody id="tv-tbody-profil"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- TAB 7: PENGATURAN TV & UBAH PIN LOGIN TV -->
+              <div class="tab-pane fade" id="tab-tv-pengaturan">
+                <div class="surface-card p-3 p-md-4 mb-3">
+                  <h6 class="fw-bold mb-3"><i class="bi bi-sliders text-primary me-1"></i>Pengaturan Identitas Header, Logo, Warna &amp; Sinkronisasi TV</h6>
+                  <form onsubmit="saveTvPengaturan(event)">
+                    <div id="tv-settings-fields" class="row g-3 mb-3"></div>
+                    <button type="submit" class="btn btn-primary-custom btn-sm fw-bold px-4">
+                      <i class="bi bi-save me-1"></i>Simpan Pengaturan TV
+                    </button>
+                  </form>
+                </div>
+
+                <div id="tv-change-pin-box" class="surface-card p-3 p-md-4 border-warning d-none">
+                  <h6 class="fw-bold mb-1"><i class="bi bi-key-fill text-warning me-1"></i>Ubah PIN Login Khusus Pengelola TV (Khusus Admin / Super Admin)</h6>
+                  <p class="text-muted small mb-2">Bagikan PIN ini hanya kepada petugas loket / promkes yang ditugaskan mengelola tampilan TV Informasi Puskesmas (PIN bawaan awal: <code>123456</code>).</p>
+                  <form onsubmit="submitChangeTvPin(event)" class="d-flex gap-2 flex-wrap align-items-center">
+                    <input type="text" id="tv-new-pin-input" class="form-control form-control-sm" style="max-width:220px;" placeholder="Masukkan PIN TV baru..." minlength="4" maxlength="20" required>
+                    <button type="submit" class="btn btn-warning btn-sm fw-bold">
+                      <i class="bi bi-shield-check me-1"></i>Simpan PIN Baru
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -2647,11 +2971,30 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH / EDIT DATA TV INFORMASI PUSKESMAS -->
+  <div class="modal fade no-print" id="tvItemModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header py-2 bg-primary text-white">
+          <h6 class="modal-title fw-bold" id="tvItemModalTitle">Kelola Data TV Informasi</h6>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="tvItemModalForm" onsubmit="submitTvItemModal(event)">
+          <div class="modal-body" id="tvItemModalBody"></div>
+          <div class="modal-footer py-2">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm fw-bold"><i class="bi bi-save me-1"></i>Simpan ke TV</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
   <script>if(typeof window.bootstrap==="undefined"){document.write('<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"><\/script>');}</script>
   <script src="./config.js"></script>
   <script src="./js/api.js"></script>
-  <script src="./js/simpeg.js?v=20261227wa"></script>
+  <script src="./js/simpeg.js?v=20261230tv"></script>
   <script src="./js/idcard-pro.js?v=20261227wa"></script>
   <script src="./js/presensi-analisis.js?v=20261230gps"></script>
   <script src="./js/laporan-eksekutif.js"></script>
@@ -2659,6 +3002,7 @@
   <script src="./js/sotk.js"></script>
   <script src="./js/ekinerja.js"></script>
   <script src="./js/tugas-pegawai.js"></script>
+  <script src="./js/tv-informasi.js?v=20261230tv"></script>
   <script src="./js/internal-apps.js?v=20261228fix"></script>
   <script src="./js/admin.js"></script>
 </body>

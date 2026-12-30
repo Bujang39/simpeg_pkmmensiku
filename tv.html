@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TV Informasi Pelayanan — UPTD Puskesmas Mensiku</title>
+  <meta name="theme-color" content="#0D9488">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="icon" type="image/png" href="./assets/logo-puskesmas.png">
+  <link rel="manifest" href="./tv-manifest.json">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --primary: #0D9488;
+      --primary-dark: #0F766E;
+      --secondary: #0F172A;
+      --bg-main: #0B1120;
+      --card-bg: #162235;
+      --border-glass: rgba(255, 255, 255, 0.15);
+      --text-main: #F8FAFC;
+      --text-muted: #CBD5E1;
+      --accent-gold: #F59E0B;
+      --danger: #EF4444;
+      --success: #10B981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', 'Segoe UI', Tahoma, sans-serif;
+    }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-main);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* ================= HEADER: LOGO KIRI & KANAN OPTIMASI TV 32 INCH ================= */
+    header {
+      background: linear-gradient(90deg, #091326 0%, #0F172A 60%, #11223E 100%);
+      border-bottom: 2px solid var(--primary);
+      padding: 0.75vh 1.5vw;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1vw;
+      z-index: 10;
+      flex-shrink: 0;
+    }
+
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 0.8vw;
+      min-width: 0;
+    }
+
+    .logo-group {
+      display: flex;
+      align-items: center;
+      gap: 0.55vw;
+      flex-shrink: 0;
+    }
+
+    .brand-logo {
+      height: 6.2vh;
+      width: 6.2vh;
+      min-height: 38px;
+      min-width: 38px;
+      object-fit: contain;
+      background: #FFFFFF;
+      border-radius: 10px;
+      padding: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-simpeg-emblem {
+      height: 6.2vh;
+      width: auto;
+      max-width: 13vw;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .brand-text {
+      margin-left: 0.2vw;
+      min-width: 0;
+    }
+
+    .brand-text .instansi {
+      font-size: clamp(11px, 0.9vw, 16px);
+      font-weight: 700;
+      color: #5EEAD4;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text .puskesmas {
+      font-size: clamp(18px, 1.68vw, 32px);
+      font-weight: 800;
+      line-height: 1.12;
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .brand-text .alamat {
+      font-size: clamp(10px, 0.82vw, 15px);
+      color: #CBD5E1;
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-right-cluster {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      flex-shrink: 0;
+    }
+
+    .clock-area {
+      display: flex;
+      align-items: center;
+      gap: 1vw;
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .status-badge {
+      padding: 0.55vh 1vw;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: clamp(10px, 0.84vw, 15px);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .status-open {
+      background: #065F46;
+      border: 1px solid #34D399;
+      color: #ECFDF5;
+    }
+
+    .status-closed {
+      background: #7F1D1D;
+      border: 1px solid #F87171;
+      color: #FEF2F2;
+    }
+
+    .time-box .jam {
+      font-size: clamp(20px, 2vw, 38px);
+      font-weight: 800;
+      color: #FFFFFF;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .time-box .tanggal {
+      font-size: clamp(10px, 0.82vw, 15px);
+      color: #5EEAD4;
+      font-weight: 600;
+      margin-top: 3px;
+      white-space: nowrap;
+    }
+
+    .tv-quick-controls {
+      display: flex;
+      gap: 6px;
+      opacity: 0.32;
+      transition: opacity 0.25s;
+    }
+    .tv-quick-controls:hover,
+    .tv-quick-controls:focus-within {
+      opacity: 1;
+    }
+
+    .tv-ctrl-btn {
+      background: rgba(15, 118, 110, 0.65);
+      border: 1px solid #5EEAD4;
+      color: #FFFFFF;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tv-ctrl-btn:focus {
+      outline: 3px solid #FCD34D;
+      opacity: 1;
+    }
+
+    /* ================= TOP ANNOUNCEMENT BANNER ================= */
+    .top-solid-banner {
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      padding: 0.6vh 1.6vw;
+      border-bottom: 2px solid #5EEAD4;
+      display: flex;
+      align-items: center;
+      gap: 0.9vw;
+      font-size: clamp(12px, 0.96vw, 18px);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      z-index: 9;
+      flex-shrink: 0;
+    }
+
+    .top-banner-tag {
+      background: #0F172A;
+      color: #FCD34D;
+      padding: 2px 10px;
+      border-radius: 6px;
+      font-size: clamp(10px, 0.8vw, 14px);
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .top-banner-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= MAIN GRID (32 INCH 16:9 READABILITY) ================= */
+    main {
+      flex: 1;
+      min-height: 0;
+      padding: 1.1vh 1.3vw;
+      display: grid;
+      grid-template-columns: 33% 65.6%;
+      gap: 1.4%;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 1.3vh 1.15vw;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(12px, 1.04vw, 19px);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5EEAD4;
+      padding-bottom: 0.7vh;
+      margin-bottom: 0.85vh;
+      border-bottom: 1px solid var(--border-glass);
+      flex-shrink: 0;
+    }
+
+    .pill-tag {
+      font-size: clamp(10px, 0.74vw, 13px);
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-weight: 700;
+    }
+
+    /* ================= LEFT COLUMN ================= */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .visi-misi-box {
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .profil-slide-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      animation: fadeIn 0.55s ease;
+    }
+
+    .profil-badge {
+      display: inline-block;
+      width: fit-content;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: clamp(11px, 0.85vw, 15px);
+      padding: 0.3vh 0.85vw;
+      border-radius: 7px;
+      margin-bottom: 0.8vh;
+      text-transform: uppercase;
+    }
+
+    .profil-judul {
+      font-size: clamp(14px, 1.25vw, 23px);
+      font-weight: 800;
+      color: #FCD34D;
+      margin-bottom: 0.55vh;
+    }
+
+    .profil-isi {
+      font-size: clamp(13px, 1.14vw, 21px);
+      line-height: 1.48;
+      font-weight: 600;
+      color: #F8FAFC;
+    }
+
+    .dots-indicator {
+      display: flex;
+      gap: 6px;
+      margin-top: 0.7vh;
+      flex-shrink: 0;
+    }
+
+    .dot {
+      height: 6px;
+      width: 15px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.3s;
+    }
+
+    .dot.active {
+      width: 28px;
+      background: #5EEAD4;
+    }
+
+    .tata-nilai-box {
+      flex: 1.15;
+    }
+
+    .scroll-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .scroll-track {
+      will-change: transform;
+    }
+
+    .nilai-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75vh;
+      padding-bottom: 1vh;
+    }
+
+    .nilai-item {
+      background: #0F172A;
+      border-left: 4px solid #14B8A6;
+      padding: 0.75vh 0.85vw;
+      border-radius: 8px;
+    }
+
+    .nilai-item strong {
+      color: #5EEAD4;
+      font-size: clamp(12px, 0.96vw, 18px);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .nilai-item span {
+      color: #E2E8F0;
+      font-size: clamp(11px, 0.86vw, 16px);
+      line-height: 1.35;
+      display: block;
+    }
+
+    /* ================= RIGHT COLUMN: VIDEO YOUTUBE + TABEL KUOTA/PUSLING ================= */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2vh;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .media-box {
+      flex: 1.82;
+      padding: 0;
+      position: relative;
+      background: #000000;
+      border: 2px solid rgba(94, 234, 212, 0.38);
+    }
+
+    .media-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #000000;
+    }
+
+    .media-stage iframe,
+    .media-stage img.slide-image {
+      width: 100%;
+      height: 100%;
+      border: none;
+      object-fit: contain;
+    }
+
+    .media-type-badge {
+      position: absolute;
+      top: 1.1vh;
+      right: 1.1vw;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #5EEAD4;
+      padding: 0.35vh 0.85vw;
+      border-radius: 7px;
+      font-size: clamp(10px, 0.8vw, 14px);
+      font-weight: 800;
+      color: #5EEAD4;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .media-title-caption {
+      position: absolute;
+      left: 1.1vw;
+      bottom: 1.1vh;
+      max-width: 72%;
+      background: rgba(15, 23, 42, 0.85);
+      border-left: 3px solid #FCD34D;
+      padding: 0.4vh 0.85vw;
+      border-radius: 6px;
+      font-size: clamp(11px, 0.84vw, 15px);
+      font-weight: 700;
+      color: #F8FAFC;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .info-bottom-box {
+      flex: 0.98;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: clamp(10px, 0.8vw, 14px);
+      text-transform: uppercase;
+      color: #94A3B8;
+      padding: 0.5vh 0.6vw;
+      border-bottom: 1px solid var(--border-glass);
+      background: var(--card-bg);
+    }
+
+    td {
+      padding: 0.65vh 0.6vw;
+      font-size: clamp(11.5px, 0.92vw, 17px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      vertical-align: middle;
+    }
+
+    .poli-name {
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    .klaster-sub {
+      font-size: clamp(10px, 0.76vw, 14px);
+      color: #5EEAD4;
+      display: block;
+    }
+
+    .kuota-bar-wrap {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.14);
+      height: 6px;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+
+    .kuota-bar-fill {
+      height: 100%;
+      background: #10B981;
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    .badge-table {
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: clamp(10px, 0.76vw, 14px);
+      font-weight: 800;
+      display: inline-block;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .bg-buka { background: #065F46; color: #ECFDF5; border: 1px solid #34D399; }
+    .bg-penuh { background: #7F1D1D; color: #FEF2F2; border: 1px solid #F87171; }
+    .bg-siaga { background: #78350F; color: #FFFBEB; border: 1px solid #FBBF24; }
+
+    /* ================= FOOTER RUNNING TEXT ================= */
+    footer {
+      height: 5.6vh;
+      min-height: 36px;
+      background: var(--primary-dark);
+      border-top: 2px solid #5EEAD4;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      z-index: 20;
+      position: relative;
+    }
+
+    .ticker-label {
+      background: #0F172A;
+      color: #FCD34D;
+      font-weight: 800;
+      font-size: clamp(11px, 0.92vw, 17px);
+      height: 100%;
+      padding: 0 1.4vw;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      z-index: 10;
+      border-right: 2px solid #5EEAD4;
+    }
+
+    .ticker-wrap {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      background: var(--primary-dark);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      position: relative;
+    }
+
+    .ticker-move {
+      display: inline-block;
+      padding-left: 100%;
+      animation: ticker 70s linear infinite;
+      font-size: clamp(13px, 1.04vw, 19px);
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .ticker-item {
+      margin-right: 5vw;
+    }
+
+    .ticker-item span {
+      background: #0F172A;
+      padding: 2px 9px;
+      border-radius: 4px;
+      margin-right: 8px;
+      font-size: clamp(10.5px, 0.84vw, 15px);
+      color: #5EEAD4;
+      font-weight: 700;
+    }
+
+    /* ================= OVERLAY PENGINGAT JADWAL (APEL / ISTIRAHAT) ================= */
+    #reminder-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.96);
+      z-index: 999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4vw;
+    }
+
+    .reminder-card {
+      background: #0F766E;
+      border: 3px solid #5EEAD4;
+      border-radius: 24px;
+      padding: 5vh 5vw;
+      max-width: 82vw;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .reminder-card h2 {
+      font-size: clamp(22px, 2.3vw, 44px);
+      color: #FCD34D;
+      margin-bottom: 2vh;
+      text-transform: uppercase;
+    }
+
+    .reminder-card p {
+      font-size: clamp(24px, 2.6vw, 48px);
+      font-weight: 800;
+      line-height: 1.35;
+      color: #FFFFFF;
+    }
+
+    .reminder-time {
+      margin-top: 3vh;
+      font-size: clamp(16px, 1.55vw, 28px);
+      color: #ECFDF5;
+      font-weight: 700;
+    }
+
+    /* ================= START FULLSCREEN & AUDIO BUTTON FOR SMART TV REMOTE ================= */
+    #tv-start-banner {
+      position: fixed;
+      bottom: 7.2vh;
+      right: 1.6vw;
+      z-index: 500;
+      background: rgba(15, 23, 42, 0.94);
+      border: 2px solid #FCD34D;
+      border-radius: 14px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+    }
+    #tv-start-banner.hidden {
+      display: none;
+    }
+    #btn-tv-launch {
+      background: linear-gradient(135deg, #0D9488, #0284C7);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    #btn-tv-launch:focus {
+      outline: 3px solid #FCD34D;
+    }
+
+    @keyframes ticker {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OVERLAY OTOMATIS JAM APEL PAGI / ISTIRAHAT -->
+  <div id="reminder-overlay">
+    <div class="reminder-card" id="reminder-card-box">
+      <h2 id="rem-title">INFORMASI PELAYANAN</h2>
+      <p id="rem-message">...</p>
+      <div class="reminder-time" id="rem-clock">00:00:00 WIB</div>
+    </div>
+  </div>
+
+  <!-- TOMBOL 1-KLIK REMOTE TV UNTUK LAYAR PENUH & AKTIFKAN SUARA VIDEO -->
+  <div id="tv-start-banner">
+    <div>
+      <div style="font-size:13px;font-weight:800;color:#FCD34D;">Mode TV LED 32" Siap</div>
+      <div style="font-size:11px;color:#CBD5E1;">Klik OK di Remote TV untuk Layar Penuh &amp; Suara</div>
+    </div>
+    <button type="button" id="btn-tv-launch" autofocus onclick="activateTvFullscreenAndSound()">▶ Layar Penuh &amp; Suara</button>
+    <button type="button" class="tv-ctrl-btn" onclick="document.getElementById('tv-start-banner').classList.add('hidden')" title="Sembunyikan">✕</button>
+  </div>
+
+  <header>
+    <div class="brand-area">
+      <div class="logo-group">
+        <img id="logo-kiri" class="brand-logo" src="./assets/logo-pemkab-sintang.png" alt="Logo Pemkab Sintang" onerror="this.style.display='none'">
+        <img id="logo-kanan" class="brand-logo" src="./assets/logo-puskesmas.png" alt="Logo Puskesmas Mensiku" onerror="this.style.display='none'">
+      </div>
+      <div class="brand-text">
+        <div class="instansi" id="txt-instansi">PEMERINTAH KABUPATEN SINTANG - DINAS KESEHATAN</div>
+        <div class="puskesmas" id="txt-puskesmas">UPTD PUSKESMAS MENSIKU</div>
+        <div class="alamat" id="txt-alamat">Jl. Lintas Sintang - Ketungau Binjai Hulu, Kecamatan Binjai Hulu, Kabupaten Sintang</div>
+      </div>
+    </div>
+
+    <div class="header-right-cluster">
+      <div class="logo-group">
+        <img id="logo-germas" class="brand-logo" src="" alt="Logo Germas" style="display:none;" onerror="this.style.display='none'">
+        <img id="logo-berakhlak" class="brand-logo" src="" alt="Logo BerAKHLAK" style="display:none;" onerror="this.style.display='none'">
+      </div>
+      <div class="clock-area">
+        <div id="status-operasional" class="status-badge status-open">PENDAFTARAN BUKA</div>
+        <div class="time-box">
+          <div class="jam" id="clock-jam">00:00:00</div>
+          <div class="tanggal" id="clock-tanggal">Memuat tanggal...</div>
+        </div>
+      </div>
+      <div class="tv-quick-controls" id="tv-quick-controls">
+        <button type="button" class="tv-ctrl-btn" onclick="toggleAudioMute()" id="btn-audio-toggle" title="Suara Video">🔊</button>
+        <button type="button" class="tv-ctrl-btn" onclick="advanceVideo()" title="Video Berikutnya">⏭</button>
+        <button type="button" class="tv-ctrl-btn" onclick="activateTvFullscreenAndSound()" title="Layar Penuh (Fullscreen)">⛶</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="top-solid-banner" id="top-solid-banner">
+    <span class="top-banner-tag">PENGUMUMAN</span>
+    <span class="top-banner-text" id="top-banner-text">
+      Selamat datang di UPTD Puskesmas Mensiku — Harap membawa KTP / KK / Kartu BPJS saat pendaftaran &amp; terapkan budaya antre.
+    </span>
+  </div>
+
+  <main>
+    <div class="left-col">
+      <div class="panel visi-misi-box">
+        <div class="panel-title">
+          <span>Identitas &amp; Komitmen</span>
+          <span class="pill-tag" id="profil-counter">1 / 1</span>
+        </div>
+        <div class="profil-slide-content" id="profil-stage">
+          <div class="profil-badge">VISI</div>
+          <div class="profil-judul">UPTD Puskesmas Mensiku</div>
+          <div class="profil-isi">Menghubungkan ke server Cloudflare D1...</div>
+        </div>
+        <div class="dots-indicator" id="profil-dots"></div>
+      </div>
+
+      <div class="panel tata-nilai-box">
+        <div class="panel-title">
+          <span>Tata Nilai Pelayanan</span>
+          <span class="pill-tag">BUDAYA KERJA</span>
+        </div>
+        <div class="scroll-viewport" id="nilai-viewport">
+          <div class="scroll-track" id="nilai-track">
+            <div class="nilai-list" id="tata-nilai-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="right-col">
+      <div class="panel media-box">
+        <div class="media-type-badge" id="media-badge">VIDEO EDUKASI</div>
+        <div class="media-title-caption" id="media-caption">Memuat Galeri Edukasi Kesehatan...</div>
+        <div class="media-stage" id="media-stage"></div>
+      </div>
+
+      <div class="panel info-bottom-box">
+        <div class="panel-title">
+          <span id="bottom-table-title">Jenis Layanan &amp; Kuota Antrean Hari Ini</span>
+          <span class="pill-tag" id="bottom-table-badge">REAL-TIME KUOTA</span>
+        </div>
+        <div id="bottom-table-header-wrap"></div>
+        <div class="scroll-viewport" id="table-viewport">
+          <div class="scroll-track" id="table-track">
+            <div id="bottom-table-container"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="ticker-label">INFO PUSKESMAS</div>
+    <div class="ticker-wrap">
+      <div class="ticker-move" id="ticker-content">
+        Selamat datang di UPTD Puskesmas Mensiku. Utamakan budaya antre dan terapkan Perilaku Hidup Bersih dan Sehat (PHBS).
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    var API_BASE = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL) || "https://simpeg-presensi-mensiku-api.bujangyoha.workers.dev";
+    var isPreviewEmbed = new URLSearchParams(window.location.search).get("preview") === "1";
+
+    var appData = null;
+    var profilIdx = 0;
+    var mediaIdx = 0;
+    var bottomMode = 0;
+    var mediaTimer = null;
+    var refreshTimer = null;
+    var ytPlayer = null;
+    var ytApiReady = false;
+    var pendingYtConfig = null;
+    var userUnlockedSound = false;
+    var forceMuted = isPreviewEmbed;
+    var lastMediaSignature = "";
+    var wakeLockSentinel = null;
+
+    var scrollStates = {
+      nilai: { y: 0, dir: 1, pause: 0 },
+      table: { y: 0, dir: 1, pause: 0 }
+    };
+
+    if (isPreviewEmbed) {
+      var sb = document.getElementById("tv-start-banner");
+      if (sb) sb.classList.add("hidden");
+    } else {
+      // Auto-hide banner setelah 18 detik jika TV sudah berjalan otomatis
+      setTimeout(function () {
+        var sb2 = document.getElementById("tv-start-banner");
+        if (sb2) sb2.classList.add("hidden");
+      }, 18000);
+    }
+
+    async function requestTvWakeLock() {
+      try {
+        if ("wakeLock" in navigator) {
+          wakeLockSentinel = await navigator.wakeLock.request("screen");
+        }
+      } catch (e) {}
+    }
+
+    function activateTvFullscreenAndSound() {
+      userUnlockedSound = true;
+      forceMuted = false;
+      var sb = document.getElementById("tv-start-banner");
+      if (sb) sb.classList.add("hidden");
+      requestTvWakeLock();
+
+      var elem = document.documentElement;
+      try {
+        if (!document.fullscreenElement) {
+          if (elem.requestFullscreen) elem.requestFullscreen();
+          else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+        }
+      } catch (e) {}
+
+      if (ytPlayer && typeof ytPlayer.unMute === "function") {
+        var list = getValidMedia();
+        var cur = list[mediaIdx];
+        var itemMute = cur && String(cur.Mute_Audio || "").toLowerCase() === "ya";
+        if (!itemMute) {
+          try {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.playVideo();
+          } catch (e) {}
+        }
+      }
+      updateAudioBtnLabel();
+    }
+
+    function toggleAudioMute() {
+      forceMuted = !forceMuted;
+      userUnlockedSound = !forceMuted;
+      if (ytPlayer) {
+        try {
+          if (forceMuted) ytPlayer.mute();
+          else { ytPlayer.unMute(); ytPlayer.setVolume(100); }
+        } catch (e) {}
+      }
+      updateAudioBtnLabel();
+    }
+
+    function updateAudioBtnLabel() {
+      var btn = document.getElementById("btn-audio-toggle");
+      if (btn) btn.textContent = forceMuted ? "🔇" : "🔊";
+    }
+
+    function escHtml(s) {
+      return String(s === undefined || s === null ? "" : s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setText(id, val) {
+      var el = document.getElementById(id);
+      if (el && val !== undefined && val !== null) el.textContent = String(val);
+    }
+
+    function setHtml(id, val) {
+      var el = document.getElementById(id);
+      if (el && val !== undefined && val !== null) el.innerHTML = String(val);
+    }
+
+    function onYouTubeIframeAPIReady() {
+      ytApiReady = true;
+      if (pendingYtConfig) {
+        initYouTubePlayer(pendingYtConfig);
+        pendingYtConfig = null;
+      }
+    }
+
+    function updateClock() {
+      var now = new Date();
+      var hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+      var bulanList = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+      var jam = String(now.getHours()).padStart(2, "0");
+      var menit = String(now.getMinutes()).padStart(2, "0");
+      var detik = String(now.getSeconds()).padStart(2, "0");
+      var timeStr = jam + ":" + menit + ":" + detik;
+
+      setText("clock-jam", timeStr);
+      setText("rem-clock", timeStr + " WIB");
+      setText("clock-tanggal", hariList[now.getDay()] + ", " + now.getDate() + " " + bulanList[now.getMonth()] + " " + now.getFullYear());
+
+      var day = now.getDay();
+      var currentMinutes = now.getHours() * 60 + now.getMinutes();
+      var statusBadge = document.getElementById("status-operasional");
+
+      if (statusBadge) {
+        var closeMin = day === 5 ? 645 : 750; // Jumat s/d 10:45, Senin-Kamis/Sabtu s/d 12:30
+        if (day >= 1 && day <= 6 && currentMinutes >= 450 && currentMinutes <= closeMin) {
+          statusBadge.textContent = "PENDAFTARAN BUKA";
+          statusBadge.className = "status-badge status-open";
+        } else {
+          statusBadge.textContent = "UGD, RAWAT INAP & PERSALINAN SIAGA 24 JAM";
+          statusBadge.className = "status-badge status-closed";
+        }
+      }
+
+      checkReminderOverlay(currentMinutes);
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    setInterval(function () {
+      stepSmoothScroll("nilai-viewport", "nilai-track", scrollStates.nilai, 0.85);
+      stepSmoothScroll("table-viewport", "table-track", scrollStates.table, 0.85);
+    }, 60);
+
+    function stepSmoothScroll(viewportId, trackId, state, speedPx) {
+      var vp = document.getElementById(viewportId);
+      var tr = document.getElementById(trackId);
+      if (!vp || !tr) return;
+
+      var maxScroll = tr.scrollHeight - vp.clientHeight;
+      if (maxScroll <= 2) {
+        tr.style.transform = "translateY(0px)";
+        state.y = 0;
+        return;
+      }
+
+      if (state.pause > 0) {
+        state.pause--;
+        return;
+      }
+
+      state.y += state.dir * speedPx;
+      if (state.y >= maxScroll) {
+        state.y = maxScroll;
+        state.dir = -1;
+        state.pause = 40;
+      } else if (state.y <= 0) {
+        state.y = 0;
+        state.dir = 1;
+        state.pause = 40;
+      }
+
+      tr.style.transform = "translateY(-" + state.y.toFixed(1) + "px)";
+    }
+
+    function resetScroll(key, trackId) {
+      scrollStates[key].y = 0;
+      scrollStates[key].dir = 1;
+      scrollStates[key].pause = 25;
+      var tr = document.getElementById(trackId);
+      if (tr) tr.style.transform = "translateY(0px)";
+    }
+
+    function checkReminderOverlay(currentMinutes) {
+      if (!appData || !appData.pengingat) return;
+      var overlay = document.getElementById("reminder-overlay");
+      if (!overlay) return;
+
+      var activeReminder = null;
+      appData.pengingat.forEach(function (item) {
+        var start = parseTimeToMinutes(item.Jam_Mulai);
+        var end = parseTimeToMinutes(item.Jam_Selesai);
+        if (start !== null && end !== null && currentMinutes >= start && currentMinutes < end) {
+          activeReminder = item;
+        }
+      });
+
+      if (activeReminder) {
+        setText("rem-title", activeReminder.Nama_Agenda);
+        setText("rem-message", activeReminder.Pesan_Banner_Layar);
+        var card = document.getElementById("reminder-card-box");
+        if (card) {
+          var tema = String(activeReminder.Warna_Tema || "").toLowerCase();
+          card.style.background = tema === "biru" ? "#1E3A8A" : tema === "merah" ? "#7F1D1D" : "#0F766E";
+        }
+        overlay.style.display = "flex";
+      } else {
+        overlay.style.display = "none";
+      }
+    }
+
+    function parseTimeToMinutes(str) {
+      if (!str || String(str).indexOf(":") === -1) return null;
+      var parts = String(str).split(":");
+      return parseInt(parts[0], 10) * 60 + parseInt(parts[1], 10);
+    }
+
+    async function fetchData() {
+      try {
+        var resp = await fetch(API_BASE + "/api/public/tv-signage?_t=" + Date.now());
+        var data = await resp.json();
+        if (!data || !data.success) throw new Error((data && data.message) || "Gagal memuat data TV");
+
+        var isFirstLoad = !appData;
+        appData = data;
+        applySettings();
+        renderTopBanner();
+        renderTataNilai();
+        renderTicker();
+        renderBottomTable();
+
+        var newSig = JSON.stringify((appData.media || []).map(function (m) { return m.Link_Drive_Atau_YouTube + "|" + m.Mute_Audio; }));
+        if (isFirstLoad) {
+          renderProfilSlide();
+          lastMediaSignature = newSig;
+          playNextVideo();
+        } else if (newSig !== lastMediaSignature) {
+          lastMediaSignature = newSig;
+          mediaIdx = 0;
+          playNextVideo();
+        }
+
+        var refreshMin = Math.max(1, parseInt((appData.pengaturan && appData.pengaturan.Interval_Refresh_Menit) || "1", 10));
+        if (refreshTimer) clearInterval(refreshTimer);
+        refreshTimer = setInterval(fetchData, refreshMin * 60 * 1000);
+      } catch (err) {
+        if (!appData) {
+          setHtml("profil-stage",
+            '<div class="profil-badge">KONEKSI</div>' +
+            '<div class="profil-judul">Menghubungkan ke Server...</div>' +
+            '<div class="profil-isi">' + escHtml(err.message || "Mencoba ulang otomatis...") + "</div>"
+          );
+          setTimeout(fetchData, 8000);
+        }
+      }
+    }
+
+    function applySettings() {
+      var cfg = (appData && appData.pengaturan) || {};
+      if (cfg.Nama_Instansi_Atas) setText("txt-instansi", cfg.Nama_Instansi_Atas);
+      if (cfg.Nama_Puskesmas) setText("txt-puskesmas", cfg.Nama_Puskesmas);
+      if (cfg.Alamat_Puskesmas) setText("txt-alamat", cfg.Alamat_Puskesmas);
+      if (cfg.Warna_Utama) document.documentElement.style.setProperty("--primary", cfg.Warna_Utama);
+      if (cfg.Warna_Sekunder) document.documentElement.style.setProperty("--primary-dark", cfg.Warna_Sekunder);
+
+      setLogoImg("logo-kiri", cfg.Link_Logo_Kiri || "./assets/logo-pemkab-sintang.png");
+      setLogoImg("logo-kanan", cfg.Link_Logo_Kanan || "./assets/logo-puskesmas.png");
+      setLogoImg("logo-germas", cfg.Link_Logo_Germas);
+      setLogoImg("logo-berakhlak", cfg.Link_Logo_Berakhlak);
+    }
+
+    function setLogoImg(id, url) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      if (url && String(url).trim() !== "" && String(url).indexOf("CONTOH_") === -1) {
+        el.src = convertDriveImage(url);
+        el.style.display = "block";
+      } else {
+        el.style.display = "none";
+      }
+    }
+
+    function renderTopBanner() {
+      var list = (appData && appData.runningText) || [];
+      if (list.length === 0) return;
+      var high = list.find(function (x) { return String(x.Prioritas || "").toLowerCase() === "tinggi"; }) || list[0];
+      var bannerEl = document.getElementById("top-solid-banner");
+      if (bannerEl) {
+        bannerEl.innerHTML =
+          '<span class="top-banner-tag">' + escHtml(high.Kategori_Info || "INFO") + "</span>" +
+          '<span class="top-banner-text">' + escHtml(high.Isi_Pengumuman || "") + "</span>";
+      }
+    }
+
+    function renderProfilSlide() {
+      var items = ((appData && appData.profil) || []).filter(function (p) { return p.Kategori !== "Tata Nilai"; });
+      if (items.length === 0) return;
+
+      if (profilIdx >= items.length) profilIdx = 0;
+      var current = items[profilIdx];
+
+      setText("profil-counter", (profilIdx + 1) + " / " + items.length);
+      setHtml("profil-stage",
+        '<div class="profil-badge">' + escHtml(current.Kategori) + "</div>" +
+        '<div class="profil-judul">' + escHtml(current.Judul) + "</div>" +
+        '<div class="profil-isi">' + escHtml(current.Isi_Teks) + "</div>"
+      );
+
+      var dotsHtml = items.map(function (_, i) {
+        return '<div class="dot ' + (i === profilIdx ? "active" : "") + '"></div>';
+      }).join("");
+      setHtml("profil-dots", dotsHtml);
+
+      profilIdx = (profilIdx + 1) % items.length;
+    }
+
+    function renderTataNilai() {
+      var nilaiItems = ((appData && appData.profil) || []).filter(function (p) { return p.Kategori === "Tata Nilai"; });
+      var html = nilaiItems.map(function (n) {
+        return '<div class="nilai-item"><strong>' + escHtml(n.Judul) + "</strong><span>" + escHtml(n.Isi_Teks) + "</span></div>";
+      }).join("");
+      setHtml("tata-nilai-list", html);
+      resetScroll("nilai", "nilai-track");
+    }
+
+    function getValidMedia() {
+      return ((appData && appData.media) || []).filter(function (m) {
+        var url = String(m.Link_Drive_Atau_YouTube || "").trim();
+        return url !== "" && url.indexOf("CONTOH_") === -1;
+      });
+    }
+
+    function destroyYtPlayer() {
+      if (ytPlayer && typeof ytPlayer.destroy === "function") {
+        try { ytPlayer.destroy(); } catch (e) {}
+      }
+      ytPlayer = null;
+    }
+
+    function initYouTubePlayer(cfg) {
+      destroyYtPlayer();
+      setHtml("media-stage", '<div id="yt-player-container" style="width:100%;height:100%;"></div>');
+
+      // Browser TV modern wajib start muted pada autoplay pertama jika user belum klik tombol remote
+      var startMuted = (forceMuted || cfg.isMuted === 1 || !userUnlockedSound) ? 1 : 0;
+
+      ytPlayer = new YT.Player("yt-player-container", {
+        width: "100%",
+        height: "100%",
+        videoId: cfg.videoId,
+        playerVars: {
+          autoplay: 1,
+          mute: startMuted,
+          controls: 1,
+          rel: 0,
+          modestbranding: 1,
+          playsinline: 1,
+          listType: cfg.listId ? "playlist" : undefined,
+          list: cfg.listId || undefined
+        },
+        events: {
+          onReady: function (event) {
+            if (startMuted === 1) {
+              event.target.mute();
+            } else {
+              event.target.unMute();
+              event.target.setVolume(100);
+            }
+            event.target.playVideo();
+          },
+          onStateChange: function (event) {
+            if (event.data === 0) {
+              advanceVideo();
+            }
+          },
+          onError: function () {
+            mediaTimer = setTimeout(advanceVideo, 4000);
+          }
+        }
+      });
+    }
+
+    function advanceVideo() {
+      if (mediaTimer) clearTimeout(mediaTimer);
+      var list = getValidMedia();
+      if (list.length === 0) return;
+      mediaIdx = (mediaIdx + 1) % list.length;
+      playNextVideo();
+    }
+
+    function playNextVideo() {
+      if (mediaTimer) clearTimeout(mediaTimer);
+      destroyYtPlayer();
+
+      var list = getValidMedia();
+      if (list.length === 0) {
+        setText("media-badge", "GALERI EDUKASI");
+        setText("media-caption", "Belum ada media aktif");
+        setHtml("media-stage",
+          '<div style="text-align:center;padding:2vw;color:#94A3B8;">' +
+          '<div style="font-size:1.3vw;font-weight:700;color:#5EEAD4;margin-bottom:8px;">Siap Memutar Video &amp; Poster Edukasi</div>' +
+          '<div style="font-size:0.9vw;">Tambahkan link YouTube atau Poster melalui menu <b>TV Informasi</b> di Sidebar SIMPEG.</div>' +
+          "</div>"
+        );
+        return;
+      }
+
+      if (mediaIdx >= list.length) mediaIdx = 0;
+      var item = list[mediaIdx];
+      var url = String(item.Link_Drive_Atau_YouTube || "").trim();
+      var isYt = url.indexOf("youtube.com") !== -1 || url.indexOf("youtu.be") !== -1;
+
+      setText("media-caption", item.Judul_Konten || "Edukasi Kesehatan Puskesmas Mensiku");
+
+      if (isYt) {
+        var ytInfo = extractYouTubeInfo(url);
+        var isMuted = String(item.Mute_Audio || "").toLowerCase() === "ya" ? 1 : 0;
+        setText("media-badge", "VIDEO " + (mediaIdx + 1) + " / " + list.length);
+        var cfg = { videoId: ytInfo.videoId, listId: ytInfo.listId, isMuted: isMuted };
+        if (ytApiReady && window.YT && window.YT.Player) {
+          initYouTubePlayer(cfg);
+        } else {
+          pendingYtConfig = cfg;
+        }
+      } else {
+        // Poster / Foto Gambar
+        setText("media-badge", "POSTER " + (mediaIdx + 1) + " / " + list.length);
+        var imgUrl = convertDriveImage(url);
+        setHtml("media-stage", '<img class="slide-image" src="' + escHtml(imgUrl) + '" alt="' + escHtml(item.Judul_Konten) + '">');
+        var durSec = Math.max(8, Number(item.Durasi_Detik || 20));
+        mediaTimer = setTimeout(advanceVideo, durSec * 1000);
+      }
+    }
+
+    function renderBottomTable() {
+      var puslingRows = (appData && appData.pusling) || [];
+      var showMode = (bottomMode === 1 && puslingRows.length > 0) ? 1 : 0;
+
+      if (showMode === 0) {
+        setText("bottom-table-title", "Jenis Layanan & Kuota Antrean Hari Ini");
+        setText("bottom-table-badge", "REAL-TIME KUOTA");
+        setHtml("bottom-table-header-wrap",
+          "<table><thead><tr>" +
+          '<th style="width:36%;">Layanan / Klaster ILP</th>' +
+          '<th style="width:26%;">Petugas Jaga</th>' +
+          '<th style="width:22%;">Sisa Kuota</th>' +
+          '<th style="width:16%;">Status</th>' +
+          "</tr></thead></table>"
+        );
+
+        var rows = (appData && appData.layanan) || [];
+        var html =
+          "<table><tbody>" +
+          rows.map(function (r) {
+            var total = parseInt(r.Kuota_Harian, 10) || 1;
+            var sisa = parseInt(r.Sisa_Kuota, 10);
+            if (isNaN(sisa)) sisa = total;
+            var pct = Math.max(0, Math.min(100, Math.round((sisa / total) * 100)));
+            var statusClass = "bg-buka";
+            var stLower = String(r.Status_Layanan || "").toLowerCase();
+            if (stLower.indexOf("penuh") !== -1 || stLower.indexOf("tutup") !== -1) statusClass = "bg-penuh";
+            else if (stLower.indexOf("siaga") !== -1) statusClass = "bg-siaga";
+
+            return "<tr>" +
+              '<td style="width:36%;"><span class="poli-name">' + escHtml(r.Nama_Layanan) + '</span><span class="klaster-sub">' + escHtml(r.Klaster_ILP) + " &bull; " + escHtml(r.Jam_Layanan) + "</span></td>" +
+              '<td style="width:26%;">' + escHtml(r.Petugas_Jaga || "-") + "</td>" +
+              '<td style="width:22%;"><strong>' + (total >= 900 ? "Tanpa Batas" : sisa + " / " + total) + "</strong>" +
+              (total < 900 ? '<div class="kuota-bar-wrap"><div class="kuota-bar-fill" style="width:' + pct + '%;background:' + (pct <= 15 ? "#EF4444" : "#10B981") + ';"></div></div>' : "") +
+              "</td>" +
+              '<td style="width:16%;"><span class="badge-table ' + statusClass + '">' + escHtml(r.Status_Layanan || "Buka") + "</span></td>" +
+              "</tr>";
+          }).join("") +
+          "</tbody></table>";
+        setHtml("bottom-table-container", html);
+      } else {
+        setText("bottom-table-title", "Jadwal Puskesmas Keliling (Pusling) & Luar Gedung");
+        setText("bottom-table-badge", "JADWAL LAPANGAN");
+        setHtml("bottom-table-header-wrap",
+          "<table><thead><tr>" +
+          '<th style="width:22%;">Hari / Tanggal</th>' +
+          '<th style="width:28%;">Desa &amp; Lokasi</th>' +
+          '<th style="width:34%;">Jenis Pelayanan</th>' +
+          '<th style="width:16%;">Jam</th>' +
+          "</tr></thead></table>"
+        );
+
+        var html2 =
+          "<table><tbody>" +
+          puslingRows.map(function (r) {
+            return "<tr>" +
+              '<td style="width:22%;"><strong>' + escHtml(r.Hari_Tanggal) + "</strong></td>" +
+              '<td style="width:28%;"><span class="poli-name">' + escHtml(r.Desa_Tujuan) + '</span><span class="klaster-sub">' + escHtml(r.Lokasi_Kegiatan) + "</span></td>" +
+              '<td style="width:34%;">' + escHtml(r.Jenis_Pelayanan) + (r.Tim_Pelaksana ? '<span class="klaster-sub">' + escHtml(r.Tim_Pelaksana) + "</span>" : "") + "</td>" +
+              '<td style="width:16%;"><span class="badge-table bg-buka">' + escHtml(r.Jam_Mulai) + "</span></td>" +
+              "</tr>";
+          }).join("") +
+          "</tbody></table>";
+        setHtml("bottom-table-container", html2);
+      }
+      resetScroll("table", "table-track");
+    }
+
+    function renderTicker() {
+      var list = (appData && appData.runningText) || [];
+      if (list.length === 0) return;
+
+      var html = list.map(function (item) {
+        return '<span class="ticker-item"><span>' + escHtml(item.Kategori_Info) + "</span>" + escHtml(item.Isi_Pengumuman) + "</span>";
+      }).join("");
+      setHtml("ticker-content", html);
+
+      var tickerEl = document.getElementById("ticker-content");
+      if (tickerEl) {
+        var speed = ((appData.pengaturan && appData.pengaturan.Kecepatan_Running_Text) || "Normal").toLowerCase();
+        var dur = speed === "lambat" ? "95s" : speed === "cepat" ? "45s" : "70s";
+        tickerEl.style.animationDuration = dur;
+      }
+    }
+
+    function convertDriveImage(url) {
+      if (!url) return "";
+      var str = String(url).trim();
+      var m = str.match(/\/d\/([a-zA-Z0-9_-]+)/) || str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m && m[1] ? "https://drive.google.com/thumbnail?id=" + m[1] + "&sz=w1000" : str;
+    }
+
+    function extractYouTubeInfo(url) {
+      var res = { videoId: "", listId: "" };
+      if (!url) return res;
+      var str = String(url).trim();
+      var m = str.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([a-zA-Z0-9_-]{11})/);
+      if (m && m[1]) res.videoId = m[1];
+      var ml = str.match(/[?&]list=([a-zA-Z0-9_-]+)/);
+      if (ml && ml[1]) res.listId = ml[1];
+      return res;
+    }
+
+    window.addEventListener("load", function () {
+      updateAudioBtnLabel();
+      fetchData();
+      requestTvWakeLock();
+
+      setInterval(function () {
+        if (appData) renderProfilSlide();
+      }, 12000);
+
+      setInterval(function () {
+        if (appData) {
+          bottomMode = bottomMode === 0 ? 1 : 0;
+          renderBottomTable();
+        }
+      }, 25000);
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") requestTvWakeLock();
+    });
+  </script>
+</body>
+</html>
