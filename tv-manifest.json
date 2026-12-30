@@ -5,8 +5,8 @@
   "start_url": "./tv.html",
   "display": "fullscreen",
   "orientation": "landscape",
-  "background_color": "#0B1120",
-  "theme_color": "#0D9488",
+  "background_color": "#EAF4FF",
+  "theme_color": "#0284C7",
   "icons": [
     {
       "src": "./assets/logo-puskesmas.png",

@@ -16,11 +16,29 @@
  */
 (function () {
   var TV_PIN_SESSION_KEY = "simpeg_mensiku_tv_pin_v1";
+  var TV_MY_ROOM_KEY = "simpeg_mensiku_my_room_v1";
+  var TV_USE_PREFIX_KEY = "simpeg_mensiku_use_prefix_v1";
+  var queueSyncTimer = null;
+
+  var DEFAULT_ROOMS_FALLBACK = [
+    { code: "LOKET", prefix: "A", name: "Loket Pendaftaran", currentNumber: 0, lastTicket: "-" },
+    { code: "UMUM", prefix: "B", name: "Poli Umum & Lansia", currentNumber: 0, lastTicket: "-" },
+    { code: "KIA", prefix: "C", name: "Poli KIA, KB & Imunisasi", currentNumber: 0, lastTicket: "-" },
+    { code: "ANAK", prefix: "D", name: "Poli Anak & MTBS", currentNumber: 0, lastTicket: "-" },
+    { code: "GIGI", prefix: "E", name: "Poli Gigi & Mulut", currentNumber: 0, lastTicket: "-" },
+    { code: "P2P", prefix: "F", name: "Poli TBC, Paru & Sanitasi", currentNumber: 0, lastTicket: "-" },
+    { code: "CKG", prefix: "G", name: "Cek Kesehatan Gratis (CKG)", currentNumber: 0, lastTicket: "-" },
+    { code: "LAB", prefix: "H", name: "Laboratorium", currentNumber: 0, lastTicket: "-" },
+    { code: "FARMASI", prefix: "J", name: "Ruang Farmasi / Apotek", currentNumber: 0, lastTicket: "-" },
+    { code: "UGD", prefix: "U", name: "Ruang Tindakan & UGD", currentNumber: 0, lastTicket: "-" },
+  ];
+
   var tvState = {
     loaded: false,
     unlocked: false,
     isSuperAdmin: false,
     isSimpegAdmin: false,
+    queue: { rooms: DEFAULT_ROOMS_FALLBACK, lastCall: null, recentCalls: [] },
     profil: [],
     layanan: [],
     pusling: [],
@@ -103,10 +121,30 @@
     var urlDisp = document.getElementById("tv-pwa-url-display");
     if (urlDisp) urlDisp.textContent = getTvFullUrl();
 
+    // Pada layar HP (< 768px), sembunyikan Live Preview TV secara default agar fokus ke tombol Panggil Antrean
+    var prevDetails = document.getElementById("tv-live-preview-details");
+    var isMobileScreen = window.innerWidth < 768;
+    if (prevDetails && !tvState.loaded && isMobileScreen) {
+      prevDetails.removeAttribute("open");
+    }
+
     var frame = document.getElementById("tv-live-preview-iframe");
-    if (frame && (!frame.getAttribute("src") || forceReload)) {
+    var shouldLoadPreview = !prevDetails || prevDetails.hasAttribute("open");
+    if (frame && shouldLoadPreview && (!frame.getAttribute("src") || forceReload)) {
       frame.setAttribute("src", "./tv.html?preview=1&_t=" + Date.now());
     }
+    if (prevDetails && !prevDetails.dataset.boundToggle) {
+      prevDetails.dataset.boundToggle = "1";
+      prevDetails.addEventListener("toggle", function () {
+        if (prevDetails.open && frame && !frame.getAttribute("src")) {
+          frame.setAttribute("src", "./tv.html?preview=1&_t=" + Date.now());
+        }
+      });
+    }
+
+    initTvQueuePreferences();
+    renderTvQueueCaller();
+    startQueueCallerAutoSync();
 
     try {
       var res = await window.ApiClient.get("/api/tv/admin-data", { headers: tvHeaders() });
@@ -116,6 +154,7 @@
       tvState.isSuperAdmin = Boolean(res.isSuperAdmin);
       tvState.isSimpegAdmin = Boolean(res.isSimpegAdmin);
       tvState.unlocked = Boolean(res.unlocked);
+      if (res.queue) tvState.queue = res.queue;
       tvState.profil = res.profil || [];
       tvState.layanan = res.layanan || [];
       tvState.pusling = res.pusling || [];
@@ -125,6 +164,7 @@
       tvState.pengaturanList = res.pengaturanList || [];
       tvState.pegawaiOptions = res.pegawaiOptions || [];
 
+      renderTvQueueCaller();
       renderTvSummaryBadges();
       renderTvAccessState();
       if (tvState.unlocked) {
@@ -132,6 +172,178 @@
       }
     } catch (err) {
       showTvAlert("danger", err.message || "Gagal memuat modul TV Informasi");
+    }
+  };
+
+  // ==========================================================================
+  // REMOTE PEMANGGIL ANTREAN RUANGAN (BISA DARI HP DOKTER/PERAWAT TANPA PIN)
+  // ==========================================================================
+
+  function getSavedRoomCode() {
+    try { return localStorage.getItem(TV_MY_ROOM_KEY) || "UMUM"; } catch (e) { return "UMUM"; }
+  }
+
+  function initTvQueuePreferences() {
+    var prefChk = document.getElementById("tvq-use-prefix");
+    if (prefChk) {
+      try {
+        var savedPref = localStorage.getItem(TV_USE_PREFIX_KEY);
+        prefChk.checked = savedPref !== "0";
+      } catch (e) {}
+    }
+  }
+
+  window.onTvQueueRoomChange = function () {
+    var sel = document.getElementById("tvq-room-select");
+    if (sel && sel.value) {
+      try { localStorage.setItem(TV_MY_ROOM_KEY, sel.value); } catch (e) {}
+    }
+    renderTvQueueCaller();
+  };
+
+  window.onTvQueuePrefixToggle = function () {
+    var prefChk = document.getElementById("tvq-use-prefix");
+    if (prefChk) {
+      try { localStorage.setItem(TV_USE_PREFIX_KEY, prefChk.checked ? "1" : "0"); } catch (e) {}
+    }
+  };
+
+  function showQueueFeedback(type, msg) {
+    var el = document.getElementById("tvq-call-feedback");
+    if (!el) return;
+    el.className = "alert alert-" + type + " py-2 small fw-semibold mb-3";
+    el.textContent = msg;
+    el.classList.remove("d-none");
+  }
+
+  function renderTvQueueCaller() {
+    var sel = document.getElementById("tvq-room-select");
+    if (!sel) return;
+
+    var rooms = (tvState.queue && tvState.queue.rooms && tvState.queue.rooms.length)
+      ? tvState.queue.rooms
+      : DEFAULT_ROOMS_FALLBACK;
+    var savedCode = getSavedRoomCode();
+    if (!rooms.some(function (r) { return r.code === savedCode; })) {
+      savedCode = rooms[0].code;
+    }
+
+    sel.innerHTML = rooms.map(function (r) {
+      var curInfo = r.lastTicket && r.lastTicket !== "-" ? " — Saat ini: " + r.lastTicket : "";
+      return '<option value="' + tvEsc(r.code) + '"' + (r.code === savedCode ? " selected" : "") + ">" +
+        tvEsc(r.name) + " (Kode " + tvEsc(r.prefix) + ")" + tvEsc(curInfo) +
+      "</option>";
+    }).join("");
+
+    var currentRoom = rooms.find(function (r) { return r.code === savedCode; }) || rooms[0];
+    var lblEl = document.getElementById("tvq-selected-room-label");
+    var numEl = document.getElementById("tvq-current-ticket");
+    var infoEl = document.getElementById("tvq-last-tv-info");
+
+    if (lblEl) lblEl.textContent = currentRoom.name;
+    if (numEl) {
+      numEl.textContent = (currentRoom.lastTicket && currentRoom.lastTicket !== "-")
+        ? currentRoom.lastTicket
+        : "000";
+    }
+
+    var lastCall = tvState.queue && tvState.queue.lastCall;
+    if (infoEl) {
+      if (lastCall && lastCall.ticket) {
+        infoEl.textContent = "Tampil di TV: " + lastCall.ticket + " ➔ " + lastCall.roomName + " (" + (lastCall.jamWib || "") + " WIB)";
+      } else {
+        infoEl.textContent = "Belum ada panggilan antrean hari ini";
+      }
+    }
+
+    var badgesEl = document.getElementById("tvq-all-rooms-badges");
+    if (badgesEl) {
+      var active = rooms.filter(function (r) { return r.currentNumber > 0 || (r.lastTicket && r.lastTicket !== "-"); });
+      if (!active.length) {
+        badgesEl.innerHTML = '<span class="text-muted"><i class="bi bi-info-circle me-1"></i>Semua ruangan masih 0 hari ini</span>';
+      } else {
+        badgesEl.innerHTML = active.map(function (r) {
+          return '<span class="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">' +
+            tvEsc(r.name.replace(/^Poli\s+/i, "")) + ": <strong>" + tvEsc(r.lastTicket) + "</strong></span>";
+        }).join("");
+      }
+    }
+
+    var btnResetAll = document.getElementById("btn-tvq-reset-all");
+    if (btnResetAll) {
+      btnResetAll.classList.toggle("d-none", !(tvState.isSuperAdmin || tvState.isSimpegAdmin || tvState.unlocked));
+    }
+  }
+
+  window.refreshTvQueueCaller = async function () {
+    try {
+      var res = await window.ApiClient.get("/api/tv/queue");
+      if (res && res.success && res.queue) {
+        tvState.queue = res.queue;
+        renderTvQueueCaller();
+      }
+    } catch (e) {}
+  };
+
+  function startQueueCallerAutoSync() {
+    if (queueSyncTimer) clearInterval(queueSyncTimer);
+    queueSyncTimer = setInterval(function () {
+      var pageEl = document.getElementById("page-tv-informasi");
+      if (pageEl && !pageEl.classList.contains("d-none") && document.visibilityState === "visible") {
+        window.refreshTvQueueCaller();
+      }
+    }, 8000);
+  }
+
+  window.triggerTvQueueCall = async function (action) {
+    var sel = document.getElementById("tvq-room-select");
+    var roomCode = sel ? sel.value : getSavedRoomCode();
+    var prefChk = document.getElementById("tvq-use-prefix");
+    var usePrefix = prefChk ? prefChk.checked : true;
+    var customInp = document.getElementById("tvq-custom-num");
+    var patientInp = document.getElementById("tvq-patient-name");
+
+    if (action === "reset_room" && !confirm("Reset nomor antrean ruangan ini kembali ke 0?")) return;
+    if (action === "reset_all" && !confirm("Reset SELURUH nomor antrean semua poli hari ini kembali ke 0?")) return;
+
+    var customNumber = customInp ? customInp.value.trim() : "";
+    var namaPasien = patientInp ? patientInp.value.trim() : "";
+
+    if (action === "custom" && !customNumber) {
+      showQueueFeedback("warning", "Ketik nomor antrean terlebih dahulu (contoh: 14).");
+      if (customInp) customInp.focus();
+      return;
+    }
+
+    var btns = ["btn-tvq-next", "btn-tvq-recall", "btn-tvq-custom"];
+    btns.forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = true; });
+
+    try {
+      var res = await window.ApiClient.post("/api/tv/queue/call", {
+        action: action,
+        roomCode: roomCode,
+        usePrefix: usePrefix,
+        customNumber: customNumber,
+        namaPasien: namaPasien,
+      });
+
+      if (!res || !res.success) {
+        throw new Error((res && res.message) || "Gagal mengirim panggilan ke TV");
+      }
+
+      if (res.queue) tvState.queue = res.queue;
+      renderTvQueueCaller();
+
+      if (action === "next" || action === "custom") {
+        if (customInp) customInp.value = "";
+        if (patientInp) patientInp.value = "";
+      }
+
+      showQueueFeedback("success", "✅ " + (res.message || "Panggilan antrean berhasil dikirim ke TV!"));
+    } catch (err) {
+      showQueueFeedback("danger", err.message || "Gagal memanggil antrean");
+    } finally {
+      btns.forEach(function (id) { var b = document.getElementById(id); if (b) b.disabled = false; });
     }
   };
 
@@ -420,7 +632,9 @@
   function renderTvPengaturanForm() {
     var wrap = document.getElementById("tv-settings-fields");
     if (!wrap) return;
-    var editable = tvState.pengaturanList.filter(function (p) { return p.parameter !== "PIN_Edit_TV"; });
+    var editable = tvState.pengaturanList.filter(function (p) {
+      return p.parameter !== "PIN_Edit_TV" && p.parameter !== "TV_QUEUE_STATE";
+    });
     wrap.innerHTML = editable.map(function (p) {
       var inputHtml = "";
       if (p.parameter === "Kecepatan_Running_Text") {

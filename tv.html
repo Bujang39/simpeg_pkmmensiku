@@ -4,26 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>TV Informasi Pelayanan — UPTD Puskesmas Mensiku</title>
-  <meta name="theme-color" content="#0D9488">
+  <meta name="theme-color" content="#0284C7">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <link rel="icon" type="image/png" href="./assets/logo-puskesmas.png">
   <link rel="manifest" href="./tv-manifest.json">
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800;900&display=swap" rel="stylesheet">
   <script src="./config.js"></script>
   <style>
     :root {
-      --primary: #0D9488;
-      --primary-dark: #0F766E;
-      --secondary: #0F172A;
-      --bg-main: #0B1120;
-      --card-bg: #162235;
-      --border-glass: rgba(255, 255, 255, 0.15);
-      --text-main: #F8FAFC;
-      --text-muted: #CBD5E1;
-      --accent-gold: #F59E0B;
-      --danger: #EF4444;
-      --success: #10B981;
+      --primary: #0284C7;
+      --primary-dark: #1D4ED8;
+      --primary-deep: #0F3475;
+      --sky-soft: #E0F2FE;
+      --sky-lighter: #F0F9FF;
+      --bg-main: #DCEBFA;
+      --card-bg: #FFFFFF;
+      --border-card: #93C5FD;
+      --border-subtle: #DBEAFE;
+      --text-main: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --accent-gold: #FACC15;
+      --danger: #DC2626;
+      --success: #059669;
     }
 
     * {
@@ -34,7 +38,7 @@
     }
 
     body {
-      background: var(--bg-main);
+      background: linear-gradient(145deg, #CFE6FD 0%, #EAF4FF 48%, #D8EEFE 100%);
       color: var(--text-main);
       height: 100vh;
       width: 100vw;
@@ -44,17 +48,18 @@
       user-select: none;
     }
 
-    /* ================= HEADER: LOGO KIRI & KANAN OPTIMASI TV 32 INCH ================= */
+    /* ================= HEADER CERAH BIRU LAYANAN KESEHATAN (TV 32 INCH) ================= */
     header {
-      background: linear-gradient(90deg, #091326 0%, #0F172A 60%, #11223E 100%);
-      border-bottom: 2px solid var(--primary);
-      padding: 0.75vh 1.5vw;
+      background: linear-gradient(90deg, #0C2D6B 0%, #1D4ED8 52%, #0284C7 100%);
+      border-bottom: 3px solid #38BDF8;
+      padding: 0.7vh 1.4vw;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1vw;
       z-index: 10;
       flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(15, 52, 117, 0.18);
     }
 
     .brand-area {
@@ -67,29 +72,21 @@
     .logo-group {
       display: flex;
       align-items: center;
-      gap: 0.55vw;
+      gap: 0.5vw;
       flex-shrink: 0;
     }
 
     .brand-logo {
-      height: 6.2vh;
-      width: 6.2vh;
-      min-height: 38px;
-      min-width: 38px;
+      height: 6vh;
+      width: 6vh;
+      min-height: 36px;
+      min-width: 36px;
       object-fit: contain;
       background: #FFFFFF;
       border-radius: 10px;
       padding: 3px;
       flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-    }
-
-    .brand-simpeg-emblem {
-      height: 6.2vh;
-      width: auto;
-      max-width: 13vw;
-      object-fit: contain;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
     }
 
     .brand-text {
@@ -98,10 +95,10 @@
     }
 
     .brand-text .instansi {
-      font-size: clamp(11px, 0.9vw, 16px);
-      font-weight: 700;
-      color: #5EEAD4;
-      letter-spacing: 0.8px;
+      font-size: clamp(10.5px, 0.88vw, 15px);
+      font-weight: 800;
+      color: #BAE6FD;
+      letter-spacing: 0.7px;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
@@ -109,16 +106,17 @@
     }
 
     .brand-text .puskesmas {
-      font-size: clamp(18px, 1.68vw, 32px);
-      font-weight: 800;
-      line-height: 1.12;
+      font-size: clamp(18px, 1.65vw, 31px);
+      font-weight: 900;
+      line-height: 1.1;
       color: #FFFFFF;
       white-space: nowrap;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
     }
 
     .brand-text .alamat {
-      font-size: clamp(10px, 0.82vw, 15px);
-      color: #CBD5E1;
+      font-size: clamp(10px, 0.8vw, 14.5px);
+      color: #E0F2FE;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
@@ -128,60 +126,61 @@
     .header-right-cluster {
       display: flex;
       align-items: center;
-      gap: 1vw;
+      gap: 0.9vw;
       flex-shrink: 0;
     }
 
     .clock-area {
       display: flex;
       align-items: center;
-      gap: 1vw;
+      gap: 0.9vw;
       text-align: right;
       flex-shrink: 0;
     }
 
     .status-badge {
-      padding: 0.55vh 1vw;
+      padding: 0.5vh 0.95vw;
       border-radius: 999px;
       font-weight: 800;
-      font-size: clamp(10px, 0.84vw, 15px);
-      letter-spacing: 0.5px;
+      font-size: clamp(10px, 0.82vw, 14.5px);
+      letter-spacing: 0.4px;
       text-transform: uppercase;
       white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
     }
 
     .status-open {
-      background: #065F46;
-      border: 1px solid #34D399;
-      color: #ECFDF5;
+      background: #10B981;
+      border: 1.5px solid #A7F3D0;
+      color: #FFFFFF;
     }
 
     .status-closed {
-      background: #7F1D1D;
-      border: 1px solid #F87171;
-      color: #FEF2F2;
+      background: #F59E0B;
+      border: 1.5px solid #FDE68A;
+      color: #0F172A;
     }
 
     .time-box .jam {
-      font-size: clamp(20px, 2vw, 38px);
-      font-weight: 800;
+      font-size: clamp(20px, 1.95vw, 36px);
+      font-weight: 900;
       color: #FFFFFF;
       line-height: 1;
       font-variant-numeric: tabular-nums;
     }
 
     .time-box .tanggal {
-      font-size: clamp(10px, 0.82vw, 15px);
-      color: #5EEAD4;
-      font-weight: 600;
+      font-size: clamp(10px, 0.8vw, 14.5px);
+      color: #FDE047;
+      font-weight: 700;
       margin-top: 3px;
       white-space: nowrap;
     }
 
     .tv-quick-controls {
       display: flex;
-      gap: 6px;
-      opacity: 0.32;
+      gap: 5px;
+      opacity: 0.45;
       transition: opacity 0.25s;
     }
     .tv-quick-controls:hover,
@@ -190,8 +189,8 @@
     }
 
     .tv-ctrl-btn {
-      background: rgba(15, 118, 110, 0.65);
-      border: 1px solid #5EEAD4;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.6);
       color: #FFFFFF;
       border-radius: 8px;
       padding: 5px 9px;
@@ -200,33 +199,33 @@
       cursor: pointer;
     }
     .tv-ctrl-btn:focus {
-      outline: 3px solid #FCD34D;
+      outline: 3px solid #FACC15;
       opacity: 1;
     }
 
-    /* ================= TOP ANNOUNCEMENT BANNER ================= */
+    /* ================= TOP ANNOUNCEMENT BANNER CERAH ================= */
     .top-solid-banner {
-      background: var(--primary-dark);
+      background: linear-gradient(90deg, #0369A1 0%, #0284C7 50%, #0369A1 100%);
       color: #FFFFFF;
-      padding: 0.6vh 1.6vw;
-      border-bottom: 2px solid #5EEAD4;
+      padding: 0.52vh 1.5vw;
+      border-bottom: 2px solid #7DD3FC;
       display: flex;
       align-items: center;
-      gap: 0.9vw;
-      font-size: clamp(12px, 0.96vw, 18px);
+      gap: 0.8vw;
+      font-size: clamp(11.5px, 0.92vw, 17px);
       font-weight: 700;
-      letter-spacing: 0.2px;
+      letter-spacing: 0.15px;
       z-index: 9;
       flex-shrink: 0;
     }
 
     .top-banner-tag {
-      background: #0F172A;
-      color: #FCD34D;
+      background: #FACC15;
+      color: #0F172A;
       padding: 2px 10px;
       border-radius: 6px;
-      font-size: clamp(10px, 0.8vw, 14px);
-      font-weight: 800;
+      font-size: clamp(9.5px, 0.76vw, 13.5px);
+      font-weight: 900;
       text-transform: uppercase;
       white-space: nowrap;
     }
@@ -241,60 +240,185 @@
     main {
       flex: 1;
       min-height: 0;
-      padding: 1.1vh 1.3vw;
+      padding: 1vh 1.2vw;
       display: grid;
-      grid-template-columns: 33% 65.6%;
-      gap: 1.4%;
+      grid-template-columns: 33.5% 65.2%;
+      gap: 1.3%;
     }
 
     .panel {
       background: var(--card-bg);
-      border: 1px solid var(--border-glass);
-      border-radius: 16px;
-      padding: 1.3vh 1.15vw;
+      border: 1.5px solid var(--border-card);
+      border-radius: 15px;
+      padding: 1.05vh 1.05vw;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       min-height: 0;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+      box-shadow: 0 6px 18px rgba(15, 52, 117, 0.08);
     }
 
     .panel-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: clamp(12px, 1.04vw, 19px);
+      font-size: clamp(11px, 0.95vw, 17px);
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: #5EEAD4;
-      padding-bottom: 0.7vh;
-      margin-bottom: 0.85vh;
-      border-bottom: 1px solid var(--border-glass);
+      letter-spacing: 0.4px;
+      color: #0369A1;
+      padding-bottom: 0.55vh;
+      margin-bottom: 0.65vh;
+      border-bottom: 2px solid var(--border-subtle);
       flex-shrink: 0;
     }
 
     .pill-tag {
-      font-size: clamp(10px, 0.74vw, 13px);
-      background: var(--primary-dark);
-      color: #FFFFFF;
-      padding: 2px 10px;
+      font-size: clamp(9.5px, 0.7vw, 12.5px);
+      background: var(--sky-soft);
+      color: #0369A1;
+      border: 1px solid #7DD3FC;
+      padding: 2px 9px;
       border-radius: 99px;
-      font-weight: 700;
+      font-weight: 800;
     }
 
-    /* ================= LEFT COLUMN ================= */
+    /* ================= LEFT COLUMN: 1. ANTREAN + 2. IDENTITAS (SETENGAH) + 3. TATA NILAI ================= */
     .left-col {
       display: flex;
       flex-direction: column;
-      gap: 1.2vh;
+      gap: 0.95vh;
       height: 100%;
       min-height: 0;
     }
 
-    .visi-misi-box {
-      flex: 1;
+    /* 1. SLOT NOMOR ANTREAN PELAYANAN */
+    .antrean-box {
+      flex: 1.08;
+      background: linear-gradient(180deg, #F0F9FF 0%, #FFFFFF 65%, #EFF6FF 100%);
+      border: 2px solid #38BDF8;
       justify-content: space-between;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+
+    .antrean-box.calling-flash {
+      border-color: #2563EB;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25), 0 10px 25px rgba(29, 78, 216, 0.22);
+      animation: pulseQueueCard 1s ease-in-out 5;
+    }
+
+    .antrean-live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10B981;
+      margin-right: 5px;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+    }
+
+    .antrean-main-display {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
+      border: 1.5px solid #93C5FD;
+      border-radius: 12px;
+      padding: 0.7vh 0.8vw;
+      min-height: 0;
+    }
+
+    .antrean-sub-label {
+      font-size: clamp(9.5px, 0.74vw, 13px);
+      font-weight: 800;
+      color: #0369A1;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .antrean-big-number {
+      font-size: clamp(28px, 3.05vw, 56px);
+      font-weight: 900;
+      color: #1D4ED8;
+      line-height: 1.05;
+      letter-spacing: 1px;
+      margin: 0.2vh 0;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 6px rgba(29, 78, 216, 0.14);
+    }
+
+    .antrean-room-pill {
+      background: linear-gradient(90deg, #1D4ED8, #0284C7);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: clamp(11px, 0.92vw, 16.5px);
+      padding: 0.32vh 0.95vw;
+      border-radius: 999px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+
+    .antrean-patient-name {
+      font-size: clamp(10px, 0.8vw, 14px);
+      font-weight: 700;
+      color: #0F172A;
+      margin-top: 0.25vh;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .antrean-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4vw;
+      margin-top: 0.55vh;
+      flex-shrink: 0;
+    }
+
+    .antrean-mini-item {
+      background: #FFFFFF;
+      border: 1px solid #BAE6FD;
+      border-radius: 8px;
+      padding: 0.3vh 0.4vw;
+      text-align: center;
+      min-width: 0;
+    }
+
+    .antrean-mini-room {
+      font-size: clamp(8.5px, 0.64vw, 11px);
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .antrean-mini-num {
+      font-size: clamp(11px, 0.86vw, 15px);
+      font-weight: 900;
+      color: #0284C7;
+      line-height: 1.15;
+    }
+
+    /* 2. KOTAK IDENTITAS & KOMITMEN (DIPERKECIL ~SETENGAH & PADAT RAPI) */
+    .visi-misi-box {
+      flex: 0.62;
+      padding: 0.85vh 1vw;
+      justify-content: space-between;
+    }
+
+    .visi-misi-box .panel-title {
+      padding-bottom: 0.4vh;
+      margin-bottom: 0.45vh;
+      font-size: clamp(10.5px, 0.88vw, 15.5px);
     }
 
     .profil-slide-content {
@@ -302,58 +426,74 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
-      animation: fadeIn 0.55s ease;
+      min-height: 0;
+      overflow: hidden;
+      animation: fadeIn 0.45s ease;
+    }
+
+    .profil-head-inline {
+      display: flex;
+      align-items: center;
+      gap: 0.5vw;
+      margin-bottom: 0.35vh;
+      flex-wrap: nowrap;
     }
 
     .profil-badge {
       display: inline-block;
-      width: fit-content;
-      background: var(--primary);
+      background: #0284C7;
       color: #FFFFFF;
       font-weight: 800;
-      font-size: clamp(11px, 0.85vw, 15px);
-      padding: 0.3vh 0.85vw;
-      border-radius: 7px;
-      margin-bottom: 0.8vh;
+      font-size: clamp(9.5px, 0.72vw, 12.5px);
+      padding: 2px 8px;
+      border-radius: 5px;
       text-transform: uppercase;
+      flex-shrink: 0;
     }
 
     .profil-judul {
-      font-size: clamp(14px, 1.25vw, 23px);
+      font-size: clamp(12px, 0.98vw, 17.5px);
       font-weight: 800;
-      color: #FCD34D;
-      margin-bottom: 0.55vh;
+      color: #1D4ED8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .profil-isi {
-      font-size: clamp(13px, 1.14vw, 21px);
-      line-height: 1.48;
+      font-size: clamp(11px, 0.88vw, 15.5px);
+      line-height: 1.36;
       font-weight: 600;
-      color: #F8FAFC;
+      color: #1E293B;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .dots-indicator {
       display: flex;
-      gap: 6px;
-      margin-top: 0.7vh;
+      gap: 5px;
+      margin-top: 0.4vh;
       flex-shrink: 0;
     }
 
     .dot {
-      height: 6px;
-      width: 15px;
+      height: 5px;
+      width: 13px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.25);
+      background: #CBD5E1;
       transition: all 0.3s;
     }
 
     .dot.active {
-      width: 28px;
-      background: #5EEAD4;
+      width: 24px;
+      background: #0284C7;
     }
 
+    /* 3. TATA NILAI PELAYANAN */
     .tata-nilai-box {
-      flex: 1.15;
+      flex: 0.95;
     }
 
     .scroll-viewport {
@@ -370,46 +510,49 @@
     .nilai-list {
       display: flex;
       flex-direction: column;
-      gap: 0.75vh;
-      padding-bottom: 1vh;
+      gap: 0.65vh;
+      padding-bottom: 0.8vh;
     }
 
     .nilai-item {
-      background: #0F172A;
-      border-left: 4px solid #14B8A6;
-      padding: 0.75vh 0.85vw;
+      background: var(--sky-lighter);
+      border: 1px solid #BAE6FD;
+      border-left: 4px solid #0284C7;
+      padding: 0.6vh 0.75vw;
       border-radius: 8px;
     }
 
     .nilai-item strong {
-      color: #5EEAD4;
-      font-size: clamp(12px, 0.96vw, 18px);
+      color: #0369A1;
+      font-size: clamp(11px, 0.88vw, 16px);
       display: block;
-      margin-bottom: 2px;
+      margin-bottom: 1px;
     }
 
     .nilai-item span {
-      color: #E2E8F0;
-      font-size: clamp(11px, 0.86vw, 16px);
-      line-height: 1.35;
+      color: #334155;
+      font-size: clamp(10.5px, 0.8vw, 14.5px);
+      line-height: 1.32;
       display: block;
+      font-weight: 500;
     }
 
     /* ================= RIGHT COLUMN: VIDEO YOUTUBE + TABEL KUOTA/PUSLING ================= */
     .right-col {
       display: flex;
       flex-direction: column;
-      gap: 1.2vh;
+      gap: 1vh;
       height: 100%;
       min-height: 0;
     }
 
     .media-box {
-      flex: 1.82;
+      flex: 1.76;
       padding: 0;
       position: relative;
-      background: #000000;
-      border: 2px solid rgba(94, 234, 212, 0.38);
+      background: #0F172A;
+      border: 2.5px solid #38BDF8;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.16);
     }
 
     .media-stage {
@@ -420,7 +563,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background: #000000;
+      background: #0F172A;
     }
 
     .media-stage iframe,
@@ -433,31 +576,31 @@
 
     .media-type-badge {
       position: absolute;
-      top: 1.1vh;
-      right: 1.1vw;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid #5EEAD4;
-      padding: 0.35vh 0.85vw;
+      top: 1vh;
+      right: 1vw;
+      background: rgba(2, 132, 199, 0.92);
+      border: 1px solid #BAE6FD;
+      padding: 0.32vh 0.8vw;
       border-radius: 7px;
-      font-size: clamp(10px, 0.8vw, 14px);
+      font-size: clamp(10px, 0.78vw, 13.5px);
       font-weight: 800;
-      color: #5EEAD4;
+      color: #FFFFFF;
       z-index: 5;
       pointer-events: none;
     }
 
     .media-title-caption {
       position: absolute;
-      left: 1.1vw;
-      bottom: 1.1vh;
-      max-width: 72%;
-      background: rgba(15, 23, 42, 0.85);
-      border-left: 3px solid #FCD34D;
-      padding: 0.4vh 0.85vw;
+      left: 1vw;
+      bottom: 1vh;
+      max-width: 74%;
+      background: rgba(15, 23, 42, 0.86);
+      border-left: 4px solid #38BDF8;
+      padding: 0.38vh 0.85vw;
       border-radius: 6px;
-      font-size: clamp(11px, 0.84vw, 15px);
+      font-size: clamp(10.5px, 0.82vw, 14.5px);
       font-weight: 700;
-      color: #F8FAFC;
+      color: #FFFFFF;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -466,7 +609,7 @@
     }
 
     .info-bottom-box {
-      flex: 0.98;
+      flex: 1.02;
     }
 
     table {
@@ -476,35 +619,42 @@
 
     th {
       text-align: left;
-      font-size: clamp(10px, 0.8vw, 14px);
+      font-size: clamp(9.5px, 0.76vw, 13.5px);
       text-transform: uppercase;
-      color: #94A3B8;
+      color: #1E40AF;
+      font-weight: 800;
       padding: 0.5vh 0.6vw;
-      border-bottom: 1px solid var(--border-glass);
-      background: var(--card-bg);
+      border-bottom: 2px solid #BFDBFE;
+      background: #EFF6FF;
     }
 
     td {
-      padding: 0.65vh 0.6vw;
-      font-size: clamp(11.5px, 0.92vw, 17px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 0.58vh 0.6vw;
+      font-size: clamp(11px, 0.88vw, 16px);
+      color: #1E293B;
+      border-bottom: 1px solid #E2E8F0;
       vertical-align: middle;
     }
 
+    tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
     .poli-name {
-      font-weight: 700;
-      color: #FFFFFF;
+      font-weight: 800;
+      color: #0F172A;
     }
 
     .klaster-sub {
-      font-size: clamp(10px, 0.76vw, 14px);
-      color: #5EEAD4;
+      font-size: clamp(9.5px, 0.73vw, 13px);
+      color: #0284C7;
+      font-weight: 600;
       display: block;
     }
 
     .kuota-bar-wrap {
       width: 100%;
-      background: rgba(255, 255, 255, 0.14);
+      background: #E2E8F0;
       height: 6px;
       border-radius: 99px;
       overflow: hidden;
@@ -521,23 +671,23 @@
     .badge-table {
       padding: 3px 9px;
       border-radius: 6px;
-      font-size: clamp(10px, 0.76vw, 14px);
+      font-size: clamp(9.5px, 0.74vw, 13px);
       font-weight: 800;
       display: inline-block;
       text-align: center;
       white-space: nowrap;
     }
 
-    .bg-buka { background: #065F46; color: #ECFDF5; border: 1px solid #34D399; }
-    .bg-penuh { background: #7F1D1D; color: #FEF2F2; border: 1px solid #F87171; }
-    .bg-siaga { background: #78350F; color: #FFFBEB; border: 1px solid #FBBF24; }
+    .bg-buka { background: #DCFCE7; color: #166534; border: 1px solid #86EFAC; }
+    .bg-penuh { background: #FEE2E2; color: #991B1B; border: 1px solid #FCA5A5; }
+    .bg-siaga { background: #FEF3C7; color: #92400E; border: 1px solid #FCD34D; }
 
-    /* ================= FOOTER RUNNING TEXT ================= */
+    /* ================= FOOTER RUNNING TEXT CERAH BIRU ================= */
     footer {
-      height: 5.6vh;
-      min-height: 36px;
-      background: var(--primary-dark);
-      border-top: 2px solid #5EEAD4;
+      height: 5.4vh;
+      min-height: 35px;
+      background: linear-gradient(90deg, #1E40AF 0%, #0284C7 100%);
+      border-top: 2.5px solid #38BDF8;
       display: flex;
       align-items: center;
       overflow: hidden;
@@ -547,24 +697,23 @@
     }
 
     .ticker-label {
-      background: #0F172A;
-      color: #FCD34D;
-      font-weight: 800;
-      font-size: clamp(11px, 0.92vw, 17px);
+      background: #FACC15;
+      color: #0F172A;
+      font-weight: 900;
+      font-size: clamp(11px, 0.9vw, 16.5px);
       height: 100%;
-      padding: 0 1.4vw;
+      padding: 0 1.35vw;
       display: flex;
       align-items: center;
       white-space: nowrap;
       z-index: 10;
-      border-right: 2px solid #5EEAD4;
+      border-right: 2px solid #FFFFFF;
     }
 
     .ticker-wrap {
       flex: 1;
       overflow: hidden;
       white-space: nowrap;
-      background: var(--primary-dark);
       height: 100%;
       display: flex;
       align-items: center;
@@ -575,30 +724,117 @@
       display: inline-block;
       padding-left: 100%;
       animation: ticker 70s linear infinite;
-      font-size: clamp(13px, 1.04vw, 19px);
-      font-weight: 600;
+      font-size: clamp(12.5px, 1.02vw, 18.5px);
+      font-weight: 700;
       color: #FFFFFF;
     }
 
     .ticker-item {
-      margin-right: 5vw;
+      margin-right: 4.8vw;
     }
 
     .ticker-item span {
-      background: #0F172A;
+      background: #FFFFFF;
       padding: 2px 9px;
-      border-radius: 4px;
+      border-radius: 5px;
       margin-right: 8px;
-      font-size: clamp(10.5px, 0.84vw, 15px);
-      color: #5EEAD4;
+      font-size: clamp(10px, 0.8vw, 14.5px);
+      color: #1E40AF;
+      font-weight: 800;
+    }
+
+    /* ================= POPUP PANGGILAN ANTREAN REAL-TIME ================= */
+    #queue-call-popup {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 850;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    #queue-call-popup.show {
+      opacity: 1;
+    }
+
+    .queue-popup-card {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F0F9FF 100%);
+      border: 4px solid #0284C7;
+      border-radius: 26px;
+      padding: 3.5vh 4.5vw;
+      min-width: 48vw;
+      max-width: 78vw;
+      text-align: center;
+      box-shadow: 0 25px 65px rgba(15, 23, 42, 0.45), 0 0 0 8px rgba(56, 189, 248, 0.3);
+      transform: scale(0.92);
+      transition: transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    #queue-call-popup.show .queue-popup-card {
+      transform: scale(1);
+    }
+
+    .queue-popup-header {
+      display: inline-block;
+      background: #FEF08A;
+      color: #1E3A8A;
+      border: 1.5px solid #FACC15;
+      font-weight: 900;
+      font-size: clamp(14px, 1.25vw, 22px);
+      padding: 0.5vh 1.4vw;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 1.4vh;
+    }
+
+    .queue-popup-number {
+      font-size: clamp(54px, 7.2vw, 132px);
+      font-weight: 900;
+      color: #1D4ED8;
+      line-height: 1;
+      letter-spacing: 2px;
+      margin: 0.6vh 0 1.2vh;
+      text-shadow: 0 4px 14px rgba(29, 78, 216, 0.18);
+    }
+
+    .queue-popup-patient {
+      font-size: clamp(18px, 1.8vw, 32px);
+      font-weight: 800;
+      color: #0F172A;
+      margin-bottom: 1.4vh;
+    }
+
+    .queue-popup-dest-label {
+      font-size: clamp(12px, 1vw, 18px);
       font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 0.6vh;
+    }
+
+    .queue-popup-room {
+      display: inline-block;
+      background: linear-gradient(90deg, #1D4ED8 0%, #0284C7 100%);
+      color: #FFFFFF;
+      font-size: clamp(22px, 2.3vw, 42px);
+      font-weight: 900;
+      padding: 1vh 2.4vw;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
     }
 
     /* ================= OVERLAY PENGINGAT JADWAL (APEL / ISTIRAHAT) ================= */
     #reminder-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.96);
+      background: rgba(15, 23, 42, 0.92);
       z-index: 999;
       display: none;
       flex-direction: column;
@@ -609,17 +845,17 @@
     }
 
     .reminder-card {
-      background: #0F766E;
-      border: 3px solid #5EEAD4;
+      background: linear-gradient(135deg, #1D4ED8, #0284C7);
+      border: 4px solid #BAE6FD;
       border-radius: 24px;
       padding: 5vh 5vw;
       max-width: 82vw;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
     }
 
     .reminder-card h2 {
       font-size: clamp(22px, 2.3vw, 44px);
-      color: #FCD34D;
+      color: #FDE047;
       margin-bottom: 2vh;
       text-transform: uppercase;
     }
@@ -634,30 +870,30 @@
     .reminder-time {
       margin-top: 3vh;
       font-size: clamp(16px, 1.55vw, 28px);
-      color: #ECFDF5;
+      color: #E0F2FE;
       font-weight: 700;
     }
 
     /* ================= START FULLSCREEN & AUDIO BUTTON FOR SMART TV REMOTE ================= */
     #tv-start-banner {
       position: fixed;
-      bottom: 7.2vh;
-      right: 1.6vw;
+      bottom: 7vh;
+      right: 1.5vw;
       z-index: 500;
-      background: rgba(15, 23, 42, 0.94);
-      border: 2px solid #FCD34D;
+      background: #FFFFFF;
+      border: 2.5px solid #0284C7;
       border-radius: 14px;
       padding: 10px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 28px rgba(15, 52, 117, 0.28);
     }
     #tv-start-banner.hidden {
       display: none;
     }
     #btn-tv-launch {
-      background: linear-gradient(135deg, #0D9488, #0284C7);
+      background: linear-gradient(135deg, #1D4ED8, #0284C7);
       color: #FFFFFF;
       border: none;
       border-radius: 10px;
@@ -667,7 +903,7 @@
       cursor: pointer;
     }
     #btn-tv-launch:focus {
-      outline: 3px solid #FCD34D;
+      outline: 3px solid #FACC15;
     }
 
     @keyframes ticker {
@@ -676,12 +912,28 @@
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(5px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseQueueCard {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.015); }
     }
   </style>
 </head>
 <body>
+
+  <!-- POPUP PANGGILAN NOMOR ANTREAN PASIEN -->
+  <div id="queue-call-popup">
+    <div class="queue-popup-card">
+      <div class="queue-popup-header" id="qpop-badge">🔊 PANGGILAN ANTREAN PELAYANAN</div>
+      <div class="queue-popup-number" id="qpop-number">A-001</div>
+      <div class="queue-popup-patient" id="qpop-patient" style="display:none;"></div>
+      <div class="queue-popup-dest-label">Silakan Masuk Menuju:</div>
+      <div class="queue-popup-room" id="qpop-room">Poli Umum &amp; Lansia</div>
+    </div>
+  </div>
 
   <!-- OVERLAY OTOMATIS JAM APEL PAGI / ISTIRAHAT -->
   <div id="reminder-overlay">
@@ -692,14 +944,14 @@
     </div>
   </div>
 
-  <!-- TOMBOL 1-KLIK REMOTE TV UNTUK LAYAR PENUH & AKTIFKAN SUARA VIDEO -->
+  <!-- TOMBOL 1-KLIK REMOTE TV UNTUK LAYAR PENUH & AKTIFKAN SUARA VIDEO + PANGGILAN ANTREAN -->
   <div id="tv-start-banner">
     <div>
-      <div style="font-size:13px;font-weight:800;color:#FCD34D;">Mode TV LED 32" Siap</div>
-      <div style="font-size:11px;color:#CBD5E1;">Klik OK di Remote TV untuk Layar Penuh &amp; Suara</div>
+      <div style="font-size:13px;font-weight:800;color:#1D4ED8;">Mode TV LED 32" &amp; Suara Antrean Siap</div>
+      <div style="font-size:11px;color:#475569;">Klik OK di Remote TV untuk Layar Penuh &amp; Aktifkan Suara Panggilan</div>
     </div>
     <button type="button" id="btn-tv-launch" autofocus onclick="activateTvFullscreenAndSound()">▶ Layar Penuh &amp; Suara</button>
-    <button type="button" class="tv-ctrl-btn" onclick="document.getElementById('tv-start-banner').classList.add('hidden')" title="Sembunyikan">✕</button>
+    <button type="button" style="background:#E2E8F0;color:#334155;border:none;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;" onclick="document.getElementById('tv-start-banner').classList.add('hidden')" title="Sembunyikan">✕</button>
   </div>
 
   <header>
@@ -728,7 +980,7 @@
         </div>
       </div>
       <div class="tv-quick-controls" id="tv-quick-controls">
-        <button type="button" class="tv-ctrl-btn" onclick="toggleAudioMute()" id="btn-audio-toggle" title="Suara Video">🔊</button>
+        <button type="button" class="tv-ctrl-btn" onclick="toggleAudioMute()" id="btn-audio-toggle" title="Suara Video & Antrean">🔊</button>
         <button type="button" class="tv-ctrl-btn" onclick="advanceVideo()" title="Video Berikutnya">⏭</button>
         <button type="button" class="tv-ctrl-btn" onclick="activateTvFullscreenAndSound()" title="Layar Penuh (Fullscreen)">⛶</button>
       </div>
@@ -744,19 +996,42 @@
 
   <main>
     <div class="left-col">
+      <!-- 1. SLOT NOMOR ANTREAN PELAYANAN REAL-TIME -->
+      <div class="panel antrean-box" id="antrean-panel-box">
+        <div class="panel-title">
+          <span><span class="antrean-live-dot"></span>Nomor Antrean Pelayanan</span>
+          <span class="pill-tag" id="antrean-time-tag">SIAP MEMANGGIL</span>
+        </div>
+        <div class="antrean-main-display">
+          <div class="antrean-sub-label" id="antrean-status-label">NOMOR DIPANGGIL</div>
+          <div class="antrean-big-number" id="antrean-current-number">---</div>
+          <div class="antrean-room-pill" id="antrean-current-room">Menunggu Panggilan Ruangan</div>
+          <div class="antrean-patient-name" id="antrean-current-patient" style="display:none;"></div>
+        </div>
+        <div class="antrean-mini-grid" id="antrean-mini-grid">
+          <div class="antrean-mini-item"><div class="antrean-mini-room">Loket</div><div class="antrean-mini-num">-</div></div>
+          <div class="antrean-mini-item"><div class="antrean-mini-room">Poli Umum</div><div class="antrean-mini-num">-</div></div>
+          <div class="antrean-mini-item"><div class="antrean-mini-room">Poli KIA</div><div class="antrean-mini-num">-</div></div>
+        </div>
+      </div>
+
+      <!-- 2. IDENTITAS & KOMITMEN (UKURAN SETENGAH & PADAT) -->
       <div class="panel visi-misi-box">
         <div class="panel-title">
           <span>Identitas &amp; Komitmen</span>
           <span class="pill-tag" id="profil-counter">1 / 1</span>
         </div>
         <div class="profil-slide-content" id="profil-stage">
-          <div class="profil-badge">VISI</div>
-          <div class="profil-judul">UPTD Puskesmas Mensiku</div>
+          <div class="profil-head-inline">
+            <span class="profil-badge">VISI</span>
+            <span class="profil-judul">UPTD Puskesmas Mensiku</span>
+          </div>
           <div class="profil-isi">Menghubungkan ke server Cloudflare D1...</div>
         </div>
         <div class="dots-indicator" id="profil-dots"></div>
       </div>
 
+      <!-- 3. TATA NILAI PELAYANAN -->
       <div class="panel tata-nilai-box">
         <div class="panel-title">
           <span>Tata Nilai Pelayanan</span>
@@ -820,6 +1095,14 @@
     var lastMediaSignature = "";
     var wakeLockSentinel = null;
 
+    // State Pemanggilan Antrean Real-Time
+    var audioCtx = null;
+    var lastAnnouncedCallId = 0;
+    var queueInitialized = false;
+    var queuePopupTimer = null;
+    var ytRestoreTimer = null;
+    var queuePollBusy = false;
+
     var scrollStates = {
       nilai: { y: 0, dir: 1, pause: 0 },
       table: { y: 0, dir: 1, pause: 0 }
@@ -829,11 +1112,25 @@
       var sb = document.getElementById("tv-start-banner");
       if (sb) sb.classList.add("hidden");
     } else {
-      // Auto-hide banner setelah 18 detik jika TV sudah berjalan otomatis
       setTimeout(function () {
         var sb2 = document.getElementById("tv-start-banner");
         if (sb2) sb2.classList.add("hidden");
-      }, 18000);
+      }, 22000);
+    }
+
+    function ensureAudioUnlocked() {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx && !audioCtx) {
+          audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.getVoices();
+        }
+      } catch (e) {}
     }
 
     async function requestTvWakeLock() {
@@ -847,6 +1144,8 @@
     function activateTvFullscreenAndSound() {
       userUnlockedSound = true;
       forceMuted = false;
+      ensureAudioUnlocked();
+
       var sb = document.getElementById("tv-start-banner");
       if (sb) sb.classList.add("hidden");
       requestTvWakeLock();
@@ -877,6 +1176,7 @@
     function toggleAudioMute() {
       forceMuted = !forceMuted;
       userUnlockedSound = !forceMuted;
+      if (!forceMuted) ensureAudioUnlocked();
       if (ytPlayer) {
         try {
           if (forceMuted) ytPlayer.mute();
@@ -889,6 +1189,250 @@
     function updateAudioBtnLabel() {
       var btn = document.getElementById("btn-audio-toggle");
       if (btn) btn.textContent = forceMuted ? "🔇" : "🔊";
+    }
+
+    // =========================================================================
+    // BEL CHIME "TING-TONG" & SUARA PANGGILAN BAHASA INDONESIA (TTS)
+    // =========================================================================
+    function playHospitalChime(onDone) {
+      if (forceMuted) {
+        if (onDone) onDone();
+        return;
+      }
+      try {
+        ensureAudioUnlocked();
+        if (!audioCtx) {
+          if (onDone) onDone();
+          return;
+        }
+        var now = audioCtx.currentTime;
+        var notes = [
+          { freq: 659.25, start: 0.0, dur: 0.42 },   // E5 (Ting)
+          { freq: 523.25, start: 0.36, dur: 0.58 },  // C5 (Tong)
+          { freq: 783.99, start: 0.92, dur: 0.55 }   // G5 (Ting cerah)
+        ];
+        notes.forEach(function (n) {
+          var osc = audioCtx.createOscillator();
+          var gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.38, now + n.start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.05);
+        });
+        setTimeout(function () {
+          if (onDone) onDone();
+        }, 1480);
+      } catch (e) {
+        if (onDone) onDone();
+      }
+    }
+
+    function formatSpeechRoomName(name) {
+      return String(name || "Ruang Pelayanan")
+        .replace(/&/g, " dan ")
+        .replace(/\bKIA\b/gi, "K I A")
+        .replace(/\bKB\b/gi, "K B")
+        .replace(/\bMTBS\b/gi, "M T B S")
+        .replace(/\bTBC\b/gi, "T B C")
+        .replace(/\bUGD\b/gi, "U G D")
+        .replace(/\bIGD\b/gi, "I G D")
+        .replace(/\bCKG\b/gi, "C K G");
+    }
+
+    function formatSpeechTicket(ticket) {
+      var raw = String(ticket || "").trim();
+      var m = raw.match(/^([A-Z]+)[-\s]*0*(\d+)$/i);
+      if (m) {
+        var letters = m[1].toUpperCase().split("").join(" ");
+        var num = parseInt(m[2], 10);
+        return letters + ", " + String(isNaN(num) ? m[2] : num);
+      }
+      var mNum = raw.match(/^0*(\d+)$/);
+      if (mNum) {
+        return String(parseInt(mNum[1], 10));
+      }
+      return raw.replace(/-/g, ", ");
+    }
+
+    function duckYouTubeVolume(duck) {
+      if (!ytPlayer || forceMuted) return;
+      try {
+        var list = getValidMedia();
+        var cur = list[mediaIdx];
+        var itemMute = cur && String(cur.Mute_Audio || "").toLowerCase() === "ya";
+        if (itemMute) return;
+        if (duck) {
+          ytPlayer.setVolume(12);
+        } else if (userUnlockedSound) {
+          ytPlayer.setVolume(100);
+        }
+      } catch (e) {}
+    }
+
+    function announceQueueCall(callObj) {
+      if (!callObj) return;
+
+      // 1. Tampilkan Popup Besar di Layar TV selama 8 detik + Efek Kedip Kartu Antrean
+      setText("qpop-badge", callObj.isRecall ? "🔁 PANGGILAN ULANG ANTREAN" : "🔊 PANGGILAN ANTREAN PELAYANAN");
+      setText("qpop-number", callObj.ticket || "---");
+      setText("qpop-room", callObj.roomName || "Ruang Pelayanan");
+      var patEl = document.getElementById("qpop-patient");
+      if (patEl) {
+        if (callObj.namaPasien) {
+          patEl.textContent = "Atas Nama: " + callObj.namaPasien;
+          patEl.style.display = "block";
+        } else {
+          patEl.style.display = "none";
+        }
+      }
+
+      var pop = document.getElementById("queue-call-popup");
+      if (pop) pop.classList.add("show");
+      var panelBox = document.getElementById("antrean-panel-box");
+      if (panelBox) {
+        panelBox.classList.remove("calling-flash");
+        void panelBox.offsetWidth;
+        panelBox.classList.add("calling-flash");
+      }
+
+      if (queuePopupTimer) clearTimeout(queuePopupTimer);
+      queuePopupTimer = setTimeout(function () {
+        if (pop) pop.classList.remove("show");
+      }, 8000);
+
+      // 2. Kecilkan volume video YouTube sementara, bunyikan Bel Ting-Tong + Suara Bahasa Indonesia
+      if (forceMuted) return;
+
+      duckYouTubeVolume(true);
+      if (ytRestoreTimer) clearTimeout(ytRestoreTimer);
+      ytRestoreTimer = setTimeout(function () {
+        duckYouTubeVolume(false);
+      }, 10000);
+
+      playHospitalChime(function () {
+        try {
+          if (!("speechSynthesis" in window)) {
+            duckYouTubeVolume(false);
+            return;
+          }
+          window.speechSynthesis.cancel();
+          var ticketSpoken = formatSpeechTicket(callObj.ticket);
+          var roomSpoken = formatSpeechRoomName(callObj.roomName);
+          var prefixText = callObj.isRecall ? "Panggilan ulang, nomor antrean, " : "Nomor antrean, ";
+          var patientText = callObj.namaPasien ? (", atas nama " + callObj.namaPasien) : "";
+          var sentence = prefixText + ticketSpoken + patientText + ", silakan masuk ke " + roomSpoken + ".";
+
+          var utter = new SpeechSynthesisUtterance(sentence);
+          utter.lang = "id-ID";
+          utter.rate = 0.88;
+          utter.pitch = 1.02;
+          utter.volume = 1.0;
+
+          var voices = window.speechSynthesis.getVoices() || [];
+          var idVoice = voices.find(function (v) { return /id[-_]ID/i.test(v.lang); }) ||
+                        voices.find(function (v) { return /^id/i.test(v.lang); });
+          if (idVoice) utter.voice = idVoice;
+
+          utter.onend = function () {
+            if (ytRestoreTimer) clearTimeout(ytRestoreTimer);
+            setTimeout(function () { duckYouTubeVolume(false); }, 400);
+          };
+          utter.onerror = function () {
+            duckYouTubeVolume(false);
+          };
+
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          duckYouTubeVolume(false);
+        }
+      });
+    }
+
+    function renderQueueState(queue, allowTrigger) {
+      if (!queue) return;
+      var last = queue.lastCall;
+      var patBox = document.getElementById("antrean-current-patient");
+
+      if (last && last.ticket) {
+        setText("antrean-time-tag", "JAM " + (last.jamWib || "--:--") + " WIB");
+        setText("antrean-status-label", last.isRecall ? "PANGGILAN ULANG" : "SEDANG DIPANGGIL");
+        setText("antrean-current-number", last.ticket);
+        setText("antrean-current-room", "➔ " + (last.roomName || "Ruang Pelayanan"));
+        if (patBox) {
+          if (last.namaPasien) {
+            patBox.textContent = "Pasien: " + last.namaPasien;
+            patBox.style.display = "block";
+          } else {
+            patBox.style.display = "none";
+          }
+        }
+      } else {
+        setText("antrean-time-tag", "SIAP MEMANGGIL");
+        setText("antrean-status-label", "NOMOR DIPANGGIL");
+        setText("antrean-current-number", "---");
+        setText("antrean-current-room", "Menunggu Panggilan Ruangan");
+        if (patBox) patBox.style.display = "none";
+      }
+
+      // Render 3 kotak kecil ringkasan poli aktif terbaru
+      var rooms = queue.rooms || [];
+      var activeRooms = rooms.filter(function (r) { return r.currentNumber > 0 || (r.lastTicket && r.lastTicket !== "-"); });
+      var displayMini = activeRooms.length >= 3
+        ? activeRooms.slice(0, 3)
+        : activeRooms.concat(rooms.filter(function (r) { return activeRooms.indexOf(r) === -1; })).slice(0, 3);
+
+      var miniHtml = displayMini.map(function (r) {
+        var shortName = String(r.name || "")
+          .replace(/^Loket Pendaftaran.*/i, "Loket")
+          .replace(/^Poli Umum.*/i, "Poli Umum")
+          .replace(/^Poli KIA.*/i, "Poli KIA")
+          .replace(/^Poli Anak.*/i, "Poli Anak")
+          .replace(/^Poli Gigi.*/i, "Poli Gigi")
+          .replace(/^Poli TBC.*/i, "Poli P2P")
+          .replace(/^Cek Kesehatan.*/i, "Poli CKG")
+          .replace(/^Ruang Farmasi.*/i, "Farmasi")
+          .replace(/^Ruang Tindakan.*/i, "UGD");
+        var numTxt = (r.lastTicket && r.lastTicket !== "-") ? r.lastTicket : "-";
+        return '<div class="antrean-mini-item">' +
+          '<div class="antrean-mini-room">' + escHtml(shortName) + '</div>' +
+          '<div class="antrean-mini-num">' + escHtml(numTxt) + '</div>' +
+        '</div>';
+      }).join("");
+      setHtml("antrean-mini-grid", miniHtml);
+
+      // Cek apakah ada panggilan baru
+      var incomingId = last && last.callId ? Number(last.callId) : 0;
+      if (!queueInitialized) {
+        queueInitialized = true;
+        lastAnnouncedCallId = incomingId;
+        // Jika baru saja dipanggil < 12 detik yang lalu, tetap bunyikan
+        if (allowTrigger && incomingId > 0 && Math.abs(Date.now() - incomingId) < 12000) {
+          announceQueueCall(last);
+        }
+      } else if (allowTrigger && incomingId > 0 && incomingId !== lastAnnouncedCallId) {
+        lastAnnouncedCallId = incomingId;
+        announceQueueCall(last);
+      }
+    }
+
+    async function pollTvQueue() {
+      if (queuePollBusy) return;
+      queuePollBusy = true;
+      try {
+        var resp = await fetch(API_BASE + "/api/public/tv-queue?_t=" + Date.now());
+        var data = await resp.json();
+        if (data && data.success && data.queue) {
+          renderQueueState(data.queue, true);
+        }
+      } catch (e) {
+      } finally {
+        queuePollBusy = false;
+      }
     }
 
     function escHtml(s) {
@@ -936,7 +1480,7 @@
       var statusBadge = document.getElementById("status-operasional");
 
       if (statusBadge) {
-        var closeMin = day === 5 ? 645 : 750; // Jumat s/d 10:45, Senin-Kamis/Sabtu s/d 12:30
+        var closeMin = day === 5 ? 645 : 750;
         if (day >= 1 && day <= 6 && currentMinutes >= 450 && currentMinutes <= closeMin) {
           statusBadge.textContent = "PENDAFTARAN BUKA";
           statusBadge.className = "status-badge status-open";
@@ -1016,7 +1560,11 @@
         var card = document.getElementById("reminder-card-box");
         if (card) {
           var tema = String(activeReminder.Warna_Tema || "").toLowerCase();
-          card.style.background = tema === "biru" ? "#1E3A8A" : tema === "merah" ? "#7F1D1D" : "#0F766E";
+          card.style.background = tema === "merah"
+            ? "linear-gradient(135deg, #991B1B, #DC2626)"
+            : tema === "hijau"
+              ? "linear-gradient(135deg, #047857, #0284C7)"
+              : "linear-gradient(135deg, #1D4ED8, #0284C7)";
         }
         overlay.style.display = "flex";
       } else {
@@ -1043,6 +1591,9 @@
         renderTataNilai();
         renderTicker();
         renderBottomTable();
+        if (appData.queue) {
+          renderQueueState(appData.queue, true);
+        }
 
         var newSig = JSON.stringify((appData.media || []).map(function (m) { return m.Link_Drive_Atau_YouTube + "|" + m.Mute_Audio; }));
         if (isFirstLoad) {
@@ -1061,8 +1612,7 @@
       } catch (err) {
         if (!appData) {
           setHtml("profil-stage",
-            '<div class="profil-badge">KONEKSI</div>' +
-            '<div class="profil-judul">Menghubungkan ke Server...</div>' +
+            '<div class="profil-head-inline"><span class="profil-badge">KONEKSI</span><span class="profil-judul">Menghubungkan...</span></div>' +
             '<div class="profil-isi">' + escHtml(err.message || "Mencoba ulang otomatis...") + "</div>"
           );
           setTimeout(fetchData, 8000);
@@ -1075,8 +1625,12 @@
       if (cfg.Nama_Instansi_Atas) setText("txt-instansi", cfg.Nama_Instansi_Atas);
       if (cfg.Nama_Puskesmas) setText("txt-puskesmas", cfg.Nama_Puskesmas);
       if (cfg.Alamat_Puskesmas) setText("txt-alamat", cfg.Alamat_Puskesmas);
-      if (cfg.Warna_Utama) document.documentElement.style.setProperty("--primary", cfg.Warna_Utama);
-      if (cfg.Warna_Sekunder) document.documentElement.style.setProperty("--primary-dark", cfg.Warna_Sekunder);
+
+      // Abaikan warna gelap bawaan template lama (#0F172A / #0D9488) agar tema biru cerah tetap terjaga
+      var legacyDark = ["#0f172a", "#0b1120", "#162235", "#0d9488", "#0f766e"];
+      if (cfg.Warna_Utama && legacyDark.indexOf(String(cfg.Warna_Utama).trim().toLowerCase()) === -1) {
+        document.documentElement.style.setProperty("--primary", cfg.Warna_Utama);
+      }
 
       setLogoImg("logo-kiri", cfg.Link_Logo_Kiri || "./assets/logo-pemkab-sintang.png");
       setLogoImg("logo-kanan", cfg.Link_Logo_Kanan || "./assets/logo-puskesmas.png");
@@ -1116,8 +1670,10 @@
 
       setText("profil-counter", (profilIdx + 1) + " / " + items.length);
       setHtml("profil-stage",
-        '<div class="profil-badge">' + escHtml(current.Kategori) + "</div>" +
-        '<div class="profil-judul">' + escHtml(current.Judul) + "</div>" +
+        '<div class="profil-head-inline">' +
+          '<span class="profil-badge">' + escHtml(current.Kategori) + "</span>" +
+          '<span class="profil-judul">' + escHtml(current.Judul) + "</span>" +
+        "</div>" +
         '<div class="profil-isi">' + escHtml(current.Isi_Teks) + "</div>"
       );
 
@@ -1156,7 +1712,6 @@
       destroyYtPlayer();
       setHtml("media-stage", '<div id="yt-player-container" style="width:100%;height:100%;"></div>');
 
-      // Browser TV modern wajib start muted pada autoplay pertama jika user belum klik tombol remote
       var startMuted = (forceMuted || cfg.isMuted === 1 || !userUnlockedSound) ? 1 : 0;
 
       ytPlayer = new YT.Player("yt-player-container", {
@@ -1212,8 +1767,8 @@
         setText("media-badge", "GALERI EDUKASI");
         setText("media-caption", "Belum ada media aktif");
         setHtml("media-stage",
-          '<div style="text-align:center;padding:2vw;color:#94A3B8;">' +
-          '<div style="font-size:1.3vw;font-weight:700;color:#5EEAD4;margin-bottom:8px;">Siap Memutar Video &amp; Poster Edukasi</div>' +
+          '<div style="text-align:center;padding:2vw;color:#E2E8F0;">' +
+          '<div style="font-size:1.3vw;font-weight:800;color:#38BDF8;margin-bottom:8px;">Siap Memutar Video &amp; Poster Edukasi</div>' +
           '<div style="font-size:0.9vw;">Tambahkan link YouTube atau Poster melalui menu <b>TV Informasi</b> di Sidebar SIMPEG.</div>' +
           "</div>"
         );
@@ -1238,7 +1793,6 @@
           pendingYtConfig = cfg;
         }
       } else {
-        // Poster / Foto Gambar
         setText("media-badge", "POSTER " + (mediaIdx + 1) + " / " + list.length);
         var imgUrl = convertDriveImage(url);
         setHtml("media-stage", '<img class="slide-image" src="' + escHtml(imgUrl) + '" alt="' + escHtml(item.Judul_Konten) + '">');
@@ -1278,9 +1832,9 @@
 
             return "<tr>" +
               '<td style="width:36%;"><span class="poli-name">' + escHtml(r.Nama_Layanan) + '</span><span class="klaster-sub">' + escHtml(r.Klaster_ILP) + " &bull; " + escHtml(r.Jam_Layanan) + "</span></td>" +
-              '<td style="width:26%;">' + escHtml(r.Petugas_Jaga || "-") + "</td>" +
+              '<td style="width:26%;font-weight:600;">' + escHtml(r.Petugas_Jaga || "-") + "</td>" +
               '<td style="width:22%;"><strong>' + (total >= 900 ? "Tanpa Batas" : sisa + " / " + total) + "</strong>" +
-              (total < 900 ? '<div class="kuota-bar-wrap"><div class="kuota-bar-fill" style="width:' + pct + '%;background:' + (pct <= 15 ? "#EF4444" : "#10B981") + ';"></div></div>' : "") +
+              (total < 900 ? '<div class="kuota-bar-wrap"><div class="kuota-bar-fill" style="width:' + pct + '%;background:' + (pct <= 15 ? "#DC2626" : "#0284C7") + ';"></div></div>' : "") +
               "</td>" +
               '<td style="width:16%;"><span class="badge-table ' + statusClass + '">' + escHtml(r.Status_Layanan || "Buka") + "</span></td>" +
               "</tr>";
@@ -1350,10 +1904,23 @@
       return res;
     }
 
+    // Unlock WebAudio & SpeechSynthesis otomatis saat klik pertama di mana saja pada layar TV
+    document.addEventListener("click", function () {
+      if (!isPreviewEmbed && !userUnlockedSound) {
+        userUnlockedSound = true;
+        forceMuted = false;
+        ensureAudioUnlocked();
+        updateAudioBtnLabel();
+      }
+    }, { once: true });
+
     window.addEventListener("load", function () {
       updateAudioBtnLabel();
       fetchData();
       requestTvWakeLock();
+
+      // Polling ringan 1 baris D1 setiap 2.5 detik khusus panggilan antrean ruangan
+      setInterval(pollTvQueue, 2500);
 
       setInterval(function () {
         if (appData) renderProfilSlide();
