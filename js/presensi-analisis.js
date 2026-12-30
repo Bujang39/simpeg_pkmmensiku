@@ -8,6 +8,22 @@
   var lastRingkasanData = null;
   var lastRealtimeItems = [];
   var lastAnalisisData = null;
+  var realtimeAutoTimer = null;
+
+  function ensureRealtimeAutoRefresh() {
+    if (realtimeAutoTimer) return;
+    realtimeAutoTimer = setInterval(function () {
+      var sec = document.getElementById("page-analisis");
+      var pane = document.getElementById("tab-prs-realtime");
+      if (!sec || sec.classList.contains("d-none")) return;
+      if (pane && !pane.classList.contains("active") && !pane.classList.contains("show")) return;
+      var rtTgl = document.getElementById("rt-tanggal");
+      var now = new Date();
+      var todayIso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+      if (rtTgl && rtTgl.value && rtTgl.value !== todayIso) return;
+      window.loadMonitoringRealtime(true);
+    }, 30000);
+  }
 
   function resolveDriveImg(raw) {
     var s = String(raw || "").trim();
@@ -308,11 +324,12 @@
   // TAB 3: MONITORING REALTIME (+ LIHAT FOTO SELFIE MODAL)
   // ==========================================================================
 
-  window.loadMonitoringRealtime = async function () {
+  window.loadMonitoringRealtime = async function (silent) {
     initDefaultDates();
+    ensureRealtimeAutoRefresh();
     var tgl = (document.getElementById("rt-tanggal") && document.getElementById("rt-tanggal").value) || "";
     var tbody = document.getElementById("realtime-tbody");
-    if (tbody) tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Memuat dashboard realtime...</td></tr>';
+    if (tbody && !silent) tbody.innerHTML = '<tr><td colspan="9" class="text-center text-muted py-4">Memuat dashboard realtime...</td></tr>';
 
     try {
       var res = await window.ApiClient.get("/api/presensi/monitoring-realtime?tanggal=" + encodeURIComponent(tgl));
@@ -365,9 +382,36 @@
         it.color === "blue" ? "bg-info text-dark" :
         it.color === "gray" ? "bg-secondary" : "bg-danger";
 
-      var jarakHtml = it.jarakMasuk
-        ? '<span class="fw-bold text-primary">' + escapeHtml(String(it.jarakMasuk)) + " m</span>"
-        : '<span class="text-muted">-</span>';
+      var jarakHtml = '<span class="text-muted">-</span>';
+      var showDist = Boolean(
+        it.hasGpsDistance ||
+        (it.datang && it.datang !== "-" && ["TL", "DL", "IZIN", "SAKIT", "CUTI"].indexOf(it.code) === -1)
+      );
+      if (showDist) {
+        var dAwal = Number(it.jarakMasuk || 0);
+        var dNow = (it.jarakTerkini !== undefined && it.jarakTerkini !== null) ? Number(it.jarakTerkini) : dAwal;
+        var rBatas = Number(it.radiusBatas || 200);
+        var isOut = (it.inRadius === false) || (dNow > rBatas);
+        var tipText = (isOut ? "DI LUAR RADIUS" : "Di dalam radius") +
+          " (batas " + rBatas + " m) • Jarak awal masuk: " + dAwal + " m" +
+          (it.updatedJamGps ? " • Update GPS: " + it.updatedJamGps + " WIB" : "");
+
+        if (isOut) {
+          var durLabel = it.outDurationMin > 0 ? " (" + it.outDurationMin + " mnt)" : "";
+          jarakHtml =
+            '<span class="fw-bold text-danger" title="' + escapeHtml(tipText) + '">' +
+              '<i class="bi bi-exclamation-circle-fill me-1"></i>' + escapeHtml(String(dNow)) + " m" +
+            "</span>" +
+            '<div class="text-danger fw-bold" style="font-size:0.65rem;line-height:1.15;">Luar Radius' + escapeHtml(durLabel) + "</div>";
+        } else {
+          var subAwal = (it.code === "BELUM_LENGKAP" && dNow !== dAwal)
+            ? '<div class="text-muted" style="font-size:0.64rem;line-height:1.15;">Awal: ' + escapeHtml(String(dAwal)) + " m</div>"
+            : "";
+          jarakHtml =
+            '<span class="fw-bold text-primary" title="' + escapeHtml(tipText) + '">' + escapeHtml(String(dNow)) + " m</span>" +
+            subAwal;
+        }
+      }
 
       var rawKoord = String(it.koordinatGps || "").trim();
       var koordHtml = '<span class="text-muted">-</span>';
