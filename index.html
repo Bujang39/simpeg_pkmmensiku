@@ -1750,7 +1750,7 @@
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
                   <div>
                     <h6 class="fw-bold mb-0"><i class="bi bi-journal-plus text-primary me-1"></i>Form Input Kinerja Harian</h6>
-                    <small class="text-muted">Isi capaian kerja harian berdasarkan Bank Tupoksi Jabatan (69 jabatan) &amp; unggah bukti dukung otomatis ke Google Drive</small>
+                    <small class="text-muted">Isi capaian kerja harian berdasarkan RHK Profesi (15 kelompok profesi / 70 pegawai &amp; Klaster ILP) — siap salin ke MyASN Kinerja Harian</small>
                   </div>
                   <div class="d-flex align-items-center gap-2 flex-wrap">
                     <button type="button" class="btn btn-outline-success btn-sm fw-semibold" onclick="openTugasPegawaiModal(typeof currentUser!=='undefined'&&currentUser?currentUser.idPegawai:'')" title="Lihat atau ajukan perubahan daftar tugas &amp; program Anda">
@@ -1768,7 +1768,7 @@
                       <input type="date" id="ekin-tanggal" class="form-control form-control-sm" required>
                     </div>
                     <div class="col-md-5">
-                      <label class="form-label small fw-semibold mb-1">Pilih RHK / Tupoksi Jabatan</label>
+                      <label class="form-label small fw-semibold mb-1">Pilih RHK Profesi / Tupoksi</label>
                       <select id="ekin-select-tupoksi" class="form-select form-select-sm" onchange="onEkinTupoksiChange()"></select>
                     </div>
                     <div class="col-md-4">
@@ -1784,6 +1784,9 @@
                       <button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.74rem;" onclick="ekinCopyChecklist()"><i class="bi bi-clipboard me-1"></i>Salin Kerangka Bukti Dukung</button>
                     </div>
                     <div class="row g-2 small">
+                      <div class="col-12 d-none" id="ekin-panduan-meta-wrap">
+                        <div class="p-2 bg-white rounded-2 border d-flex flex-wrap gap-2 align-items-center" id="ekin-panduan-meta"></div>
+                      </div>
                       <div class="col-md-6">
                         <div class="p-2 bg-white rounded-2 border h-100">
                           <div class="fw-bold text-primary mb-1"><i class="bi bi-bullseye me-1"></i>Indikator Kinerja Individu (IKI)</div>
@@ -1811,6 +1814,25 @@
                       <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size:0.76rem;" onclick="ekinUseDefaultSentence()"><i class="bi bi-magic me-1"></i>Gunakan Kalimat Dasar Tupoksi</button>
                     </div>
                     <textarea id="ekin-uraian" rows="3" class="form-control form-control-sm" placeholder="Tuliskan uraian realisasi kegiatan hari ini..." required></textarea>
+                  </div>
+
+                  <div class="row g-3 mb-3">
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold mb-1">Jam Mulai (MyASN)</label>
+                      <input type="time" id="ekin-jam-mulai" class="form-control form-control-sm" value="08:00">
+                    </div>
+                    <div class="col-6 col-md-3">
+                      <label class="form-label small fw-semibold mb-1">Jam Selesai (MyASN)</label>
+                      <input type="time" id="ekin-jam-selesai" class="form-control form-control-sm" value="09:00">
+                    </div>
+                    <div class="col-12 col-md-6 d-flex align-items-end flex-wrap gap-1">
+                      <span class="small text-muted me-1">Cepat:</span>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.72rem;" onclick="ekinAddDuration(30)">+30 mnt</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.72rem;" onclick="ekinAddDuration(60)">+1 jam</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.72rem;" onclick="ekinAddDuration(120)">+2 jam</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.72rem;" onclick="ekinAddDuration(180)">+3 jam</button>
+                      <button type="button" class="btn btn-outline-secondary btn-sm py-1 px-2" style="font-size:0.72rem;" onclick="ekinAddDuration(240)">+4 jam</button>
+                    </div>
                   </div>
 
                   <div class="row g-3 mb-3">
@@ -2054,8 +2076,8 @@
                       <label class="form-label small fw-semibold mb-1">Tahun SKP</label>
                       <select id="skp-tahun" class="form-select form-select-sm" style="width:105px;" onchange="loadSkpDetail()">
                         <option value="2025">2025</option>
-                        <option value="2026" selected>2026</option>
-                        <option value="2027">2027</option>
+                        <option value="2026">2026</option>
+                        <option value="2027" selected>2027</option>
                       </select>
                     </div>
                     <div>

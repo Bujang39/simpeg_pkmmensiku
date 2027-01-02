@@ -254,10 +254,25 @@
     var found = findSelectedTupoksiItem(id);
     var ikiBox = document.getElementById("ekin-panduan-iki");
     var chkBox = document.getElementById("ekin-panduan-checklist");
+    var metaWrap = document.getElementById("ekin-panduan-meta-wrap");
+    var metaBox = document.getElementById("ekin-panduan-meta");
     if (!found) {
+      if (metaWrap) metaWrap.classList.add("d-none");
       if (ikiBox) ikiBox.innerHTML = "<li>Kuantitas: Sesuai target satuan hasil</li><li>Kualitas: Sesuai SOP dan standar pelayanan (100%)</li><li>Waktu: Ketepatan penyelesaian sesuai jadwal</li>";
       if (chkBox) chkBox.innerHTML = '<li class="text-muted">Pilih RHK / Tupoksi untuk melihat daftar bukti dukung.</li>';
       return;
+    }
+    if (metaWrap && metaBox) {
+      var badges = "";
+      if (found.klasterIlp) badges += '<span class="badge bg-info-subtle text-info-emphasis border"><i class="bi bi-diagram-3 me-1"></i>' + esc(found.klasterIlp) + "</span>";
+      if (found.rhkInduk) badges += '<span class="badge bg-primary-subtle text-primary-emphasis border"><i class="bi bi-arrow-up-circle me-1"></i>Induk: ' + esc(found.rhkInduk) + "</span>";
+      if (found.contohHarian) badges += '<div class="w-100 text-muted mt-1"><strong class="text-dark">Contoh Input MyASN Harian:</strong> ' + esc(found.contohHarian) + "</div>";
+      if (badges) {
+        metaBox.innerHTML = badges;
+        metaWrap.classList.remove("d-none");
+      } else {
+        metaWrap.classList.add("d-none");
+      }
     }
     var satEl = document.getElementById("ekin-satuan");
     if (satEl) satEl.value = found.satuan || "Dokumen";
@@ -279,8 +294,33 @@
     var id = document.getElementById("ekin-select-tupoksi").value;
     var found = findSelectedTupoksiItem(id);
     if (!found) return showEkinAlert("warning", "Pilih RHK / Tugas / Tupoksi terlebih dahulu.");
-    document.getElementById("ekin-uraian").value = found.uraian;
+    document.getElementById("ekin-uraian").value = found.contohHarian || found.uraian;
     document.getElementById("ekin-satuan").value = found.satuan || "Dokumen";
+  };
+
+  window.ekinAddDuration = function (minutes) {
+    var startEl = document.getElementById("ekin-jam-mulai");
+    var endEl = document.getElementById("ekin-jam-selesai");
+    if (!startEl || !endEl) return;
+    var parts = (startEl.value || "08:00").split(":");
+    var total = (Number(parts[0]) || 8) * 60 + (Number(parts[1]) || 0) + Number(minutes || 60);
+    if (total >= 24 * 60) total = 23 * 60 + 59;
+    var hh = String(Math.floor(total / 60)).padStart(2, "0");
+    var mm = String(total % 60).padStart(2, "0");
+    endEl.value = hh + ":" + mm;
+  };
+
+  window.ekinCopyLogToMyAsn = function (idLog) {
+    var l = (ekinState.myLogs || []).find(function (x) { return x.id_log === idLog; });
+    if (!l) return;
+    var text = [
+      "TANGGAL: " + l.tanggal,
+      "KEGIATAN HARIAN: " + l.uraian_kerja,
+      "JAM: " + (l.jam_mulai || "08:00") + " - " + (l.jam_selesai || "09:00"),
+      "BUKTI DUKUNG: " + (l.link_bukti && l.link_bukti.startsWith("http") ? l.link_bukti : "-"),
+    ].join("\n");
+    if (navigator.clipboard) navigator.clipboard.writeText(text);
+    showEkinAlert("success", "Data kinerja harian disalin — siap ditempel ke MyASN BKN!");
   };
 
   window.ekinCopyChecklist = function () {
@@ -364,6 +404,8 @@
       capaian: Number(document.getElementById("ekin-capaian").value || 1),
       satuan: document.getElementById("ekin-satuan").value.trim() || "Dokumen",
       linkBukti: document.getElementById("ekin-link-bukti").value.trim(),
+      jamMulai: (document.getElementById("ekin-jam-mulai") && document.getElementById("ekin-jam-mulai").value) || "08:00",
+      jamSelesai: (document.getElementById("ekin-jam-selesai") && document.getElementById("ekin-jam-selesai").value) || "09:00",
     };
 
     var btn = document.getElementById("btn-simpan-ekin");
@@ -426,13 +468,13 @@
       .map(function (l) {
         return (
           "<tr>" +
-            '<td class="text-nowrap fw-semibold">' + esc(l.tanggal) + '<div class="text-muted" style="font-size:0.7rem;">' + esc(l.triwulan) + "</div></td>" +
+            '<td class="text-nowrap fw-semibold">' + esc(l.tanggal) + '<div class="text-muted" style="font-size:0.7rem;">' + esc(l.triwulan) + (l.jam_mulai ? " &bull; " + esc(l.jam_mulai) + "-" + esc(l.jam_selesai || "") : "") + "</div></td>" +
             '<td><span class="badge bg-light text-dark border">' + esc(l.id_tupoksi || "Mandiri") + "</span></td>" +
             "<td>" + esc(l.uraian_kerja) + (l.catatan_atasan ? '<div class="text-primary small mt-1"><i class="bi bi-chat-left-text me-1"></i>Catatan: ' + esc(l.catatan_atasan) + "</div>" : "") + "</td>" +
             '<td class="text-center text-nowrap fw-semibold">' + l.capaian + " / " + l.target + " " + esc(l.satuan) + "</td>" +
             '<td class="text-center">' + renderBuktiCell(l.link_bukti) + "</td>" +
             '<td class="text-center">' + statusVerBadge(l.status_verifikasi) + "</td>" +
-            '<td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="ekinDeleteLog(\'' + esc(l.id_log) + '\')" title="Hapus"><i class="bi bi-trash"></i></button></td>' +
+            '<td class="text-center text-nowrap"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="ekinCopyLogToMyAsn(\'' + esc(l.id_log) + '\')" title="Salin ke MyASN"><i class="bi bi-clipboard"></i></button><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="ekinDeleteLog(\'' + esc(l.id_log) + '\')" title="Hapus"><i class="bi bi-trash"></i></button></td>' +
           "</tr>"
         );
       })
@@ -825,7 +867,7 @@
   }
 
   window.loadSkpDetail = async function () {
-    var tahun = Number((document.getElementById("skp-tahun") && document.getElementById("skp-tahun").value) || 2026);
+    var tahun = Number((document.getElementById("skp-tahun") && document.getElementById("skp-tahun").value) || 2027);
     var periode = (document.getElementById("skp-periode") && document.getElementById("skp-periode").value) || "TRIWULAN I";
     var targetId = getSelectedSkpTargetId();
 
