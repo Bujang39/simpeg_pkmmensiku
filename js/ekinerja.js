@@ -16,6 +16,9 @@
     bankTupoksi: [],
     approvedTugasList: [],
     approvedTugasFlatMap: {},
+    liburList: [],
+    userShift: { idShift: "R", namaShift: "Reguler", jamMasuk: "08:00", jamPulang: "13:00" },
+    bulkDrafts: [],
     evidenLinks: {},
     mySkpRhk: [],
     pegawaiList: [],
@@ -59,6 +62,8 @@
       ekinState.allJabatanList = res.allJabatanList || [];
       ekinState.bankTupoksi = res.bankTupoksi || [];
       ekinState.approvedTugasList = res.approvedTugasList || [];
+      ekinState.liburList = res.liburList || [];
+      ekinState.userShift = res.userShift || { idShift: "R", namaShift: "Reguler", jamMasuk: "08:00", jamPulang: "13:00" };
       ekinState.evidenLinks = res.evidenLinks || {};
       ekinState.mySkpRhk = res.mySkpRhk || [];
       ekinState.pegawaiList = res.pegawaiList || [];
@@ -82,6 +87,14 @@
       if (tglInput && !tglInput.value) tglInput.value = ekinState.today;
       var liveTgl = document.getElementById("ekin-live-tanggal");
       if (liveTgl && !liveTgl.value) liveTgl.value = ekinState.today;
+      var draftMonth = document.getElementById("ekin-draft-month");
+      if (draftMonth && !draftMonth.value) draftMonth.value = (ekinState.today || "2027-01-01").slice(0, 7);
+      var draftStart = document.getElementById("ekin-draft-start");
+      if (draftStart && !draftStart.value) draftStart.value = ekinState.today || "2027-01-01";
+      var draftJm = document.getElementById("ekin-draft-jam-mulai");
+      var draftJs = document.getElementById("ekin-draft-jam-selesai");
+      if (draftJm && ekinState.userShift && ekinState.userShift.jamMasuk) draftJm.value = ekinState.userShift.jamMasuk;
+      if (draftJs && ekinState.userShift && ekinState.userShift.jamPulang) draftJs.value = ekinState.userShift.jamPulang;
 
       // Info status Bridge Google Drive
       var driveStatusEl = document.getElementById("ekin-drive-bridge-info");
@@ -310,17 +323,42 @@
     endEl.value = hh + ":" + mm;
   };
 
+  window.ekinCopyText = function (text, label) {
+    if (!text) return showEkinAlert("warning", (label || "Teks") + " masih kosong.");
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showEkinAlert("success", (label || "Teks") + " berhasil disalin — siap tempel ke MyASN!");
+      });
+    } else {
+      showEkinAlert("success", (label || "Teks") + " siap disalin.");
+    }
+  };
+
+  window.ekinCopyLogField = function (idLog, field) {
+    var l = (ekinState.myLogs || []).find(function (x) { return x.id_log === idLog; });
+    if (!l) return;
+    if (field === "kegiatan") {
+      window.ekinCopyText(l.uraian_kerja || "", "Kegiatan Harian");
+    } else if (field === "rhk") {
+      var found = (ekinState.bankTupoksi || []).find(function (t) { return t.idTupoksi === l.id_tupoksi; });
+      window.ekinCopyText(found ? found.uraian : (l.rhk_kode || l.id_tupoksi || ""), "Rencana Aksi / RHK");
+    } else if (field === "drive") {
+      var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : (ekinState.evidenLinks[l.triwulan] || "");
+      window.ekinCopyText(link, "Link Google Drive");
+    }
+  };
+
   window.ekinCopyLogToMyAsn = function (idLog) {
     var l = (ekinState.myLogs || []).find(function (x) { return x.id_log === idLog; });
     if (!l) return;
+    var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : (ekinState.evidenLinks[l.triwulan] || "-");
     var text = [
       "TANGGAL: " + l.tanggal,
       "KEGIATAN HARIAN: " + l.uraian_kerja,
       "JAM: " + (l.jam_mulai || "08:00") + " - " + (l.jam_selesai || "09:00"),
-      "BUKTI DUKUNG: " + (l.link_bukti && l.link_bukti.startsWith("http") ? l.link_bukti : "-"),
+      "BUKTI DUKUNG: " + link,
     ].join("\n");
-    if (navigator.clipboard) navigator.clipboard.writeText(text);
-    showEkinAlert("success", "Data kinerja harian disalin — siap ditempel ke MyASN BKN!");
+    window.ekinCopyText(text, "Ringkasan MyASN");
   };
 
   window.ekinCopyChecklist = function () {
@@ -474,7 +512,14 @@
             '<td class="text-center text-nowrap fw-semibold">' + l.capaian + " / " + l.target + " " + esc(l.satuan) + "</td>" +
             '<td class="text-center">' + renderBuktiCell(l.link_bukti) + "</td>" +
             '<td class="text-center">' + statusVerBadge(l.status_verifikasi) + "</td>" +
-            '<td class="text-center text-nowrap"><button type="button" class="btn btn-outline-primary btn-sm py-0 px-2 me-1" onclick="ekinCopyLogToMyAsn(\'' + esc(l.id_log) + '\')" title="Salin ke MyASN"><i class="bi bi-clipboard"></i></button><button type="button" class="btn btn-outline-danger btn-sm py-0 px-2" onclick="ekinDeleteLog(\'' + esc(l.id_log) + '\')" title="Hapus"><i class="bi bi-trash"></i></button></td>' +
+            '<td class="text-center text-nowrap">' +
+              '<div class="btn-group btn-group-sm" role="group">' +
+                '<button type="button" class="btn btn-outline-primary py-0 px-1" onclick="ekinCopyLogField(\'' + esc(l.id_log) + '\', \'kegiatan\')" title="Salin Kegiatan Harian"><i class="bi bi-card-text"></i></button>' +
+                '<button type="button" class="btn btn-outline-info py-0 px-1" onclick="ekinCopyLogField(\'' + esc(l.id_log) + '\', \'rhk\')" title="Salin Rencana Aksi / RHK"><i class="bi bi-bullseye"></i></button>' +
+                '<button type="button" class="btn btn-outline-success py-0 px-1" onclick="ekinCopyLogField(\'' + esc(l.id_log) + '\', \'drive\')" title="Salin Link Google Drive"><i class="bi bi-google"></i></button>' +
+                '<button type="button" class="btn btn-outline-danger py-0 px-1" onclick="ekinDeleteLog(\'' + esc(l.id_log) + '\')" title="Hapus"><i class="bi bi-trash"></i></button>' +
+              "</div>" +
+            "</td>" +
           "</tr>"
         );
       })
@@ -705,6 +750,277 @@
   window.ekinPrintRekapPdf = function () {
     if (!window.SkpPrintEngine) return;
     window.SkpPrintEngine.printRekapEvidenResmi(buildRekapEvidenPrintHtml(), "Rekap_Eviden_Kinerja_SKP_Mensiku");
+  };
+
+  function downloadExcelFromHtml(tableHtml, filename) {
+    var blob = new Blob(
+      ['<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>' + tableHtml + "</body></html>"],
+      { type: "application/vnd.ms-excel;charset=utf-8;" }
+    );
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  window.ekinExportRekapExcel = function () {
+    var rows = ekinState.myLogs || [];
+    if (!rows.length) return showEkinAlert("warning", "Belum ada data kinerja harian pada filter ini untuk diexport.");
+    var u = typeof currentUser !== "undefined" && currentUser ? currentUser : {};
+    var bulan = (document.getElementById("ekin-rekap-filter-bulan") && document.getElementById("ekin-rekap-filter-bulan").value) || String(ekinState.tahun);
+    var html =
+      '<table border="1" cellspacing="0" cellpadding="4">' +
+      '<tr><th colspan="9" style="font-size:14pt;">REKAPITULASI EVIDEN KINERJA HARIAN - UPTD PUSKESMAS MENSIKU</th></tr>' +
+      '<tr><td colspan="9"><strong>Nama:</strong> ' + esc(u.nama || "-") + " | <strong>NIP:</strong> " + esc(u.nip || "-") + " | <strong>Jabatan/Profesi:</strong> " + esc(u.profesi || u.jabatan || "-") + " | <strong>Periode:</strong> " + esc(bulan) + "</td></tr>" +
+      '<tr style="background:#dbeafe;"><th>Tanggal</th><th>Triwulan</th><th>Jam</th><th>Kode RHK</th><th>Kegiatan Harian</th><th>Target</th><th>Capaian</th><th>Status</th><th>Link Bukti Dukung</th></tr>' +
+      rows.map(function (l) {
+        var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : (ekinState.evidenLinks[l.triwulan] || "");
+        return "<tr><td>" + esc(l.tanggal) + "</td><td>" + esc(l.triwulan) + "</td><td>" + esc((l.jam_mulai || "08:00") + "-" + (l.jam_selesai || "13:00")) + "</td><td>" + esc(l.id_tupoksi || "-") + "</td><td>" + esc(l.uraian_kerja) + "</td><td>" + l.target + " " + esc(l.satuan) + "</td><td>" + l.capaian + " " + esc(l.satuan) + "</td><td>" + esc(l.status_verifikasi) + "</td><td>" + esc(link) + "</td></tr>";
+      }).join("") +
+      "</table>";
+    downloadExcelFromHtml(html, "Rekap_Eviden_Kinerja_" + (u.nama || "Pegawai").replace(/[^a-zA-Z0-9]+/g, "_") + "_" + bulan + ".xls");
+    showEkinAlert("success", "File Excel rekap eviden kinerja berhasil diunduh — siap upload ke Google Drive!");
+  };
+
+  // ==========================================================================
+  // GENERATOR DRAFT KINJERA HARIAN 1 MINGGU / 1 BULAN PER PROFESI (MYASN)
+  // ==========================================================================
+  window.onEkinDraftModeChange = function () {
+    var mode = (document.getElementById("ekin-draft-mode") && document.getElementById("ekin-draft-mode").value) || "month";
+    document.getElementById("ekin-draft-month-wrap").classList.toggle("d-none", mode !== "month");
+    document.getElementById("ekin-draft-start-wrap").classList.toggle("d-none", mode !== "week");
+  };
+
+  window.onEkinDraftShiftChange = function () {
+    var val = (document.getElementById("ekin-draft-shift") && document.getElementById("ekin-draft-shift").value) || "08:00-13:00";
+    var parts = val.split("-");
+    if (parts.length === 2) {
+      document.getElementById("ekin-draft-jam-mulai").value = parts[0];
+      document.getElementById("ekin-draft-jam-selesai").value = parts[1];
+    }
+  };
+
+  function buildVariasiKegiatan(item, dayIndex) {
+    var base = String(item.contohHarian || item.uraian || "").trim().replace(/\.+$/, "");
+    var lowFirst = base.charAt(0).toLowerCase() + base.slice(1);
+    var alreadyVerb = /^(melakukan|melaksanakan|menyusun|memberikan|merekap|memeriksa|menyiapkan|mencatat|mengisi|mengelola|memantau|memverifikasi|mengedukasi|mengagendakan|mendokumentasikan|mendesain|mendaftarkan|meracik|menata|menimbang|mengukur|mengkaji|menetapkan|berpartisipasi|memastikan|membantu|piket)/i.test(base);
+    var prefixes = [
+      "Melaksanakan kegiatan rutin: ",
+      "Melakukan ",
+      "Menyelesaikan ",
+      "Melaksanakan pelayanan & pencatatan: ",
+      "Melaksanakan dan mendokumentasikan ",
+    ];
+    var suffixes = [
+      " sesuai SOP dan standar pelayanan UPTD Puskesmas Mensiku.",
+      " serta mencatat hasil kegiatan ke register / sistem informasi.",
+      " secara tertib dan tepat waktu.",
+      " bersama tim klaster terkait.",
+      " dan menyiapkan bukti dukung harian.",
+    ];
+    var sfx = suffixes[(dayIndex + Math.floor(Math.random() * suffixes.length)) % suffixes.length];
+    if (alreadyVerb) {
+      var core = base.replace(/^(melakukan|melaksanakan)\s+/i, "");
+      var verb = ["Melaksanakan ", "Melakukan ", "Menyelesaikan ", "Menjalankan "][Math.floor(Math.random() * 4)];
+      return (base.match(/^(melakukan|melaksanakan)/i) ? verb + core : base) + sfx;
+    }
+    var pfx = prefixes[Math.floor(Math.random() * prefixes.length)];
+    return pfx + lowFirst + sfx;
+  }
+
+  window.ekinGenerateBulkDraft = function () {
+    var pool = ekinState.bankTupoksi || [];
+    if (!pool.length) return showEkinAlert("warning", "Bank RHK profesi belum tersedia. Klik Muat Ulang terlebih dahulu.");
+
+    var mode = document.getElementById("ekin-draft-mode").value || "month";
+    var workdays = Number(document.getElementById("ekin-draft-workdays").value || 5);
+    var jamMulai = document.getElementById("ekin-draft-jam-mulai").value || "08:00";
+    var jamSelesai = document.getElementById("ekin-draft-jam-selesai").value || "13:00";
+
+    var liburMap = {};
+    (ekinState.liburList || []).forEach(function (lb) {
+      if (lb.tanggal) liburMap[lb.tanggal] = lb.keterangan || "Hari Libur";
+    });
+
+    var dates = [];
+    var skippedHolidays = 0;
+    if (mode === "month") {
+      var ym = document.getElementById("ekin-draft-month").value || (ekinState.today || "2027-01-01").slice(0, 7);
+      var y = Number(ym.slice(0, 4));
+      var m = Number(ym.slice(5, 7));
+      var daysInMonth = new Date(y, m, 0).getDate();
+      for (var d = 1; d <= daysInMonth; d++) {
+        var dt = new Date(y, m - 1, d);
+        var dow = dt.getDay(); // 0=Min, 6=Sab
+        if (dow === 0 || (workdays === 5 && dow === 6)) continue;
+        var iso = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+        if (liburMap[iso]) { skippedHolidays++; continue; }
+        dates.push({ iso: iso, dt: dt });
+      }
+    } else {
+      var startStr = document.getElementById("ekin-draft-start").value || ekinState.today || "2027-01-01";
+      var sp = startStr.split("-");
+      var cur = new Date(Number(sp[0]), Number(sp[1]) - 1, Number(sp[2]));
+      var targetCount = workdays === 6 ? 6 : 5;
+      var guard = 0;
+      while (dates.length < targetCount && guard < 20) {
+        guard++;
+        var dow2 = cur.getDay();
+        var iso2 = cur.getFullYear() + "-" + String(cur.getMonth() + 1).padStart(2, "0") + "-" + String(cur.getDate()).padStart(2, "0");
+        if (dow2 !== 0 && !(workdays === 5 && dow2 === 6)) {
+          if (liburMap[iso2]) skippedHolidays++;
+          else dates.push({ iso: iso2, dt: new Date(cur) });
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+    }
+
+    var dayNames = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    // Acak urutan awal pool RHK agar seimbang & tidak selalu mulai dari RHK 1
+    var offset = Math.floor(Math.random() * pool.length);
+    ekinState.bulkDrafts = dates.map(function (obj, idx) {
+      var pickIdx = (idx + offset + (idx % 2 === 0 ? 0 : Math.floor(Math.random() * 2))) % pool.length;
+      var item = pool[pickIdx];
+      var tw = "TW " + Math.ceil(Number(obj.iso.slice(5, 7)) / 3);
+      return {
+        tanggal: obj.iso,
+        hari: dayNames[obj.dt.getDay()],
+        triwulan: tw,
+        jamMulai: jamMulai,
+        jamSelesai: jamSelesai,
+        idTupoksi: item.idTupoksi,
+        rhkKode: item.rhk,
+        rencanaAksi: item.uraian,
+        kegiatan: buildVariasiKegiatan(item, idx),
+        satuan: item.satuan || "Kegiatan",
+        linkDrive: ekinState.evidenLinks[tw] || "",
+      };
+    });
+
+    renderBulkDraftTable(skippedHolidays);
+  };
+
+  function renderBulkDraftTable(skippedHolidays) {
+    var tbody = document.getElementById("ekin-draft-tbody");
+    var sumEl = document.getElementById("ekin-draft-summary");
+    var list = ekinState.bulkDrafts || [];
+    ["btn-bulk-draft-excel", "btn-bulk-draft-pdf", "btn-bulk-draft-save"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.disabled = !list.length;
+    });
+    if (!tbody) return;
+    if (!list.length) {
+      if (sumEl) sumEl.classList.add("d-none");
+      tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-4">Tidak ada hari kerja efektif pada periode ini.</td></tr>';
+      return;
+    }
+    if (sumEl) {
+      sumEl.classList.remove("d-none");
+      sumEl.innerHTML =
+        '<i class="bi bi-check-circle-fill text-success me-1"></i>Berhasil membuat <strong>' + list.length + " hari kerja</strong> draft untuk profesi <strong>" + esc(ekinState.selectedJabatan || "-") + "</strong>" +
+        (skippedHolidays ? " &bull; melewati <strong>" + skippedHolidays + "</strong> hari libur nasional/instansi." : ".");
+    }
+    tbody.innerHTML = list
+      .map(function (d, idx) {
+        return (
+          "<tr>" +
+            '<td class="text-nowrap"><div class="fw-semibold">' + esc(d.tanggal) + '</div><div class="text-muted" style="font-size:0.7rem;">' + esc(d.hari) + " &bull; " + esc(d.triwulan) + "</div></td>" +
+            '<td class="text-center text-nowrap"><span class="badge bg-light text-dark border">' + esc(d.jamMulai + " - " + d.jamSelesai) + "</span></td>" +
+            '<td class="small"><span class="badge bg-primary-subtle text-primary-emphasis border mb-1">' + esc(d.idTupoksi + " • " + d.rhkKode) + '</span><div style="font-size:0.74rem;">' + esc(d.rencanaAksi.slice(0, 75)) + (d.rencanaAksi.length > 75 ? "..." : "") + "</div></td>" +
+            '<td><textarea class="form-control form-control-sm" rows="2" onchange="ekinUpdateDraftText(' + idx + ', this.value)">' + esc(d.kegiatan) + "</textarea></td>" +
+            '<td class="text-center text-nowrap">' +
+              '<div class="d-flex flex-wrap gap-1 justify-content-center">' +
+                '<button type="button" class="btn btn-outline-primary btn-sm py-0 px-2" style="font-size:0.7rem;" onclick="ekinCopyDraftField(' + idx + ', \'kegiatan\')">Kegiatan</button>' +
+                '<button type="button" class="btn btn-outline-info btn-sm py-0 px-2" style="font-size:0.7rem;" onclick="ekinCopyDraftField(' + idx + ', \'rhk\')">RHK</button>' +
+                '<button type="button" class="btn btn-outline-success btn-sm py-0 px-2" style="font-size:0.7rem;" onclick="ekinCopyDraftField(' + idx + ', \'drive\')">Drive</button>' +
+              "</div>" +
+            "</td>" +
+          "</tr>"
+        );
+      })
+      .join("");
+  }
+
+  window.ekinUpdateDraftText = function (idx, val) {
+    if (ekinState.bulkDrafts && ekinState.bulkDrafts[idx]) {
+      ekinState.bulkDrafts[idx].kegiatan = String(val || "").trim();
+    }
+  };
+
+  window.ekinCopyDraftField = function (idx, field) {
+    var d = ekinState.bulkDrafts && ekinState.bulkDrafts[idx];
+    if (!d) return;
+    if (field === "kegiatan") window.ekinCopyText(d.kegiatan, "Kegiatan Harian (" + d.tanggal + ")");
+    else if (field === "rhk") window.ekinCopyText(d.rencanaAksi, "Rencana Aksi / RHK");
+    else if (field === "drive") window.ekinCopyText(d.linkDrive || (ekinState.evidenLinks[d.triwulan] || ""), "Link Google Drive");
+  };
+
+  window.ekinExportDraftExcel = function () {
+    var list = ekinState.bulkDrafts || [];
+    if (!list.length) return;
+    var u = typeof currentUser !== "undefined" && currentUser ? currentUser : {};
+    var html =
+      '<table border="1" cellspacing="0" cellpadding="4">' +
+      '<tr><th colspan="8" style="font-size:14pt;">DRAFT KINERJA HARIAN (SIAP SALIN MYASN BKN) - UPTD PUSKESMAS MENSIKU</th></tr>' +
+      '<tr><td colspan="8"><strong>Nama:</strong> ' + esc(u.nama || "-") + " | <strong>NIP:</strong> " + esc(u.nip || "-") + " | <strong>Profesi:</strong> " + esc(ekinState.selectedJabatan || "-") + "</td></tr>" +
+      '<tr style="background:#dcfce7;"><th>Tanggal</th><th>Hari</th><th>Jam Mulai</th><th>Jam Selesai</th><th>Kode RHK</th><th>Rencana Aksi (MyASN)</th><th>Kegiatan Harian (MyASN)</th><th>Link Bukti Dukung</th></tr>' +
+      list.map(function (d) {
+        return "<tr><td>" + esc(d.tanggal) + "</td><td>" + esc(d.hari) + "</td><td>" + esc(d.jamMulai) + "</td><td>" + esc(d.jamSelesai) + "</td><td>" + esc(d.idTupoksi) + "</td><td>" + esc(d.rencanaAksi) + "</td><td>" + esc(d.kegiatan) + "</td><td>" + esc(d.linkDrive || "") + "</td></tr>";
+      }).join("") +
+      "</table>";
+    downloadExcelFromHtml(html, "Draft_Kinerja_Harian_" + (u.nama || "Pegawai").replace(/[^a-zA-Z0-9]+/g, "_") + "_" + (list[0].tanggal || "").slice(0, 7) + ".xls");
+    showEkinAlert("success", "Draft Excel siap salin MyASN berhasil diunduh!");
+  };
+
+  window.ekinPrintDraftPdf = function () {
+    var list = ekinState.bulkDrafts || [];
+    if (!list.length || !window.SkpPrintEngine) return;
+    var u = typeof currentUser !== "undefined" && currentUser ? currentUser : {};
+    var html =
+      '<div style="text-align:center;font-weight:bold;font-size:11pt;margin-bottom:8px;">DRAFT KINERJA HARIAN (SIAP SALIN MYASN BKN)<br>UPTD PUSKESMAS MENSIKU</div>' +
+      '<div style="font-size:9pt;margin-bottom:8px;"><strong>Pegawai:</strong> ' + esc(u.nama || "-") + " &bull; <strong>NIP:</strong> " + esc(u.nip || "-") + " &bull; <strong>Profesi:</strong> " + esc(ekinState.selectedJabatan || "-") + "</div>" +
+      '<table class="bkn"><thead><tr class="hdr-blue"><th>Tanggal</th><th>Hari</th><th>Jam</th><th>Rencana Aksi / RHK</th><th>Kegiatan Harian</th></tr></thead><tbody>' +
+      list.map(function (d) {
+        return "<tr><td style='text-align:center;'>" + esc(d.tanggal) + "</td><td style='text-align:center;'>" + esc(d.hari) + "</td><td style='text-align:center;'>" + esc(d.jamMulai + "-" + d.jamSelesai) + "</td><td>" + esc(d.rencanaAksi) + "</td><td>" + esc(d.kegiatan) + "</td></tr>";
+      }).join("") +
+      "</tbody></table>";
+    window.SkpPrintEngine.printRekapEvidenResmi(html, "Draft_Kinerja_Harian_MyASN");
+  };
+
+  window.ekinSaveAllDraftToLogs = async function () {
+    var list = ekinState.bulkDrafts || [];
+    if (!list.length) return;
+    if (!confirm("Simpan " + list.length + " draft kegiatan harian ke Riwayat Log Harian Anda di server?")) return;
+    var btn = document.getElementById("btn-bulk-draft-save");
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Menyimpan...'; }
+    var ok = 0;
+    try {
+      for (var i = 0; i < list.length; i++) {
+        var d = list[i];
+        var res = await window.ApiClient.post("/api/ekinerja/logs", {
+          tanggal: d.tanggal,
+          idTupoksi: d.idTupoksi,
+          rhkKode: d.rhkKode,
+          skpRhkId: 0,
+          uraianKerja: d.kegiatan,
+          target: 1,
+          capaian: 1,
+          satuan: d.satuan || "Kegiatan",
+          linkBukti: d.linkDrive || "",
+          jamMulai: d.jamMulai,
+          jamSelesai: d.jamSelesai,
+        });
+        if (res && res.success) ok++;
+      }
+      showEkinAlert("success", "Berhasil menyimpan " + ok + "/" + list.length + " draft ke Riwayat Log Harian!");
+      await Promise.all([window.loadEkinMyLogs(), window.loadEkinLiveRekan()]);
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-cloud-arrow-up-fill me-1"></i>Simpan Semua ke Log'; }
+    }
   };
 
   // ==========================================================================

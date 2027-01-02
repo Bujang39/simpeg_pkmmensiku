@@ -1953,7 +1953,10 @@
                     <h6 class="fw-bold mb-0"><i class="bi bi-google text-primary me-1"></i>Manajemen Link Folder Google Drive Eviden (Untuk MyASN BKN)</h6>
                     <small class="text-muted">Simpan link folder Google Drive Eviden per Triwulan &amp; Periode Akhir agar mudah disalin saat pengisian bukti dukung MyASN</small>
                   </div>
-                  <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="ekinPrintRekapPdf()"><i class="bi bi-printer-fill me-1"></i>Cetak / Simpan PDF Rekap</button>
+                  <div class="d-flex gap-2 flex-wrap">
+                    <button type="button" class="btn btn-success btn-sm fw-semibold" onclick="ekinExportRekapExcel()"><i class="bi bi-file-earmark-excel-fill me-1"></i>Export Excel (.xls)</button>
+                    <button type="button" class="btn btn-primary btn-sm fw-semibold" onclick="ekinPrintRekapPdf()"><i class="bi bi-printer-fill me-1"></i>Cetak / Simpan PDF Rekap</button>
+                  </div>
                 </div>
 
                 <form onsubmit="submitEkinDriveLink(event)" class="row g-2 align-items-end mb-3">
@@ -1998,6 +2001,84 @@
 
             <!-- TAB 5: GENERATOR DRAF RHK, IKI & KERANGKA BUKTI DUKUNG -->
             <div class="tab-pane fade" id="tab-ekin-generator">
+              <!-- GENERATOR DRAFT KINJERA HARIAN 1 MINGGU / 1 BULAN (MYASN) -->
+              <div class="surface-card p-3 p-md-4 mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 pb-2 border-bottom">
+                  <div>
+                    <h6 class="fw-bold mb-0"><i class="bi bi-calendar2-week-fill text-success me-1"></i>Generator Draft Kinerja Harian (1 Minggu / 1 Bulan)</h6>
+                    <small class="text-muted">Otomatis acak variasi kalimat dari RHK Profesi Anda, menyesuaikan jam kerja/shift &amp; melewati hari libur &mdash; siap salin per kolom ke MyASN BKN</small>
+                  </div>
+                  <div class="d-flex gap-1 flex-wrap">
+                    <button type="button" id="btn-bulk-draft-excel" disabled class="btn btn-success btn-sm fw-semibold" onclick="ekinExportDraftExcel()"><i class="bi bi-file-earmark-excel-fill me-1"></i>Export Excel</button>
+                    <button type="button" id="btn-bulk-draft-pdf" disabled class="btn btn-outline-primary btn-sm fw-semibold" onclick="ekinPrintDraftPdf()"><i class="bi bi-printer-fill me-1"></i>Cetak / PDF</button>
+                    <button type="button" id="btn-bulk-draft-save" disabled class="btn btn-primary btn-sm fw-semibold" onclick="ekinSaveAllDraftToLogs()"><i class="bi bi-cloud-arrow-up-fill me-1"></i>Simpan Semua ke Log</button>
+                  </div>
+                </div>
+
+                <div class="row g-2 align-items-end mb-3 p-3 bg-light rounded-3 border">
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Mode Generate</label>
+                    <select id="ekin-draft-mode" class="form-select form-select-sm" onchange="onEkinDraftModeChange()">
+                      <option value="month" selected>1 Bulan Penuh</option>
+                      <option value="week">1 Minggu</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-2" id="ekin-draft-month-wrap">
+                    <label class="form-label small fw-semibold mb-1">Pilih Bulan</label>
+                    <input type="month" id="ekin-draft-month" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6 col-md-2 d-none" id="ekin-draft-start-wrap">
+                    <label class="form-label small fw-semibold mb-1">Tanggal Mulai</label>
+                    <input type="date" id="ekin-draft-start" class="form-control form-control-sm">
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Pola Hari Kerja</label>
+                    <select id="ekin-draft-workdays" class="form-select form-select-sm">
+                      <option value="5" selected>Senin - Jumat (5 Hari)</option>
+                      <option value="6">Senin - Sabtu (6 Hari)</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Shift / Jam Kerja</label>
+                    <select id="ekin-draft-shift" class="form-select form-select-sm" onchange="onEkinDraftShiftChange()">
+                      <option value="08:00-13:00" selected>Reguler (08:00 - 13:00)</option>
+                      <option value="08:00-14:00">Pagi (08:00 - 14:00)</option>
+                      <option value="14:00-20:00">Siang (14:00 - 20:00)</option>
+                      <option value="20:00-08:00">Malam (20:00 - 08:00)</option>
+                      <option value="08:00-16:00">Full Day (08:00 - 16:00)</option>
+                    </select>
+                  </div>
+                  <div class="col-6 col-md-2">
+                    <label class="form-label small fw-semibold mb-1">Jam Mulai - Selesai</label>
+                    <div class="input-group input-group-sm">
+                      <input type="time" id="ekin-draft-jam-mulai" class="form-control" value="08:00">
+                      <input type="time" id="ekin-draft-jam-selesai" class="form-control" value="13:00">
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-2 d-flex gap-1">
+                    <button type="button" class="btn btn-success btn-sm fw-bold w-100" onclick="ekinGenerateBulkDraft()"><i class="bi bi-shuffle me-1"></i>Generate / Acak</button>
+                  </div>
+                </div>
+
+                <div id="ekin-draft-summary" class="small text-muted mb-2 d-none"></div>
+                <div class="table-responsive">
+                  <table class="table table-sm table-bordered table-hover align-middle small mb-0">
+                    <thead class="table-light">
+                      <tr>
+                        <th style="width:110px;">Tanggal &amp; Hari</th>
+                        <th class="text-center" style="width:95px;">Jam</th>
+                        <th style="width:185px;">RHK / Rencana Aksi</th>
+                        <th>Kegiatan Harian (Bisa Diedit)</th>
+                        <th class="text-center" style="width:205px;">Salin Cepat MyASN</th>
+                      </tr>
+                    </thead>
+                    <tbody id="ekin-draft-tbody">
+                      <tr><td colspan="5" class="text-center text-muted py-4">Pilih mode <strong>1 Bulan Penuh</strong> atau <strong>1 Minggu</strong>, lalu klik <strong>Generate / Acak</strong> untuk membuat daftar kegiatan harian otomatis berdasarkan profesi Anda.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
               <div class="surface-card p-3 p-md-4">
                 <div class="mb-3 pb-2 border-bottom">
                   <h6 class="fw-bold mb-0"><i class="bi bi-lightning-charge-fill text-warning me-1"></i>Generator Draf RHK, IKI &amp; Kerangka Bukti Dukung</h6>
