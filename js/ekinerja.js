@@ -467,7 +467,8 @@
   window.loadEkinMyLogs = async function () {
     var bulan = (document.getElementById("ekin-rekap-filter-bulan") && document.getElementById("ekin-rekap-filter-bulan").value) || "";
     var rhk = (document.getElementById("ekin-rekap-filter-rhk") && document.getElementById("ekin-rekap-filter-rhk").value) || "";
-    var q = "?scope=mine&tahun=" + ekinState.tahun + (bulan ? "&bulan=" + encodeURIComponent(bulan) : "") + (rhk ? "&rhk=" + encodeURIComponent(rhk) : "");
+    var filterTahun = bulan && /^\d{4}-\d{2}$/.test(bulan) ? Number(bulan.slice(0, 4)) : ekinState.tahun;
+    var q = "?scope=mine&tahun=" + filterTahun + (bulan ? "&bulan=" + encodeURIComponent(bulan) : "") + (rhk ? "&rhk=" + encodeURIComponent(rhk) : "");
     try {
       var res = await window.ApiClient.get("/api/ekinerja/logs" + q);
       ekinState.myLogs = (res && res.items) || [];
