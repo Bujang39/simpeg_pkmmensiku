@@ -334,6 +334,13 @@
     }
   };
 
+  function getEvidenPublicUrl(idLog) {
+    var base = (window.APP_CONFIG && window.APP_CONFIG.API_BASE_URL)
+      ? window.APP_CONFIG.API_BASE_URL
+      : "https://simpeg-presensi-mensiku-api.bujangyoha.workers.dev";
+    return base.replace(/\/+$/, "") + "/eviden/" + encodeURIComponent(idLog);
+  }
+
   window.ekinCopyLogField = function (idLog, field) {
     var l = (ekinState.myLogs || []).find(function (x) { return x.id_log === idLog; });
     if (!l) return;
@@ -343,15 +350,17 @@
       var found = (ekinState.bankTupoksi || []).find(function (t) { return t.idTupoksi === l.id_tupoksi; });
       window.ekinCopyText(found ? found.uraian : (l.rhk_kode || l.id_tupoksi || ""), "Rencana Aksi / RHK");
     } else if (field === "drive") {
-      var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : (ekinState.evidenLinks[l.triwulan] || "");
-      window.ekinCopyText(link, "Link Google Drive");
+      var link = (l.link_bukti && l.link_bukti.startsWith("http"))
+        ? l.link_bukti
+        : getEvidenPublicUrl(l.id_log);
+      window.ekinCopyText(link, l.link_bukti && l.link_bukti.startsWith("http") ? "Link Google Drive" : "Link Dokumen Eviden SIMPEG");
     }
   };
 
   window.ekinCopyLogToMyAsn = function (idLog) {
     var l = (ekinState.myLogs || []).find(function (x) { return x.id_log === idLog; });
     if (!l) return;
-    var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : (ekinState.evidenLinks[l.triwulan] || "-");
+    var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : getEvidenPublicUrl(l.id_log);
     var text = [
       "TANGGAL: " + l.tanggal,
       "KEGIATAN HARIAN: " + l.uraian_kerja,
@@ -479,15 +488,17 @@
     }
   };
 
-  function renderBuktiCell(link) {
-    if (!link) return '<span class="text-muted">-</span>';
-    if (link.startsWith("data:image/")) {
-      return '<a href="' + link + '" target="_blank" class="badge bg-info text-dark text-decoration-none"><i class="bi bi-image me-1"></i>Lihat Foto</a>';
+  function renderBuktiCell(link, idLog) {
+    if (link && link.startsWith("data:image/")) {
+      return '<a href="' + link + '" target="_blank" class="badge bg-info text-dark text-decoration-none"><i class="bi bi-image me-1"></i>Lihat Foto</a>' + (idLog ? ' <a href="' + esc(getEvidenPublicUrl(idLog)) + '" target="_blank" rel="noopener" class="badge bg-success-subtle text-success-emphasis border text-decoration-none"><i class="bi bi-link-45deg"></i>Eviden</a>' : "");
     }
-    if (/^https?:\/\//i.test(link)) {
+    if (link && /^https?:\/\//i.test(link)) {
       return '<a href="' + esc(link) + '" target="_blank" rel="noopener" class="badge bg-primary text-decoration-none"><i class="bi bi-google me-1"></i>Buka Drive</a>';
     }
-    return '<span class="small text-muted">' + esc(link.slice(0, 30)) + "</span>";
+    if (idLog) {
+      return '<a href="' + esc(getEvidenPublicUrl(idLog)) + '" target="_blank" rel="noopener" class="badge bg-success text-decoration-none"><i class="bi bi-file-earmark-check me-1"></i>Link Eviden</a>';
+    }
+    return '<span class="text-muted">-</span>';
   }
 
   function statusVerBadge(st) {
@@ -511,7 +522,7 @@
             '<td><span class="badge bg-light text-dark border">' + esc(l.id_tupoksi || "Mandiri") + "</span></td>" +
             "<td>" + esc(l.uraian_kerja) + (l.catatan_atasan ? '<div class="text-primary small mt-1"><i class="bi bi-chat-left-text me-1"></i>Catatan: ' + esc(l.catatan_atasan) + "</div>" : "") + "</td>" +
             '<td class="text-center text-nowrap fw-semibold">' + l.capaian + " / " + l.target + " " + esc(l.satuan) + "</td>" +
-            '<td class="text-center">' + renderBuktiCell(l.link_bukti) + "</td>" +
+            '<td class="text-center">' + renderBuktiCell(l.link_bukti, l.id_log) + "</td>" +
             '<td class="text-center">' + statusVerBadge(l.status_verifikasi) + "</td>" +
             '<td class="text-center text-nowrap">' +
               '<div class="btn-group btn-group-sm" role="group">' +
@@ -614,7 +625,7 @@
               '<td><div class="fw-semibold">' + esc(l.nama_pegawai) + '</div><div class="text-muted" style="font-size:0.7rem;">' + esc(l.jabatan || l.id_pegawai) + "</div></td>" +
               "<td>" + esc(l.uraian_kerja) + '<div class="text-muted" style="font-size:0.7rem;">Ref: ' + esc(l.id_tupoksi || "-") + (l.catatan_atasan ? " &bull; Catatan: " + esc(l.catatan_atasan) : "") + "</div></td>" +
               '<td class="text-center text-nowrap fw-semibold">' + l.capaian + "/" + l.target + " " + esc(l.satuan) + "</td>" +
-              '<td class="text-center">' + renderBuktiCell(l.link_bukti) + "</td>" +
+              '<td class="text-center">' + renderBuktiCell(l.link_bukti, l.id_log) + "</td>" +
               '<td class="text-center">' + statusVerBadge(l.status_verifikasi) + (l.verified_by_nama ? '<div class="text-muted" style="font-size:0.65rem;">' + esc(l.verified_by_nama) + "</div>" : "") + "</td>" +
               '<td class="text-center text-nowrap">' +
                 '<button type="button" class="btn btn-success btn-sm py-0 px-2 me-1 fw-semibold" onclick="ekinVerifyLog(\'' + esc(l.id_log) + '\', \'Disetujui\')" title="Setujui"><i class="bi bi-hand-thumbs-up-fill"></i></button>' +
@@ -779,7 +790,7 @@
       '<tr><td colspan="9"><strong>Nama:</strong> ' + esc(u.nama || "-") + " | <strong>NIP:</strong> " + esc(u.nip || "-") + " | <strong>Jabatan/Profesi:</strong> " + esc(u.profesi || u.jabatan || "-") + " | <strong>Periode:</strong> " + esc(bulan) + "</td></tr>" +
       '<tr style="background:#dbeafe;"><th>Tanggal</th><th>Triwulan</th><th>Jam</th><th>Kode RHK</th><th>Kegiatan Harian</th><th>Target</th><th>Capaian</th><th>Status</th><th>Link Bukti Dukung</th></tr>' +
       rows.map(function (l) {
-        var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : (ekinState.evidenLinks[l.triwulan] || "");
+        var link = (l.link_bukti && l.link_bukti.startsWith("http")) ? l.link_bukti : getEvidenPublicUrl(l.id_log);
         return "<tr><td>" + esc(l.tanggal) + "</td><td>" + esc(l.triwulan) + "</td><td>" + esc((l.jam_mulai || "08:00") + "-" + (l.jam_selesai || "13:00")) + "</td><td>" + esc(l.id_tupoksi || "-") + "</td><td>" + esc(l.uraian_kerja) + "</td><td>" + l.target + " " + esc(l.satuan) + "</td><td>" + l.capaian + " " + esc(l.satuan) + "</td><td>" + esc(l.status_verifikasi) + "</td><td>" + esc(link) + "</td></tr>";
       }).join("") +
       "</table>";
